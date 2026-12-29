@@ -1,0 +1,112 @@
+{
+  "deck": {
+    "deck": "b",
+    "generation": 1,
+    "quelle": {
+      "abgriff": "nach-spurkanal-vor-master",
+      "abtastrate": 44100,
+      "aktuelleQuellrevision": null,
+      "bereich": null,
+      "callbackBestaetigt": true,
+      "deck": "b",
+      "ersetzt": null,
+      "frames": 88200,
+      "generation": 1,
+      "grund": null,
+      "modus": "momentaufnahme",
+      "neuereFassungVorhanden": false,
+      "notenAnzahl": 0,
+      "operationId": "op-vertrag",
+      "pfad": "daten/beats/uebergaben/transfer-op-vertrag.wav",
+      "quelle": {
+        "musterId": null,
+        "projekt": "Vertrag",
+        "projektId": "projekt-1",
+        "revision": "r1",
+        "seqDeck": null
+      },
+      "quellstatus": null,
+      "status": "angewendet",
+      "trackIds": []
+    },
+    "wachjobs": 0
+  },
+  "plakette": {
+    "callbackBestaetigt": true,
+    "generation": 1,
+    "modus": "momentaufnahme",
+    "neuereFassungVorhanden": false,
+    "operationId": "op-vertrag",
+    "quelle": {
+      "projekt": "Vertrag",
+      "revision": "r1"
+    },
+    "quellstatus": null,
+    "status": "angewendet",
+    "vorige": null
+  },
+  "start": {
+    "operationId": "op-vertrag",
+    "schema": "hades-seq-transfer-v1",
+    "status": "angenommen"
+  },
+  "status": {
+    "auftrag": {
+      "abgriff": "nach-spurkanal-vor-master",
+      "auswahl": {
+        "noteIds": [],
+        "trackIds": []
+      },
+      "bereich": null,
+      "konfliktregel": "nur-wenn-leer",
+      "modus": "momentaufnahme",
+      "quelle": {
+        "musterId": null,
+        "projekt": "Vertrag",
+        "projektId": "projekt-1",
+        "revision": "r1",
+        "seqDeck": null
+      },
+      "ziel": {
+        "deck": "b",
+        "erwarteteGeneration": null
+      }
+    },
+    "ergebnis": {
+      "abgriff": "nach-spurkanal-vor-master",
+      "abtastrate": 44100,
+      "ankerS": 0.0,
+      "auswahl": {
+        "noteIds": [],
+        "trackIds": []
+      },
+      "bereich": null,
+      "bpm": 120.0,
+      "callbackBestaetigt": true,
+      "dateiFertig": true,
+      "deck": "b",
+      "endregel": "exaktesBereichsendeOhneAngehaengteFahne",
+      "frames": 88200,
+      "generation": 1,
+      "loopBisFrame": 88200,
+      "loopVonFrame": 0,
+      "modus": "momentaufnahme",
+      "neuereFassungVorhanden": false,
+      "operationId": "op-vertrag",
+      "pfad": "daten/beats/uebergaben/transfer-op-vertrag.wav",
+      "quelle": {
+        "musterId": null,
+        "projekt": "Vertrag",
+        "projektId": "projekt-1",
+        "revision": "r1",
+        "seqDeck": null
+      },
+      "ringAngenommen": true,
+      "transport": "unabhaengigerDecktransport"
+    },
+    "generation": 1,
+    "operationId": "op-vertrag",
+    "schema": "hades-seq-transfer-v1",
+    "status": "angewendet"
+  }
+}

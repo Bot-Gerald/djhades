@@ -1,0 +1,26 @@
+/* Bestandssymbol und sichtbares Wort bleiben ein Reiter. */
+.deck .pad-reiter-knopf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s1);
+}
+
+/* In der engen Viererspalte braucht das Wort seine volle Breite. Kein kleinerer Text, kein
+   Ausblenden: das 14px-Symbol steht direkt darueber. */
+@container kachel (max-width: 379.98rlh) {
+  .deck .pad-reiter-knopf {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
+/* Neben der Tempo-Säule rücken die Reiter zusammen. Die Säule steht in der Raster-Kachel ab 436 rlh
+   rechts neben Transport und Pads; den Pads bleibt die Kachel minus Säule (114,8 px), Fuge und
+   Polster. */
+@container kachel (min-width: 436rlh) and (max-width: 509.98rlh) {
+  .deck[data-zug="reihe"] .pad-reiter-knopf {
+    padding-inline: 5px;
+    letter-spacing: 0;
+  }
+}

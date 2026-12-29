@@ -1,0 +1,269 @@
+/* ══════════════════════════════════════════════════════════════════════
+   Die Fläche der Bibliothek
+
+   Die Wert- und Knopfspalten sind so schmal wie ihr Inhalt, die Ladeknöpfe stehen rechts aussen. */
+
+/* ── 1 · Wer wie breit ist ────────────────────────────────────────────────
+   Wert- und Knopfspalten: `width: 1px` ohne Umbruch heisst in einer Tabelle „so schmal wie der
+   Inhalt“; sie bekommen vom Überschuss nichts. Textspalten: `max-width: 0` heisst, dass ihr Text
+   die Spalte nicht aufbläht (er wird mit … gekürzt), `min-width` ist ihre Grundbreite — und
+   zugleich das Gewicht, mit dem die Tabelle den Überschuss auf sie verteilt. */
+.bibliothek .bib-kopf .bib-bpm,
+.bibliothek .bib-kopf .bib-key,
+.bibliothek .bib-kopf .bib-dauer,
+.bibliothek .bib-track .bib-bpm,
+.bibliothek .bib-track .bib-key,
+.bibliothek .bib-track .bib-dauer,
+.bibliothek .bib-kopf-sterne,
+.bibliothek .bib-sterne,
+.bibliothek .bib-kopf-farbe,
+.bibliothek .bib-farbe-zelle,
+.bibliothek .bib-sp-analyse,
+.bibliothek .bib-kopf-knoepfe,
+.bibliothek .bib-knoepfe {
+  width: 1px;
+  white-space: nowrap;
+}
+
+.bibliothek .bib-kopf-titel,
+.bibliothek .bib-track-haupt {
+  width: auto;
+  max-width: 0;
+  /* 11rem (rund 18 Zeichen, die Begründung steht an `.bib-track-haupt` in index.css). */
+  min-width: 11rem;
+}
+
+/* `content-box`: Die Grundbreite gilt für den Text, das Polster samt `--bib-luft` kommt dazu. Mit dem
+   `border-box` der Seite ginge der Abstand von der Grundbreite ab. */
+.bibliothek .bib-kopf-titel,
+.bibliothek .bib-track-haupt,
+.bibliothek .bib-sp {
+  box-sizing: content-box;
+}
+
+/* Die Zeile ist 26 px hoch: In `content-box` käme der untere Rand zur Höhe dazu. */
+.bibliothek .bib-track > .bib-track-haupt,
+.bibliothek .bib-track > .bib-sp {
+  height: 25px;
+}
+
+.bibliothek .bib-sp-interpret { width: auto; max-width: 0; min-width: 8rem; }
+.bibliothek .bib-sp-album     { width: auto; max-width: 0; min-width: 7rem; }
+.bibliothek .bib-sp-tags      { width: auto; max-width: 0; min-width: 6.5rem; }
+.bibliothek .bib-sp-datei     { width: auto; max-width: 0; min-width: 7.5rem; }
+
+/* Der Abstand zwischen den Spalten. Die Aussenkanten bekommen nichts dazu — sonst rückten Haken und
+   Ladeknöpfe vom Rand weg. */
+.bibliothek .bib-kopf > *,
+.bibliothek .bib-kopf .bib-bpm,
+.bibliothek .bib-kopf .bib-key,
+.bibliothek .bib-kopf .bib-dauer,
+.bibliothek .bib-track > *,
+.bibliothek .bib-track .bib-bpm,
+.bibliothek .bib-track .bib-key,
+.bibliothek .bib-track .bib-dauer {
+  padding-inline: calc(var(--s2) + var(--bib-luft, 0px));
+}
+
+/* Der Haken gehört zu seinem Titel: Zwischen beide kommt nichts dazu. */
+.bibliothek .bib-kopf > :first-child,
+.bibliothek .bib-track > :first-child {
+  padding-inline: var(--s2) var(--s1);
+}
+
+/* Und keine Luft zwischen Titel und BPM: Der Titel steht links, die Zahl rechts in ihrer Zelle — beide
+   Polster zusammen ergäben dort die breiteste leere Bahn. */
+.bibliothek .bib-kopf > .bib-kopf-titel,
+.bibliothek .bib-track > .bib-track-haupt {
+  padding-inline: var(--s1) var(--s2);
+}
+
+.bibliothek .bib-kopf .bib-bpm,
+.bibliothek .bib-track .bib-bpm {
+  padding-left: var(--s2);
+}
+
+.bibliothek .bib-kopf > :last-child,
+.bibliothek .bib-track > :last-child {
+  padding-right: var(--s2);
+}
+
+/* Nur während `bibLuftVerteilen` misst: die Textspalten so breit wie ihr Text. */
+.bibliothek .bib-tabelle[data-messen] .bib-kopf-titel,
+.bibliothek .bib-tabelle[data-messen] .bib-track-haupt,
+.bibliothek .bib-tabelle[data-messen] .bib-sp-interpret,
+.bibliothek .bib-tabelle[data-messen] .bib-sp-album,
+.bibliothek .bib-tabelle[data-messen] .bib-sp-tags,
+.bibliothek .bib-tabelle[data-messen] .bib-sp-datei {
+  max-width: none;
+}
+
+/* Die Ladeknöpfe stehen rechts aussen — das Ende jeder Zeile ist eine Bedienung, keine Lücke. */
+.bibliothek .bib-kopf-knoepfe,
+.bibliothek .bib-knoepfe {
+  text-align: right;
+}
+
+.bibliothek .bib-knoepfe .knopf:last-child {
+  margin-right: 0;
+}
+
+/* ── 2 · Die Textspalten ──────────────────────────────────────────────────
+   Ein Text je Zelle, einzeilig und gekürzt: Jede Zeile ist gleich hoch (die virtualisierte Liste
+   rechnet mit der Höhe der ersten). Der Interpret in der Schrift des Titels, eine Stufe kleiner;
+   Album, Schlagworte und Datei gedämpft — sie sind Nebenangaben. */
+.bibliothek .bib-sp-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bibliothek .bib-track .bib-sp-interpret {
+  font-size: var(--t-s);
+  color: var(--schrift);
+}
+
+.bibliothek .bib-track .bib-sp-album,
+.bibliothek .bib-track .bib-sp-datei {
+  font-size: var(--t-s);
+  color: var(--gedaempft);
+}
+
+.bibliothek .bib-track .bib-sp-tags {
+  font-size: var(--t-xs);
+  color: var(--gedaempft);
+}
+
+/* Die Analyse: ein Wort und davor ein Punkt — gefüllt, wenn ein Raster da ist, als Ring, wenn noch
+   nichts gemessen ist. Nie die Farbe allein: Das Wort sagt es auch. */
+.bibliothek .bib-track .bib-sp-analyse {
+  font-size: var(--t-xs);
+  color: var(--gedaempft);
+}
+
+.bibliothek .bib-track .bib-sp-analyse > .bib-sp-text::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  vertical-align: 1px;
+  background: var(--gedaempft);
+}
+
+.bibliothek .bib-track .bib-sp-analyse[data-stand="raster"] { color: var(--schrift); }
+.bibliothek .bib-track .bib-sp-analyse[data-stand="raster"] > .bib-sp-text::before { background: var(--gut); }
+.bibliothek .bib-track .bib-sp-analyse[data-stand="hand"] { color: var(--schrift); }
+.bibliothek .bib-track .bib-sp-analyse[data-stand="hand"] > .bib-sp-text::before { background: var(--signal); }
+.bibliothek .bib-track .bib-sp-analyse[data-stand="offen"] > .bib-sp-text::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--gedaempft);
+}
+
+/* ── 3 · Leere Spalten gibt es nicht ──────────────────────────────────────
+   Trägt kein Track der Sammlung einen Interpret (oder ein Album, ein Schlagwort), steht die Spalte
+   nicht da — eine Spalte über lauter leeren Zellen wäre verschenkte Fläche. Die Schalter setzt
+   `zeichneBibliothek` (index.js) aus dem Bild der ganzen Sammlung. */
+.bibliothek .bib-tabelle:not([data-mit-interpret]) .bib-sp-interpret,
+.bibliothek .bib-tabelle:not([data-mit-album]) .bib-sp-album,
+.bibliothek .bib-tabelle:not([data-mit-tags]) .bib-sp-tags {
+  display: none;
+}
+
+/* ── 4 · Schmale Kacheln lassen Spalten weg, der Reihe nach ───────────────
+   Statt zu quetschen fällt bei vorhandenen Datei-Tags zuerst die Herkunftsspalte, dann das Album,
+   die Schlagworte, die Analyse, der Interpret. Darunter gelten die Stufen aus `index.css` (Sterne
+   und Farbe unter 900, die Dauer unter 750). */
+/* Ohne Interpret und Album (ungetaggte Dateien; getaggte WAVs werden gelesen) ist mehr Platz:
+   Dann stehen Schlagworte und Datei auch bei 1366 px noch da. */
+@container kachel (max-width: 1399rlh) {
+  .bibliothek .bib-sp-album { display: none; }
+}
+
+@container kachel (max-width: 1599rlh) {
+  .bibliothek .bib-tabelle:is([data-mit-interpret], [data-mit-album]) .bib-sp-datei { display: none; }
+}
+
+@container kachel (max-width: 1329rlh) {
+  .bibliothek .bib-tabelle:is([data-mit-interpret], [data-mit-album]) .bib-sp-tags { display: none; }
+}
+
+@container kachel (max-width: 1279rlh) {
+  .bibliothek .bib-sp-datei { display: none; }
+}
+
+@container kachel (max-width: 1199rlh) {
+  .bibliothek .bib-tabelle:is([data-mit-interpret], [data-mit-album]) .bib-sp-analyse { display: none; }
+}
+
+@container kachel (max-width: 1179rlh) {
+  .bibliothek .bib-sp-tags { display: none; }
+}
+
+@container kachel (max-width: 1099rlh) {
+  .bibliothek .bib-sp-interpret { display: none; }
+}
+
+@container kachel (max-width: 1049rlh) {
+  .bibliothek .bib-sp-analyse { display: none; }
+}
+
+/* ── 5 · Die Seitenleiste ─────────────────────────────────────────────────
+   Acht Gruppen, jede immer da (`bib-seite.js`). Damit sie die Liste nicht höher macht, als ihre
+   Treffer sind, trägt sie zur Höhe des Körpers nichts bei (`contain: size`): Sie ist so hoch wie
+   die Liste daneben und rollt in sich. */
+@media (min-width: 861px) {
+  .bibliothek .bib-seite {
+    contain: size;
+  }
+}
+
+.bib-seite-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bib-seite-knopf-zwei {
+  min-height: 38px;
+  padding-block: 3px;
+}
+
+.bib-seite-unter {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--zahl);
+  font-size: var(--t-xs);
+  color: var(--gedaempft);
+}
+
+/* Der Satz einer leeren Gruppe: klein und gedämpft, in der Flucht der Einträge. */
+.bib-seite-satz {
+  margin: 0;
+  padding: 2px var(--s2) 4px;
+  font-size: var(--t-xs);
+  line-height: 1.4;
+  color: var(--gedaempft);
+  white-space: normal;
+}
+
+/* Der Knopf, der eine leere Gruppe füllt: in der Farbe der Auswahl, damit er als Tat zu lesen ist. */
+.bib-seite-knopf.bib-seite-tun {
+  color: var(--signal);
+  font-weight: 600;
+}
+
+.bib-seite-knopf:disabled {
+  cursor: default;
+  color: var(--gedaempft);
+}
+
+.bib-seite-knopf:disabled:hover {
+  background: transparent;
+}

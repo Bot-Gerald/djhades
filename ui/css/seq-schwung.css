@@ -1,0 +1,71 @@
+/* Der Schwung eines Musters und die Schläge einer Spur: links Bedienung und Spuren, rechts dieselbe Zeitachse für Griff,
+   Noten und Schlagzeile. Alle drei Zeilen teilen sich die Spalten. */
+.schwung {
+  --sw-linie: var(--display-signal);
+  --sw-jetzt: var(--display-live);
+  --sw-leise: #8b887f;
+  --sw-gitter: rgba(222, 216, 200, 0.13);
+  --sw-gitter-fein: rgba(222, 216, 200, 0.055);
+  display: grid;
+  grid-template: 30px minmax(0, 1fr) 46px / 272px minmax(0, 1fr);
+  height: 100%;
+  background: var(--platte);
+  font-family: var(--schrift-platte);
+  font-size: var(--t-s);
+}
+:root[data-thema="hell"] .schwung { --sw-linie: var(--signal); --sw-jetzt: var(--live); --sw-leise: #5b574d; --sw-gitter: rgba(40, 36, 28, 0.17); --sw-gitter-fein: rgba(40, 36, 28, 0.07); }
+.schwung.leer { opacity: 0.45; pointer-events: none; }
+.schwung button { font: inherit; color: var(--gedaempft); cursor: pointer; }
+.schwung :focus-visible { outline: var(--fokus); outline-offset: -1px; }
+.schwung canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.schwung-taste { display: grid; place-items: center; min-width: 26px; height: 20px; padding: 0 5px; border: 0; border-radius: var(--radius-xs); background: none; font-variant-numeric: tabular-nums; }
+.schwung-taste svg:not(.sym) { fill: currentColor; }
+.schwung-taste:hover:not(:disabled) { background: var(--taste); color: var(--schrift); }
+.schwung .schwung-taste:is([aria-checked="true"], [aria-pressed="true"]) { background: var(--taste-an); color: var(--taste-schrift); }
+.schwung-taste:disabled { opacity: var(--gesperrt); cursor: default; }
+
+.schwung-kopf { display: flex; align-items: center; gap: 8px; padding: 0 8px 0 12px; }
+.schwung-zahl { flex: 1; font-size: var(--t-l); font-variant-numeric: tabular-nums; color: var(--gedaempft); }
+.schwung[data-an="true"] .schwung-zahl { color: var(--schrift); }
+.schwung[data-hand] .schwung-zahl { color: var(--sw-jetzt); }
+.schwung-raster { display: flex; gap: 1px; }
+.schwung-achse { position: relative; background: var(--display); cursor: ew-resize; touch-action: none; }
+:root[data-thema="hell"] :is(.schwung-achse, .schwung-buehne) { background: var(--karte); }
+
+/* ── Spuren und Noten: eine Höhe für beide Seiten ── */
+.schwung-feld { grid-column: 1 / -1; display: grid; grid-template-columns: 272px minmax(0, 1fr); min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--bahn) transparent; border-block: 1px solid var(--fuge); }
+.schwung-spuren { display: grid; grid-auto-rows: minmax(17px, 1fr); min-height: 100%; }
+.schwung-buehne { position: relative; min-height: calc(var(--zeilen, 1) * 17px); background: var(--display); cursor: ew-resize; touch-action: none; }
+.schwung-spur { display: grid; grid-template-columns: minmax(0, 1fr) 74px 26px; align-items: center; gap: 8px; padding-right: 8px; border-left: 2px solid var(--spur); box-shadow: inset 0 -1px 0 var(--fuge); }
+.schwung-spur[data-gewaehlt="true"] { background: var(--taste); }
+.schwung-spur-name { height: 100%; min-width: 0; padding: 0 0 0 10px; border: 0; background: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.schwung .schwung-spur:is(:hover, [data-gewaehlt="true"]) .schwung-spur-name { color: var(--schrift); }
+.schwung-anteil { position: relative; height: 13px; cursor: ew-resize; touch-action: none; }
+.schwung-anteil::before, .schwung-anteil-licht { content: ""; position: absolute; inset: 5px 0; background: var(--bahn); }
+.schwung-anteil-licht { background: var(--sw-leise); transform-origin: left; }
+.schwung-anteil:hover .schwung-anteil-licht { background: var(--sw-linie); }
+.schwung-anteil:active .schwung-anteil-licht { background: var(--sw-jetzt); }
+.schwung-anteil-zahl { text-align: right; font-variant-numeric: tabular-nums; color: var(--gedaempft); }
+/* Ohne Schwung schwingt keine Spur mit: Der Balken steht erst da, wenn er etwas tut, und blass unter dem Zeiger. */
+.schwung[data-an="false"] :is(.schwung-anteil, .schwung-anteil-zahl) { opacity: 0; }
+.schwung[data-an="false"] .schwung-spur:is(:hover, :focus-within) :is(.schwung-anteil, .schwung-anteil-zahl) { opacity: 0.4; }
+
+/* ── Die Schläge der gewählten Spur: ihr Name, darunter die Pinsel; hinter den Feldern ihr Klang ── */
+.schlag-kopf { display: grid; grid-template-rows: 18px 24px; align-content: center; min-width: 0; border-left: 2px solid var(--spur); }
+.schlag-spur { padding-left: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 18px; font-weight: 600; color: var(--schrift); }
+.schlag-pinsel { display: flex; align-items: center; gap: 1px; padding: 0 6px 0 7px; }
+.schlag-verlauf { margin-left: 6px; }
+.schlag-ms { margin-left: auto; padding: 3px 4px; white-space: nowrap; border-radius: var(--radius-xs); font-variant-numeric: tabular-nums; color: var(--schrift); cursor: ns-resize; touch-action: none; }
+.schlag-ms:hover { background: var(--taste); }
+.schlag-ms[aria-disabled="true"] { color: var(--gedaempft); opacity: var(--gesperrt); background: none; cursor: default; }
+/* `--rollbalken`: so breit ist der Rollbalken der Spuren darüber, solange sie rollen (`raeume`). */
+.schlag-felder { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); padding: 0 var(--rollbalken, 0px) 0 4px; }
+/* Die Eins der Welle liegt unter dem ersten Strich. Sie liegt über dem Grund der Felder und unter ihren Strichen. */
+.schwung .schlag-welle { inset: 3px auto auto 8px; width: calc(100% - 4px - var(--rollbalken, 0px)); height: calc(100% - 6px); z-index: 0; opacity: 0.55; pointer-events: none; }
+.schlag-feld { min-width: 0; padding: 0 0 0 3px; border: 0; border-radius: 0; background: none; box-shadow: inset 1px 0 0 var(--fuge), inset 2px 0 0 var(--fuge-licht); display: grid; place-items: center start; }
+.schlag-feld:nth-child(8n + 5), .schlag-feld:nth-child(8n + 6), .schlag-feld:nth-child(8n + 7), .schlag-feld:nth-child(8n + 8) { background: var(--fuge-licht); }
+.schlag-feld svg { position: relative; z-index: 1; fill: var(--sw-leise); }
+.schlag-feld:disabled { cursor: default; }
+.schlag-feld:hover:not(:disabled) { background: var(--taste); }
+.schlag-feld:hover svg, .schlag-feld.besonders svg { fill: var(--sw-linie); }

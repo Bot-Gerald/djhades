@@ -1,0 +1,2442 @@
+<!doctype html>
+<html lang="de" data-wenige-decks>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DJ HADES</title>
+  <!-- Vor allem anderen: Spricht die Oberfläche englisch, muss das vor dem ersten Wort feststehen. -->
+  <script src="js/sprache.js"></script>
+  <link rel="icon" href="bild/hades.ico">
+  <link rel="stylesheet" href="css/index.css">
+  <link rel="stylesheet" href="css/deck-tempo.css">
+  <!-- Die Bilder des Pults: Messfeld, Passung, Leerzustände, Signalweg, Statuspunkte. -->
+  <link rel="stylesheet" href="css/pult-bild.css">
+  <!-- Die Gliederung des Pults: je Stufe ein Abschnitt. -->
+  <link rel="stylesheet" href="css/pult-gliederung.css">
+<link rel="stylesheet" href="css/kachelleiste.css">
+  <link rel="stylesheet" href="css/bib-flaeche.css">
+  <link rel="stylesheet" href="css/pad-reiter.css">
+  <link rel="stylesheet" href="css/loop-bereich-editor.css">
+  <link rel="stylesheet" href="css/seq-arbeitsplatz.css">
+  <link rel="stylesheet" href="css/seq-notenraster.css">
+  <link rel="stylesheet" href="css/seq-schrittraster.css">
+  <link rel="stylesheet" href="css/seq-abschnitte.css">
+  <!-- Die Gerätefenster der Beatgeräte; die Datei kommt mit den Modulen der Fenster. -->
+  <link rel="stylesheet" href="css/geraet.css">
+  <link rel="stylesheet" href="css/schrittfeld.css">
+  <link rel="stylesheet" href="css/geraet-acid.css">
+  <link rel="stylesheet" href="css/geraet-trommel.css">
+  <link rel="stylesheet" href="css/geraet-styx.css">
+  <link rel="stylesheet" href="css/seq-dock.css">
+  <link rel="stylesheet" href="css/seq-besetzung.css">
+  <link rel="stylesheet" href="css/seq-fahrtbahn.css">
+  <link rel="stylesheet" href="css/seq-mixer.css">
+  <link rel="stylesheet" href="css/seq-effektkette.css">
+  <link rel="stylesheet" href="css/seq-effektwahl.css">
+  <link rel="stylesheet" href="css/griffbrett.css">
+  <link rel="stylesheet" href="css/drop-flaeche.css">
+  <link rel="stylesheet" href="css/deck-studio.css">
+  <link rel="stylesheet" href="css/spur-wuerfe.css">
+  <link rel="stylesheet" href="css/fahrt-aufnahme.css">
+  <link rel="stylesheet" href="css/regler-bewegen.css">
+  <link rel="stylesheet" href="css/rueckschau-band.css">
+  <link rel="stylesheet" href="css/noten-ideen.css">
+  <link rel="stylesheet" href="css/geraet-chor.css">
+  <link rel="stylesheet" href="css/geraet-wand.css">
+  <link rel="stylesheet" href="css/clubfilter-feld.css">
+  <link rel="stylesheet" href="css/seq-schwung.css">
+  <link rel="stylesheet" href="css/seq-ablauf.css">
+  <link rel="stylesheet" href="css/seq-klaenge.css">
+  <link rel="stylesheet" href="css/seq-kreis.css">
+  <link rel="stylesheet" href="css/buehne.css">
+  <!-- Der Zoom im Pult: Jede Karte füllt ihre Kachel wie bei 100 %, ihre Reihen strecken sich mit,
+       und nichts baut sich um. -->
+  <link rel="stylesheet" href="css/pult-lupe.css">
+
+  <!-- Das Erscheinungsbild muss vor dem ersten Bild stehen. -->
+  <!-- Die `nonce` setzt die Engine beim Ausliefern ein. -->
+  <script nonce="%HADES_NONCE%">
+    try {
+      if (localStorage.getItem('hades-thema') === 'hell') {
+        document.documentElement.dataset.thema = 'hell';
+      }
+    } catch { /* privater Modus — dann dunkel, die Vorgabe */ }
+    // Führt der Start ins Studio oder in den Schnitt, steht das schon vor dem ersten Bild da: Das Pult blitzt nicht auf, die
+    // Linie steht gleich unter dem richtigen Reiter, und darunter rechnet niemand sein Layout. Entschieden wird wie in
+    // `index.js` und `ort-regeln.js`.
+    try {
+      const wurzel = document.documentElement, ziel = new URLSearchParams(location.search), ganz = !ziel.has('panel'), da = ganz && location.hash !== '#pult';
+      const neu = performance.getEntriesByType('navigation')[0]?.type === 'navigate' && !location.search && !location.hash;
+      const zuletzt = neu ? localStorage.getItem('hades-arbeitsbereich') : null, MERKMAL = { studio: 'data-studio-offen', schnitt: 'data-schnitt-vorn' };
+      let uhr = 0, hier = ziel.get('ort') === 'schnitt' && da || zuletzt === 'schnitt' ? 'schnitt'
+        : ziel.has('sampler') && da || zuletzt === 'sequenzer' ? 'studio' : 'pult';
+      const freigeben = () => { for (const name of Object.values(MERKMAL)) if (wurzel.getAttribute(name) === 'kommt') wurzel.removeAttribute(name); };
+      const kuendige = (ort) => {
+        hier = ort;
+        clearTimeout(uhr);
+        for (const name of Object.values(MERKMAL)) wurzel.removeAttribute(name);
+        if (ort !== 'pult') { wurzel.setAttribute(MERKMAL[ort], 'kommt'); uhr = setTimeout(freigeben, 6000); }
+      };
+      if (hier !== 'pult') kuendige(hier);
+      addEventListener('error', freigeben, true);
+      // Die Reiter stehen da, bevor die Module sie bedienen, auf einem vollen Rechner Sekunden. Ein Klick in dieser Zeit geht nicht
+      // verloren: Der letzte gilt, sein Reiter ist gleich gewählt, und `ruesteOrte` (`js/orte.js`) führt hin.
+      if (ganz) {
+        wurzel.dataset.ortWunsch = '';
+        const merke = (e) => {
+          if (!('ortWunsch' in wurzel.dataset)) { removeEventListener('click', merke, true); return; }
+          const reiter = e.target.closest?.('#ort-block .ort'), ort = reiter?.dataset.wort.toLowerCase();
+          if (!ort || ort === hier) return;
+          wurzel.dataset.ortWunsch = ort;
+          kuendige(ort);
+          for (const r of reiter.parentElement.children) if (r === reiter) r.setAttribute('aria-current', 'page'); else r.removeAttribute('aria-current');
+        };
+        addEventListener('click', merke, true);
+      }
+    } catch { /* privater Modus — dann zeigt sich wie immer zuerst das Pult */ }
+    // Der Zoom des Pults aus demselben Grund hier: Wer mit verstelltem Zoom lädt, soll die Karten
+    // nicht erst umgebaut sehen und dann springen. Gelesen wird nur, was `js/pult-lupe.js` gemerkt
+    // hat — die Systemskalierung für diesen Schirm; der Zoom ist dann `devicePixelRatio` geteilt
+    // durch sie.
+    try {
+      if (sessionStorage.getItem('hades-zoom-anpassen') !== '1' && localStorage.getItem('hades-zoom-anpassen') !== '1') {
+        const g = JSON.parse(localStorage.getItem('hades-lupe-system') || 'null');
+        const z = g && g.schirm === screen.width + 'x' + screen.height && g.s > 0 ? devicePixelRatio / g.s : 1;
+        if (z > 0.2 && z < 0.98) {
+          document.documentElement.style.setProperty('--lupe-z', String(z));
+          document.documentElement.dataset.lupe = String(Math.round(z * 100));
+          document.documentElement.dataset.lupeArt = z < 1 ? 'raus' : 'rein';
+        }
+      }
+    } catch { /* privater Modus oder beschädigter Eintrag — das Modul bestimmt den Zoom neu */ }
+  </script>
+  <link rel="stylesheet" href="css/bedienung-hilfen.css">
+  <link rel="stylesheet" href="css/grund.css">
+  <link rel="stylesheet" href="css/orte.css">
+  <link rel="stylesheet" href="css/pult-platte.css">
+  <link rel="stylesheet" href="css/technik-bild.css">
+  <link rel="stylesheet" href="css/datei-einwurf.css">
+  <link rel="stylesheet" href="css/rekorder.css">
+</head>
+<body>
+  <!-- Platzhalter, den die Engine beim Ausliefern ersetzt. -->
+  <script id="hades-token" type="application/json">"%HADES_TOKEN%"</script>
+
+  <!-- Eine Vorlage, von index.js je Deck geklont. -->
+  <!-- `data-zug` sagt, wie die Karte gegliedert ist: "reihe" ist die Vorlage - das
+       Tempo steht am Transport, die Bänder des Kanalzugs in einer Reihe mit dem Fader
+       daneben, die Einrichtung in der Klappe "Kennlinie". -->
+  <template id="deck-vorlage">
+    <section class="karte deck" data-zug="reihe" data-ohne-track>
+
+      <header class="deck-kopf">
+        <h2 class="deck-abzeichen">
+          <span class="visuell-versteckt">Deck&nbsp;</span>
+          <span data-rolle="name"></span>
+        </h2>
+
+        <div class="deck-kennung">
+          <p class="titel" data-rolle="titel">kein Track geladen</p>
+          <!-- BPM und Tonart gehören dem Track, nicht dem Deck. -->
+          <div class="analyse" data-rolle="analyse" data-track="false">
+            <span class="ablesung bpm" data-rolle="bpm"></span>
+            <!-- Das Folge-Zeichen der Tempo-Kopplung. -->
+            <span class="ablesung folgt" data-rolle="folgt" data-aus="false" hidden></span>
+            <!-- Die Analyse-Warnung als Zeichen fester Breite. -->
+            <span class="analyse-warnung" data-rolle="analyse-warnung"
+                  data-an="false"></span>
+            <span class="ablesung tonart" data-rolle="tonart"
+                  title="Tonart als Zahl und Buchstabe (8A)" data-leer="true"></span>
+            <span data-rolle="analyse-detail" class="visuell-versteckt"></span>
+            <!-- Der Bedienhinweis zur BPM („Analysiert — anklicken zum Bearbeiten") fuer
+                 Tastatur und Sprachausgabe; die BPM zeigt per `aria-describedby` hierher. -->
+            <span data-rolle="bpm-hinweis" class="visuell-versteckt"></span>
+          </div>
+        </div>
+
+        <!-- Vorzeichen kommt aus dem Code, sonst stünde bei „kein Track" ein „−0:00,0". -->
+        <div class="deck-rest">
+          <strong data-rolle="zeit-rest" class="zeit-rest" data-ohne-track="true"
+                  title="verbleibende Zeit" aria-live="off"></strong>
+          <span class="deck-rest-marke visuell-versteckt">Restzeit</span>
+          <div class="zeiten">
+            <span data-rolle="zeit-jetzt" title="verstrichene Zeit">0:00,0</span>
+            <span data-rolle="zeit-gesamt" class="visuell-versteckt">0:00,0</span>
+          </div>
+          <!-- Dasselbe Feld samt Hoerer zieht beim Deckaufbau in die vorhandene
+               Einstellungszeile. -->
+          <label class="deck-ansicht" hidden>
+            <span data-ansicht-deck>Deck</span>
+            <select data-rolle="ansicht"
+                    aria-label="Wellenansicht dieses Decks">
+              <option value="beides">beides</option>
+              <option value="uebersicht">Übersicht</option>
+              <option value="nah">Nahansicht</option>
+            </select>
+          </label>
+        </div>
+      </header>
+
+      <!-- Oben der 8-Sekunden-Ausschnitt zum Beatmatchen, darunter die schmale Übersicht
+           (zwei Canvas, oberes per clip-path beschnitten). -->
+      <div class="wellen">
+        <canvas class="wf-nah" data-rolle="wf-nah" aria-hidden="true"></canvas>
+        <div class="wellenform" data-rolle="wellenform" data-leer="true">
+          <canvas data-rolle="wf-dumpf" aria-hidden="true"></canvas>
+          <canvas data-rolle="wf-hell" aria-hidden="true"></canvas>
+          <div class="wf-zeiger" data-rolle="wf-zeiger" aria-hidden="true"></div>
+          <!-- Das Ablagefeld des leeren Decks. -->
+          <div class="wellen-leer" role="group"
+               aria-label="Kein Track geladen: aus der Bibliothek laden oder einen Track hierher ziehen">
+            <span class="wellen-leer-inhalt">
+              <span class="wellen-leer-bild" data-sym="ablage" data-sym-groesse="28" aria-hidden="true"></span>
+              <span class="wellen-leer-wort">Track ablegen</span>
+              <span class="wellen-leer-wege">
+                <button type="button" class="knopf knopf-still wellen-leer-knopf"
+                        data-rolle="bibliothek-oeffnen" data-sym="ordner" data-sym-groesse="14">Bibliothek</button>
+                <!-- Aus dem Explorer zieht man sie hierher; der Knopf ist derselbe Weg ohne Maus. -->
+                <button type="button" class="knopf knopf-still wellen-leer-knopf" title="Eine Datei vom Rechner laden"
+                        data-rolle="datei-oeffnen" data-sym="welle" data-sym-groesse="14">Datei</button>
+                <!-- Das Stück als Deck: `deck-studio.js` füllt danach die Karte. -->
+                <button type="button" class="knopf knopf-still wellen-leer-knopf" title="Das Stück aus dem Studio hierher legen"
+                        data-rolle="studio-holen" data-sym="sequenzer" data-sym-groesse="14">Studio</button>
+              </span>
+            </span>
+          </div>
+          <!-- Die Meldung des Decks. -->
+          <p class="wellen-meldung" data-rolle="meldung" aria-hidden="true" hidden></p>
+          <span class="visuell-versteckt" data-rolle="meldung-ansage" role="status"></span>
+        </div>
+
+        <div class="fortschritt">
+          <input type="range" data-rolle="position" min="0" max="1000" value="0" step="1"
+                 class="schieber" disabled aria-label="Abspielposition">
+        </div>
+      </div>
+
+      <!-- Spielen: Transport und Pads links, das Tempo als Säule rechts daneben. -->
+      <div class="deck-spiel">
+      <div class="transport">
+        <!-- Symbole aus `symbole.js`: Cue trägt sein Wort, solange die Kachel es fasst
+             (`.wort`, unter 436 rlh nur das Symbol); Stopp ist das Quadrat allein, sein Name
+             steht im `aria-label`. -->
+        <button data-rolle="cue" class="knopf knopf-still" type="button" disabled title="Cue-Punkt: Trackanfang"
+                aria-label="Cue" data-sym="cue"><span class="wort">Cue</span></button>
+        <button data-rolle="play" class="knopf knopf-haupt" type="button" disabled>Abspielen</button>
+        <button data-rolle="stop" class="knopf knopf-still" type="button" disabled
+                aria-label="Stopp" title="Stopp" data-sym="halt"></button>
+        <button data-rolle="entladen" class="knopf knopf-still" type="button" disabled
+                title="Track vom Deck nehmen" data-sym="auswerfen"><span class="visuell-versteckt">Entladen</span></button>
+      </div>
+
+      <!-- Loop: zweiter Klick auf dieselbe Länge schaltet ab. -->
+      <div class="pads">
+        <div class="pad-reiter" role="tablist" aria-label="Pad-Funktion">
+          <button role="tab" class="pad-reiter-knopf" data-pad="loops" data-sym="schleife" data-sym-groesse="14"
+                  type="button" aria-selected="true"><span>Beatloop</span></button>
+          <button role="tab" class="pad-reiter-knopf" data-pad="hotcues" data-sym="marke" data-sym-groesse="14"
+                  type="button" aria-selected="false" tabindex="-1"><span>Hotcues</span></button>
+          <button role="tab" class="pad-reiter-knopf" data-pad="sprung" data-sym="schieben" data-sym-groesse="14"
+                  type="button" aria-selected="false" tabindex="-1"><span>Sprung</span></button>
+          <button role="tab" class="pad-reiter-knopf" data-pad="sync" data-sym="sync" data-sym-groesse="14"
+                  type="button" aria-selected="false" tabindex="-1"><span>Sync</span></button>
+        </div>
+
+        <section class="pad-gruppe" data-pad-tafel="loops" role="tabpanel"
+                 aria-label="Beatloop">
+          <div class="loops" data-rolle="loops"></div>
+        </section>
+
+        <section class="pad-gruppe" data-pad-tafel="hotcues" role="tabpanel"
+                 aria-label="Hotcues">
+          <div class="hotcues" data-rolle="hotcues"></div>
+        </section>
+
+        <!-- Sync. -->
+        <!-- Beat-Jump. -->
+        <section class="pad-gruppe" data-pad-tafel="sprung" role="tabpanel"
+                 aria-label="Beat-Jump">
+          <div class="spruenge" data-rolle="spruenge"></div>
+        </section>
+
+        <section class="pad-gruppe pad-sync" data-pad-tafel="sync" role="tabpanel"
+                 aria-label="Sync">
+          <div class="sync-reihe">
+            <label class="schalter sync-fuehrt">
+              <input type="checkbox" data-rolle="sync-master" role="switch" disabled>
+              <span>Führt</span>
+            </label>
+            <button type="button" class="knopf knopf-winzig" data-rolle="sync-tempo"
+                    disabled>Tempo</button>
+            <button type="button" class="knopf knopf-winzig" data-rolle="sync-phase"
+                    disabled>Phase</button>
+            <label class="schalter sync-halten">
+              <input type="checkbox" data-rolle="sync-dauer" role="switch" disabled>
+              <span>Halten&#8288;</span>
+            </label>
+            <!-- Der Titel hängt am Stück im Studio: sein Tempo sofort, sein Schlag, sobald beide laufen. -->
+            <button type="button" class="knopf knopf-winzig sync-stueck" data-rolle="sync-stueck" aria-pressed="false"
+                    title="Am Stück aus dem Studio halten: Tempo und Schlag" disabled>Stück</button>
+          </div>
+          <p class="sync-lage" data-rolle="sync-lage" data-hat-wert="false"
+             aria-live="off"></p>
+        </section>
+      </div>
+
+      <!-- Pitch-Fader. -->
+      <div class="pitch">
+        <div class="pitch-kopf">
+          <span class="feld-marke">Tempo</span>
+          <select data-rolle="pitch-bereich" disabled aria-label="Pitch-Bereich">
+            <option value="8" selected>±8 %</option>
+            <option value="16">±16 %</option>
+            <option value="50">±50 %</option>
+          </select>
+        </div>
+        <div class="pitch-koerper">
+          <div class="hoch-huelle">
+            <input type="range" data-rolle="pitch" min="-1000" max="1000" value="0" step="1"
+                 class="schieber schieber-mitte" disabled
+                 aria-label="Tempo in Prozent">
+          </div>
+          <div class="pitch-anzeige">
+            <output class="pitch-prozent" data-rolle="pitch-wert">0,0 %</output>
+            <output class="pitch-bpm" data-rolle="pitch-bpm" hidden></output>
+            <!-- „0“ ist eine Zahl und bleibt in jeder Breite stehen; das Symbol `neu` sagt
+                 „zurück auf die Vorgabe“. -->
+            <button data-rolle="pitch-null" class="knopf knopf-still knopf-winzig"
+                    type="button" disabled data-sym="neu" aria-label="Tempo auf 0"
+                    title="Tempo auf 0"><span class="null-zahl">0</span></button>
+            <!-- Key-Lock steht beim Tempo, weil es genau dessen
+                 Nebenwirkung abschaltet: schneller, aber nicht höher. -->
+            <button data-rolle="keylock" class="knopf knopf-still knopf-winzig"
+                    type="button" disabled aria-pressed="false" data-sym="keylock"
+                    title="Key-Lock: Tempo ändern, Tonhöhe halten"
+                    aria-label="Key-Lock: Tempo ändern, Tonhöhe halten"><span class="wort">Key-Lock</span></button>
+            <!-- „Gesamt" steht daneben, weil es dieselbe Grösse betrifft: das Tempo dieses
+                 Decks. -->
+            <button data-rolle="folgt-tempo" class="knopf knopf-still knopf-winzig"
+                    type="button" disabled aria-pressed="false" data-sym="tempo"
+                    title="Gesamt: dieses Deck folgt dem Gesamttempo aus der Master-Karte"
+                    aria-label="Gesamt: dieses Deck folgt dem Gesamttempo aus der Master-Karte"><span class="wort">Gesamt</span></button>
+          </div>
+        </div>
+      </div>
+      </div>
+
+      <section class="kanalzug" aria-label="Kanalzug">
+        <header class="kanalzug-kopf">
+
+          <!-- Vorhören im Kopfhörer. -->
+          <button type="button" class="knopf knopf-still knopf-winzig"
+                  data-rolle="pfl" aria-pressed="false" disabled data-sym="kopfhoerer"
+                  title="PFL: im Kopfhörer vorhören"
+                  aria-label="PFL — kein Cue-Gerät gewählt, in den Einstellungen unter Audio wählen"></button>
+
+          <!-- Auf welche Seite des Crossfaders dieser Kanal gehört. -->
+          <div class="xfade-wahl" role="group" data-rolle="xfade-wahl"
+               aria-label="Crossfader-Seite dieses Kanals">
+            <button type="button" class="xfade-knopf" data-rolle="xfade-a"
+                    data-seite="a" aria-pressed="false" disabled
+                    aria-label="A: dieser Kanal folgt dem Crossfader nach links">A</button>
+            <button type="button" class="xfade-knopf" data-rolle="xfade-durch"
+                    data-seite="durch" aria-pressed="true" disabled
+                    aria-label="Durch: vom Crossfader unberührt, dieser Kanal läuft immer voll">–</button>
+            <button type="button" class="xfade-knopf" data-rolle="xfade-b"
+                    data-seite="b" aria-pressed="false" disabled
+                    aria-label="B: dieser Kanal folgt dem Crossfader nach rechts">B</button>
+          </div>
+        </header>
+
+        <div class="kanalzug-mitte">
+          <!-- Drei-Band-Isolator. -->
+          <div class="eq">
+            <!-- Der Trim: das erste Glied der Kette, vor dem Isolator. -->
+            <!-- Name und Wert liegen in einem Kasten. -->
+            <div class="knopf-band trim-band">
+              <span class="band-kopf">
+                <span class="eq-name">Trim</span>
+                <output data-rolle="trim-wert">±0,0 dB</output>
+              </span>
+              <div class="dreh dreh-mitte">
+                <span class="zeiger" aria-hidden="true"></span>
+                <input type="range" data-rolle="trim" min="-120" max="120" value="0" step="1"
+                       disabled aria-label="Trim: Vorverstärkung dieses Kanals">
+              </div>
+              <!-- Steht dort, wo die anderen Bänder ihre Kill-Taste haben. -->
+              <button type="button" class="kill-knopf" data-rolle="trim-angleichen" disabled data-sym="pegellinien"
+                      title="Lautheit angleichen" aria-label="Lautheit angleichen"></button>
+            </div>
+            <div class="knopf-band eq-band">
+              <span class="band-kopf">
+                <span class="eq-name" data-sym="hoehen">Höhen</span>
+                <output data-rolle="eq-high-wert">0,0 dB</output>
+              </span>
+              <div class="dreh dreh-mitte">
+                <span class="zeiger" aria-hidden="true"></span>
+                <input type="range" data-rolle="eq-high" min="0" max="1000" value="500" step="1"
+                       disabled aria-label="Höhen">
+              </div>
+              <!-- Der Bereich, den dieses Band gerade fahren kann. -->
+              <span class="eq-bereich" data-rolle="eq-high-bereich" aria-hidden="true"></span>
+              <button type="button" class="kill-knopf" data-rolle="kill-high"
+                      aria-pressed="false" disabled data-sym="stumm" title="Kill Höhen"
+                      aria-label="Kill Höhen"></button>
+            </div>
+            <div class="knopf-band eq-band">
+              <span class="band-kopf">
+                <span class="eq-name" data-sym="mitten">Mitten</span>
+                <output data-rolle="eq-mid-wert">0,0 dB</output>
+              </span>
+              <div class="dreh dreh-mitte">
+                <span class="zeiger" aria-hidden="true"></span>
+                <input type="range" data-rolle="eq-mid" min="0" max="1000" value="500" step="1"
+                       disabled aria-label="Mitten">
+              </div>
+              <span class="eq-bereich" data-rolle="eq-mid-bereich" aria-hidden="true"></span>
+              <button type="button" class="kill-knopf" data-rolle="kill-mid"
+                      aria-pressed="false" disabled data-sym="stumm" title="Kill Mitten"
+                      aria-label="Kill Mitten"></button>
+            </div>
+            <div class="knopf-band eq-band">
+              <span class="band-kopf">
+                <span class="eq-name" data-sym="baesse">Bass</span>
+                <output data-rolle="eq-low-wert">0,0 dB</output>
+              </span>
+              <div class="dreh dreh-mitte">
+                <span class="zeiger" aria-hidden="true"></span>
+                <input type="range" data-rolle="eq-low" min="0" max="1000" value="500" step="1"
+                       disabled aria-label="Bass">
+              </div>
+              <span class="eq-bereich" data-rolle="eq-low-bereich" aria-hidden="true"></span>
+              <button type="button" class="kill-knopf" data-rolle="kill-low"
+                      aria-pressed="false" disabled data-sym="stumm" title="Kill Bass"
+                      aria-label="Kill Bass"></button>
+            </div>
+            <!-- Filter und Send liegen in einer Hülle. -->
+            <div class="eq-mehr" data-rolle="eq-mehr" data-offen="false">
+            <!-- Das Filterband. -->
+            <div class="knopf-band filter-band">
+              <span class="band-kopf">
+                <span class="eq-name" data-sym="kanalfilter">Filter</span>
+                <output data-rolle="filter-wert">aus</output>
+              </span>
+              <div class="dreh dreh-mitte">
+                <span class="zeiger" aria-hidden="true"></span>
+                <input type="range" data-rolle="filter" min="-1000" max="1000" value="0" step="1"
+                       disabled aria-label="Filter">
+              </div>
+              <select class="filter-typ" data-rolle="filter-typ" disabled
+                      data-vorgabe="sweep"
+                      aria-label="Filtertyp — Sweep: links Tiefpass, rechts Hochpass, Mitte neutral. LP, HP und BP legen den ganzen Reglerweg auf die Eckfrequenz">
+                <option value="sweep" selected>Sweep</option>
+                <option value="lp">LP</option>
+                <option value="hp">HP</option>
+                <option value="bp">BP</option>
+              </select>
+            </div>
+            <!-- Der Effekt-Send dieses Kanals. -->
+            <div class="knopf-band send-band">
+              <span class="band-kopf">
+                <span class="eq-name">Send</span>
+                <output data-rolle="send-wert">100 %</output>
+              </span>
+              <div class="dreh">
+                <span class="zeiger" aria-hidden="true"></span>
+                <input type="range" data-rolle="send" min="0" max="100" value="100" step="1"
+                       data-vorgabe="100" disabled
+                       aria-label="Effekt-Send: wie viel dieser Kanal in den Effekt-Slot schickt">
+              </div>
+            </div>
+            </div>
+            <!-- Der Griff zur Klappe. -->
+            <button type="button" class="eq-mehr-griff" data-rolle="eq-mehr-griff"
+                    aria-expanded="false">Filter · Send</button>
+          </div>
+
+          <!-- Pegel und Kanal-Fader schliessen den Zug ab, senkrecht nebeneinander wie am
+               Gerät. -->
+          <div class="kanalzug-aus">
+            <div class="kanalzug-aus-koerper">
+              <div class="pegel-paar" role="group"
+                   aria-label="Kanalpegel: schmal vor dem Fader, breit hinter dem Fader"
+                   title="Kanalpegel: schmal vor dem Fader, breit hinter dem Fader">
+                <div class="pegel-paar-balken">
+                  <div class="pegel pegel-hoch pegel-schmal" role="img"
+                       aria-label="Kanalpegel vor dem Fader">
+                    <div class="pegel-rms" data-rolle="pegel-vor-rms"></div>
+                    <div class="pegel-spitze" data-rolle="pegel-vor-spitze"></div>
+                    <div class="pegel-null" aria-hidden="true"></div>
+                  </div>
+                  <div class="pegel pegel-hoch pegel-schmal" role="img"
+                       aria-label="Kanalpegel hinter dem Fader">
+                    <div class="pegel-rms" data-rolle="pegel-rms"></div>
+                    <div class="pegel-spitze" data-rolle="pegel-spitze"></div>
+                    <div class="pegel-null" aria-hidden="true"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="hoch-huelle hoch-huelle-gain">
+                <input type="range" data-rolle="gain" min="-60" max="0" value="-6" step="0.5" data-vorgabe="-6"
+                       class="schieber" disabled aria-label="Kanal-Fader in Dezibel">
+              </div>
+              <!-- Eine Skala für Fader und Pegel; ihre Lagen stehen in `pult-platte.css`. -->
+              <div class="kanal-skala" aria-hidden="true"><span>0</span><span>12</span><span>24</span><span>48</span></div>
+            </div>
+            <div class="kanalzug-aus-werte">
+              <span class="pegel-zahl" data-rolle="pegel-zahl">−∞ dB</span>
+              <output data-rolle="gain-wert">−6,0 dB</output>
+              <span class="clip" data-rolle="clip" data-an="false">CLIP<span
+                    class="visuell-versteckt"> — übersteuert</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bandpegel unter Höhen, Mitten und Bass; ab sieben Decks nicht zu sehen. -->
+        <canvas class="kanal-baender" data-rolle="kanal-baender" aria-hidden="true"
+                title="Höhen, Mitten und Bass des Titels an dieser Stelle: grün, was der Kanalzug durchlässt, grau, was er zurückhält"></canvas>
+
+        <!-- Die Leiste am Fuss des Kanalzugs. -->
+        <div class="klappen">
+          <!-- Der Insert-Slot dieses Kanals: hinter Isolator und Filter, vor dem Pegelabgriff. -->
+          <div class="insert-leiste" role="group" aria-label="Insert-Effekt dieses Kanals">
+            <span class="insert-licht" aria-hidden="true"></span>
+            <div class="fx-wahl" role="group" aria-label="Effekt dieses Kanals">
+              <button type="button" class="fx-typ" data-rolle="kfx-echo" data-typ="echo" title="Echo in diesem Kanal"
+                      aria-pressed="false" disabled data-sym="echo" data-sym-groesse="14">Echo</button>
+              <button type="button" class="fx-typ" data-rolle="kfx-hall" data-typ="hall" title="Hall in diesem Kanal"
+                      aria-pressed="false" disabled data-sym="hall" data-sym-groesse="14">Hall</button>
+            </div>
+            <!-- Feste Plätze: Art, Zeit als Taktteil, Mischung, Wert. -->
+            <div class="regler regler-eng insert-zeit" data-rolle="kfx-zeit-zeile">
+              <label>
+                <span class="feld-marke">Zeit</span>
+                <output data-rolle="kfx-zeit-wert"></output>
+              </label>
+              <select class="filter-typ" data-rolle="kfx-beats" disabled
+                      aria-label="Echozeit dieses Kanals in Beats">
+                <option value="0.25">1/16</option>
+                <option value="0.5" selected>1/8</option>
+                <option value="1">1/4</option>
+                <option value="2">1/2</option>
+                <option value="4">1 Takt</option>
+              </select>
+            </div>
+            <div class="regler regler-eng insert-anteil">
+              <label>
+                <span class="feld-marke">Anteil</span>
+                <output data-rolle="kfx-anteil-wert">0 %</output>
+              </label>
+              <input type="range" data-rolle="kfx-anteil" min="0" max="100" value="0" step="1"
+                     data-vorgabe="0" class="schieber" disabled
+                     aria-label="Wie viel Effekt in diesem Kanal liegt">
+            </div>
+          </div>
+          <!-- Die Einrichtung des Kanals: alles, was man einmal stellt und im Set selten anfasst, hinter einem Griff. -->
+          <details class="kennlinie-details">
+            <summary data-sym="zahnrad" data-sym-groesse="14"
+                     aria-label="Einrichtung des Kanals: Vergleich, Resonanz, Isolator, Kennlinie, Effekt, Pfad"
+                     title="Einrichtung des Kanals: Vergleich, Resonanz, Isolator, Kennlinie, Effekt, Pfad"></summary>
+            <div class="klappe-tafel einrichtung">
+            <div class="kennlinie-kopf">
+              <label class="schalter insert-iso">
+                <input type="checkbox" data-rolle="iso" role="switch" checked disabled
+                       aria-label="Isolator — ganz unten ist echtes Kill (−∞ dB)">
+                <span class="wort-lang">Isolator</span>
+                <span class="wort-kurz" aria-hidden="true">Iso</span>
+              </label>
+              <button data-rolle="eq-mitte" class="knopf knopf-still knopf-winzig" type="button"
+                      disabled aria-label="Neutral: Höhen, Mitten, Bass und Filter in die Mitte">
+                Neutral
+              </button>
+              <!-- Die zweite Ebene. -->
+              <button data-rolle="eq-vorgabe" class="knopf knopf-still knopf-winzig" type="button"
+                      disabled aria-label="Auf Vorgabe: Kennlinie, Trennfrequenzen, Resonanz und Filtertyp aus den Einstellungen">
+                <span class="wort-lang">Auf Vorgabe</span>
+                <span class="wort-kurz" aria-hidden="true">Vorgabe</span>
+              </button>
+            </div>
+            <div class="regler regler-eng">
+              <label>
+                <span class="feld-marke">Boost</span>
+                <output data-rolle="boost-wert">+6,0 dB</output>
+              </label>
+              <input type="range" data-rolle="boost" min="0" max="120" value="60" step="5"
+                     class="schieber" disabled
+                     aria-label="Boost: oberer Anschlag der EQ-Bänder in Dezibel">
+            </div>
+            <div class="regler regler-eng">
+              <label>
+                <span class="feld-marke">Cut</span>
+                <output data-rolle="cut-wert">−26 dB</output>
+              </label>
+              <input type="range" data-rolle="cut" min="-60" max="-6" value="-26" step="1"
+                     class="schieber" disabled
+                     aria-label="Cut: unterer Anschlag der EQ-Bänder im EQ-Modus, in Dezibel">
+            </div>
+            <!-- Die beiden Trennfrequenzen. -->
+            <div class="regler regler-eng">
+              <label>
+                <span class="feld-marke">Bass&#8202;/&#8202;Mitten</span>
+                <output data-rolle="trenn-tief-wert">250 Hz</output>
+              </label>
+              <input type="range" data-rolle="trenn-tief" min="80" max="500" value="250" step="5"
+                     class="schieber" disabled
+                     aria-label="Untere Trennfrequenz: wo Bass in Mitten übergeht, in Hertz"
+                     data-vorgabe="250">
+            </div>
+            <div class="regler regler-eng">
+              <label>
+                <span class="feld-marke">Mitten&#8202;/&#8202;Höhen</span>
+                <output data-rolle="trenn-hoch-wert">2500 Hz</output>
+              </label>
+              <input type="range" data-rolle="trenn-hoch" min="1500" max="8000" value="2500" step="50"
+                     class="schieber" disabled
+                     aria-label="Obere Trennfrequenz: wo Mitten in Höhen übergehen, in Hertz"
+                     data-vorgabe="2500">
+            </div>
+            <!-- Die Kanalfader-Kurve. -->
+            <div class="regler regler-eng">
+              <label>
+                <span class="feld-marke">Fader-Kurve</span>
+              </label>
+              <select class="filter-typ" data-rolle="fader-kurve" disabled
+                      aria-label="Kurve des Kanalfaders: wie die Stellung in Dezibel uebersetzt wird">
+                <option value="linear" selected>Linear</option>
+                <option value="logarithmisch">Logarithmisch</option>
+                <option value="scharf">Scharf</option>
+              </select>
+            </div>
+            <div class="regler regler-eng">
+              <label>
+                <span class="feld-marke">Resonanz</span>
+                <output data-rolle="guete-wert">0,71</output>
+              </label>
+              <input type="range" data-rolle="guete" min="500" max="4000" value="707" step="1" data-vorgabe="707"
+                     class="schieber" disabled aria-label="Resonanz des Filters">
+            </div>
+              <div class="regler regler-eng">
+              <label>
+                <span class="feld-marke" data-rolle="kfx-laenge-marke">Fahne</span>
+                <output data-rolle="kfx-laenge-wert">2,0 s</output>
+              </label>
+              <input type="range" data-rolle="kfx-laenge" min="0" max="100" value="25" step="1"
+                     data-vorgabe="25" class="schieber" disabled
+                     aria-label="Wie lange der Effekt dieses Kanals nachklingt">
+            </div>
+            <div class="regler regler-eng">
+              <label>
+                <span class="feld-marke">Höhen</span>
+                <output data-rolle="kfx-daempfung-wert">50 %</output>
+              </label>
+              <input type="range" data-rolle="kfx-daempfung" min="0" max="100" value="50" step="1"
+                     data-vorgabe="50" class="schieber" disabled
+                     aria-label="Wie stark die Höhen im Effekt dieses Kanals verschwinden">
+            </div>
+            <div class="regler regler-eng">
+              <!-- Das Beatgrid eines anderen Decks als dritte Spur unter dem eigenen. -->
+              <span class="feld-marke">Vergleich</span>
+              <div class="deck-vergleich">
+                <label>
+                  <span class="visuell-versteckt">Vergleichen mit</span>
+                  <select data-rolle="vergleich"
+                          aria-label="Vergleichen mit: das Beatgrid eines anderen Decks als dritte Spur">
+                    <option value="">vgl. —</option>
+                  </select>
+                </label>
+                <output class="vgl-versatz" data-rolle="vergleich-versatz"
+                        data-an="false"></output>
+              </div>
+            </div>
+            <div class="laden">
+              <input type="text" data-rolle="pfad" spellcheck="false" autocomplete="off"
+                     placeholder="Vollständiger Pfad der Datei" disabled>
+              <button data-rolle="laden" class="knopf knopf-still knopf-schmal" type="button" disabled>Laden</button>
+            </div>
+            </div>
+          </details>
+        </div>
+
+      </section>
+    </section>
+  </template>
+
+  <!-- Ein Fenster, drei Orte: Zeichen, Schriftzug und die drei Reiter stehen einmal da, fest links oben über Pult,
+       Studio und Schnitt. -->
+  <div class="ort-block" id="ort-block">
+    <span class="marke-zeichen" aria-hidden="true"></span>
+    <h1 class="marke-name">DJ&nbsp;HADES</h1>
+    <nav class="orte" aria-label="Orte">
+      <button type="button" class="ort" id="ort-pult" aria-current="page"
+              data-wort="Pult" data-sym="decks" data-sym-groesse="14">Pult</button>
+      <button type="button" class="ort" id="sequenzer-knopf"
+              data-wort="Studio" data-sym="sequenzer" data-sym-groesse="14"
+              aria-controls="tafel-sequenzer" aria-keyshortcuts="Control+.">Studio</button>
+      <button type="button" class="ort" id="schnitt-knopf"
+              data-wort="Schnitt" data-sym="spuren" data-sym-groesse="14">Schnitt</button>
+    </nav>
+  </div>
+
+  <!-- Der dritte Ort: `js/orte.js` hängt hier den Rahmen mit `schnitt.html` ein. -->
+  <div class="schnitt-ort" id="schnitt-ort">
+    <p class="schnitt-ort-satz" role="status" hidden>Der Schnitt lädt nicht. Läuft die Engine noch?
+      <button type="button" class="knopf knopf-schmal">Noch einmal</button></p>
+  </div>
+
+  <!-- Klebt oben fest. -->
+  <header class="topleiste">
+    <!-- Welche Zonen des Pults sichtbar sind. -->
+    <!-- Kommt in der laufenden Aufnahme nichts an, steht es daneben, mit der Taste „Meine Stimme aufnehmen“. -->
+    <div class="rec-still" id="kopf-still" role="status" hidden></div>
+    <!-- Eine laufende Aufnahme gehört dorthin, wo man immer hinsieht —
+         nicht nur in die Technik-Tafel, die meistens zugeklappt ist. -->
+    <p class="rec-lampe" id="rec-lampe" role="status" hidden>
+      <span class="rec-punkt" aria-hidden="true"></span>
+      <span id="rec-lampe-text">Aufnahme</span>
+    </p>
+    <!-- Die Marke. -->
+    <button id="rec-marke" class="knopf knopf-still" type="button" hidden
+            title="Marke setzen — Zeit und laufende Tracks werden notiert">
+      Marke setzen
+    </button>
+
+    <!-- Der Neuaufbau. -->
+    <p class="geraet-lampe" id="geraet-lampe" role="status" hidden>
+      <span class="geraet-punkt" aria-hidden="true"></span>
+      <span id="geraet-lampe-text">Geraet weg</span>
+    </p>
+
+    <!-- Der Statuspunkt. -->
+    <div class="verbindung" id="verbindung" data-zustand="getrennt">
+      <span class="punkt" aria-hidden="true">
+        <span class="vb vb-verbunden" data-sym="verbunden"></span>
+        <span class="vb vb-verbinde" data-sym="verbindet"></span>
+        <span class="vb vb-getrennt" data-sym="getrennt"></span>
+      </span>
+      <span id="verbindung-text" class="verbindung-wort" role="status">verbinde …</span>
+      <!-- Eine stumme Engine rechnet alles und gibt nichts aus. -->
+      <span class="stumm-marke" id="stumm-marke" data-sym="stumm" role="img"
+            aria-label="Stumm: Diese Engine gibt keinen Ton aus"
+            hidden><span class="verbindung-wort">stumm</span></span>
+    </div>
+
+    <!-- Last und Latenz: die zwei Zahlen, nach denen man im Betrieb sucht, wenn es knackt oder
+         hinterherhinkt. -->
+    <p class="kopf-last" id="kopf-last" role="group" aria-label="Rechenlast und Latenz der Audio-Ausgabe: noch keine Messung"
+       data-last="leer">
+      <span class="kopf-last-name">Last</span>
+      <span class="kopf-last-wert" id="kopf-last-wert">—</span>
+      <span class="kopf-last-trenner kopf-last-latenz" aria-hidden="true"></span>
+      <span class="kopf-last-name kopf-last-latenz">Latenz</span>
+      <span class="kopf-last-wert kopf-last-latenz" id="kopf-latenz-wert">—</span>
+    </p>
+
+    <div class="ansicht ansicht-zonen" role="group" aria-label="Zonen des Pults">
+      <button type="button" class="ansicht-knopf" data-zone="wellen" data-sym="welle"
+              aria-pressed="true" aria-label="Wellen" title="Wellen"></button>
+      <button type="button" class="ansicht-knopf" data-zone="pads" data-sym="pads"
+              aria-pressed="true" aria-label="Pads" title="Pads"></button>
+      <button type="button" class="ansicht-knopf" data-zone="kanalzug" data-sym="fader"
+              aria-pressed="true" aria-label="Kanalzug" title="Kanalzug"></button>
+    </div>
+
+    <!-- Die Einstellungen. -->
+    <button type="button" class="einst-knopf" id="einst-knopf" data-sym="zahnrad"
+            aria-label="Einstellungen" title="Einstellungen (Strg + Komma)"
+            aria-haspopup="dialog"></button>
+
+    <!-- Erscheinungsbild. -->
+    <button type="button" class="thema-knopf" id="thema-knopf"
+            aria-label="Zu hellem Erscheinungsbild wechseln"
+            title="Zu hellem Erscheinungsbild wechseln">
+      <!-- Sonne und Mond aus `symbole.js`; das Wort steht im Baum (das Skript setzt es),
+           wird aber nur vorgelesen. -->
+      <span class="thema-bild thema-bild-sonne" data-sym="sonne" aria-hidden="true"></span>
+      <span class="thema-bild thema-bild-mond" data-sym="mond" aria-hidden="true"></span>
+      <span class="thema-wort visuell-versteckt" id="thema-wort">Hell</span>
+    </button>
+    <!-- Der Einstieg (Musik laden, Übung am Deck) liegt hinter einem Zeichen. -->
+    <details class="einstieg" id="pult-einstieg">
+      <summary data-sym="ideen" data-sym-groesse="16" aria-label="Start und Übungen" title="Start und Übungen"></summary>
+      <div class="einstieg-inhalt">
+        <div class="einstieg-aktionen">
+          <button type="button" class="knopf knopf-vorrang" id="einstieg-bibliothek">Musik laden</button>
+          <button type="button" class="knopf knopf-still" id="einstieg-startprojekte" hidden>Startprojekte</button>
+          <a class="knopf knopf-still" id="einstieg-schnitt" href="./?ort=schnitt#schnitt-einstieg">Aufnahme schneiden</a>
+          <button type="button" class="knopf knopf-still" id="einstieg-einstellungen">Einstellung finden</button>
+        </div>
+        <p>In der Bibliothek einen Track suchen und mit A oder B laden. Zum Schneiden gibt es eine freiwillige Übungskopie.</p>
+        <div id="pult-uebung" class="uebung-schritte" hidden>
+          <p id="pult-uebung-stand" role="status"></p>
+          <button type="button" class="knopf knopf-vorrang knopf-schmal" id="pult-uebung-start">Projektkopie prüfen &amp; Deck-Übung starten</button>
+          <div id="pult-uebung-schritte"></div>
+        </div>
+      </div>
+    </details>
+  </header>
+
+  <!-- `role="alert"` und nicht `status`: Was hier steht, unterbricht. -->
+  <p class="warnung" id="warnung" role="alert" hidden></p>
+
+  <p class="veraltet-hinweis" id="veraltet-hinweis" role="status" hidden>
+    Keine Verbindung zur Engine. Die Anzeige zeigt den <strong>zuletzt
+    bekannten</strong> Stand — was Sie hören, läuft weiter.
+    <span id="veraltet-grund" hidden></span>
+  </p>
+
+  <!-- Fest im Blatt, nicht erst beim Zeigen eingehängt: Nur was hier schon steht, beobachtet `deck-oberkante.js`. -->
+  <p class="veraltet-hinweis" id="paket-hinweis" role="status" hidden></p>
+
+  <main>
+    <!-- Deck A | Mixer | Deck B — die Anordnung eines echten Geräts. -->
+    <!-- Zwei ziehbare Fugen. -->
+    <div class="pult">
+      <div id="deck-a-platz"></div>
+      <div class="splitter" data-splitter="a" role="separator"
+           aria-orientation="vertical" tabindex="0"
+           aria-label="Breite von Deck A"
+           aria-valuemin="20" aria-valuemax="60" aria-valuenow="40"></div>
+
+      <section class="karte mixer" aria-label="Mixer">
+
+        <!-- Die Tabulatorfolge folgt dem Dokument und stimmt darum mit dem Bild überein. -->
+
+        <!-- Die Passung: zwei Tonart-Chips in der Farbe der Passung, das Urteil als Symbol dazwischen,
+             darunter der Tempoabstand als Balken (Mitte = gleich). -->
+        <div class="passung" id="passung" data-art="leer" role="group" aria-label="Passung von Deck A zu Deck B">
+          <div class="passung-chips">
+            <span class="passung-chip" data-deck="a" data-zustand="leer">
+              <span class="passung-deck" aria-hidden="true">A</span>
+              <span class="passung-zahl" aria-hidden="true"></span>
+              <span class="passung-frage" data-sym="frage" data-sym-groesse="14" aria-hidden="true"></span>
+            </span>
+            <span class="passung-urteil" aria-hidden="true">
+              <span class="pu pu-haken" data-sym="haken" data-sym-groesse="18"></span>
+              <span class="pu pu-blitz" data-sym="blitz" data-sym-groesse="18"></span>
+              <span class="pu pu-warnung" data-sym="warnung" data-sym-groesse="18"></span>
+              <span class="pu pu-minus" data-sym="minus" data-sym-groesse="18"></span>
+              <span class="pu pu-pfeil" data-sym="rechts" data-sym-groesse="18"></span>
+            </span>
+            <span class="passung-chip" data-deck="b" data-zustand="leer">
+              <span class="passung-deck" aria-hidden="true">B</span>
+              <span class="passung-zahl" aria-hidden="true"></span>
+              <span class="passung-frage" data-sym="frage" data-sym-groesse="14" aria-hidden="true"></span>
+            </span>
+          </div>
+          <div class="passung-tempobild" data-tempo="leer" aria-hidden="true">
+            <span class="pt-spur"><span class="pt-links"></span><span class="pt-rechts"></span><span class="pt-mitte"></span><span class="pt-marke"></span></span>
+            <span class="pt-zahl" id="passung-tempozahl"></span>
+            <span class="pt-urteil">
+              <span class="pt-haken" data-sym="haken" data-sym-groesse="14"></span>
+              <span class="pt-warnung" data-sym="warnung" data-sym-groesse="14"></span>
+            </span>
+          </div>
+          <span class="passung-tonart visuell-versteckt" id="passung-tonart">Track in A und B laden</span>
+          <span class="passung-tempo visuell-versteckt" id="passung-tempo"></span>
+        </div>
+
+        <!-- Beatphase: oben die Welle von A, darunter gespiegelt die von B, eine Linie für „jetzt“. -->
+        <canvas class="pult-phase" id="pult-phase" role="img" aria-label="Beatphase, oben Deck A, unten Deck B" title="Beatphase: Liegen die Schläge von A und B übereinander, liegt der Mix"></canvas>
+
+        <!-- Der Kopfhörerweg. -->
+        <div class="cue">
+          <span class="cue-titel" data-sym="kopfhoerer" data-sym-groesse="16" title="Kopfhörer" aria-hidden="true"></span>
+          <div class="knopf-band cue-band">
+            <label class="band-kopf" for="cue-mix"><span class="eq-name">Mix</span>
+              <output id="cue-mix-wert" for="cue-mix">nur Cue</output></label>
+            <div class="dreh">
+              <span class="zeiger" aria-hidden="true"></span>
+              <input type="range" id="cue-mix" min="0" max="1000" value="0" step="1" disabled
+                     aria-label="Cue gegen Master im Kopfhörer">
+            </div>
+          </div>
+          <div class="knopf-band cue-band">
+            <label class="band-kopf" for="cue-pegel"><span class="eq-name">Pegel</span>
+              <output id="cue-pegel-wert" for="cue-pegel">−6,0 dB</output></label>
+            <div class="dreh">
+              <span class="zeiger" aria-hidden="true"></span>
+              <input type="range" id="cue-pegel" min="-60" max="0" value="-6" step="0.5" disabled
+                     aria-label="Kopfhörerpegel in Dezibel">
+            </div>
+          </div>
+          <span class="cue-spitze-gruppe" title="Spitzenpegel im Kopfhörer"><span class="cue-spitze-marke">Spitze</span>
+            <output id="cue-spitze" for="cue-pegel">−∞ dB</output></span>
+
+          <!-- Kein Kopfhörer-Gerät: ein durchgestrichener Kopfhörer und ein Knopf, der zur Gerätewahl der
+               Einstellungsseite springt. -->
+          <div class="cue-leer" id="cue-hinweis" role="group" aria-label="Kein Kopfhörer-Gerät gewählt" aria-live="polite">
+            <span class="cue-leer-bild" data-sym="kopfhoereraus" data-sym-groesse="28" aria-hidden="true"></span>
+            <button type="button" class="knopf knopf-still cue-leer-knopf" id="cue-geraet-waehlen" data-sym="kopfhoerer" data-sym-groesse="14">Gerät wählen</button>
+            <span class="cue-leer-grund" id="cue-grund" hidden></span>
+          </div>
+        </div>
+
+        <!-- Die Form des Crossfaders: Kurve, Strecke, Totzonen, Hamster. -->
+        <details class="xfade-form-details">
+          <summary data-sym="zahnrad" data-sym-groesse="14" aria-label="Crossfader-Form: Kurve, Strecke, Totzonen, Hamster"
+                   title="Crossfader-Form: Kurve, Strecke, Totzonen, Hamster"></summary>
+          <div class="klappe-tafel">
+
+            <div class="regler">
+              <label for="kurve">Kurve</label>
+              <select id="kurve" disabled
+                      title="Mix: beide voll in der Mitte. Club: konstante Leistung, −3 dB. Cut: harter Schnitt.">
+                <option value="mix" selected>Mix</option>
+                <option value="club">Club</option>
+                <option value="cut">Cut</option>
+              </select>
+            </div>
+
+            <!-- Die Strecke zwischen weich und Schnitt. -->
+            <div class="regler regler-eng">
+              <label for="kurve-wert">
+                Strecke
+                <output id="kurve-wert-text" for="kurve-wert">Raste</output>
+              </label>
+              <input type="range" id="kurve-wert" min="0" max="1000" value="0" step="1" data-vorgabe="0"
+                     class="schieber" disabled
+                     aria-label="Kurvenstrecke von weich bis Schnitt">
+            </div>
+
+            <div class="regler regler-eng">
+              <label for="cut-links">
+                Totzone A
+                <output id="cut-links-wert" for="cut-links">0 %</output>
+              </label>
+              <input type="range" id="cut-links" min="0" max="500" value="0" step="5" data-vorgabe="0"
+                     class="schieber" disabled
+                     aria-label="Totzone auf der A-Seite, in Prozent der Faderreise">
+            </div>
+
+            <div class="regler regler-eng">
+              <label for="cut-rechts">
+                Totzone B
+                <output id="cut-rechts-wert" for="cut-rechts">0 %</output>
+              </label>
+              <input type="range" id="cut-rechts" min="0" max="500" value="0" step="5" data-vorgabe="0"
+                     class="schieber" disabled
+                     aria-label="Totzone auf der B-Seite, in Prozent der Faderreise">
+            </div>
+
+            <!-- Ein Knopf, kein Fader: Es sind zwei Zustände. -->
+            <button id="hamster" class="knopf knopf-still knopf-schmal" type="button"
+                    disabled aria-pressed="false"
+                    title="Hamster: der Fader läuft gespiegelt — links spielt B, rechts A">
+              Hamster
+            </button>
+          </div>
+        </details>
+
+        <!-- Die Kennlinie des Crossfaders, klein neben der Wahl Mix/Club/Cut: zwei Linien, die Marke steht dort, wo
+             der Fader steht. -->
+        <div class="kurve-feld">
+          <canvas id="kurve-bild" class="kurve-bild" width="150" height="150"
+                  role="img" aria-label="Kurvenbild des Crossfaders"></canvas>
+        </div>
+
+        <div class="regler">
+          <!-- „Auf Mitte" steht als Symbol neben der Anzeige „Mitte", die es setzt, statt eine
+               ganze Zeile zu belegen. -->
+          <div class="regler-kopfzeile">
+            <label for="xfade">
+              Crossfader
+              <output id="xfade-wert" for="xfade">Mitte</output>
+            </label>
+            <button id="xfade-mitte" class="knopf knopf-still knopf-symbol" type="button" disabled
+                    data-sym="neu" data-sym-groesse="14"
+                    aria-label="Crossfader auf Mitte" title="Crossfader auf Mitte"></button>
+          </div>
+          <input type="range" id="xfade" min="-1000" max="1000" value="0" step="1" data-vorgabe="0"
+                 class="schieber schieber-mitte" disabled
+                 aria-label="Crossfader zwischen Deck A und Deck B">
+          <div class="skala-marken" aria-hidden="true"><span>A</span><span>·</span><span>B</span></div>
+        </div>
+
+      </section>
+
+      <!-- Die Master-Karte. -->
+      <section class="karte master" aria-label="Master">
+        <!-- Verlauf der Summe: Effektivwert als Fläche, Spitze als Linie, Zielbereich als Band, die letzten dreißig Sekunden. -->
+        <canvas class="pult-verlauf" id="pult-verlauf" role="img" aria-label="Pegelverlauf der Summe" title="Pegelverlauf der Summe über 30 Sekunden: Linie Spitze, Fläche Effektivwert. Im hellen Band (−12 bis −3 dBFS) liegt die Spitze gut, die rote Linie ist 0 dBFS"></canvas>
+
+        <!-- Effekt-Slot und Summenanzeige nebeneinander. -->
+        <div class="master-aus">
+        <div class="master-links">
+
+        <div class="knopf-band summe-band">
+          <label class="band-kopf" for="master-gain"><span class="eq-name">Summe</span>
+            <output id="master-gain-wert" for="master-gain">0,0 dB</output></label>
+          <div class="dreh dreh-mitte">
+            <span class="zeiger" aria-hidden="true"></span>
+            <input type="range" id="master-gain" min="-14" max="14" value="0" step="0.5" data-vorgabe="0" disabled
+                   aria-label="Summenlautstärke in Dezibel">
+          </div>
+        </div>
+
+        <!-- Die Master-Kette. -->
+        <div class="master-sektion">
+          <!-- Das Messfeld. -->
+          <div class="master-ausgang-pegel master-messfeld" id="master-messfeld" role="group"
+               aria-label="Spitzenpegel in dBFS vor und nach dem Schutz"
+               title="Digitale Spitzenpegel des zuletzt gemessenen Blocks, die Spitze bleibt kurz stehen — keine True-Peaks. Schutz: wie viel die Begrenzung gerade absenkt, mit 300 ms Rücklauf. Headroom: Abstand der höchsten Spitze zur Decke.">
+            <span class="mm-leer" aria-hidden="true"></span>
+            <span class="mm-skala" aria-hidden="true"></span>
+            <span class="mm-einheit" aria-hidden="true">dBFS</span>
+            <!-- Quittiert die Spitzen, auch die des Summenpegels. -->
+            <button id="peaks-zuruecksetzen" class="knopf knopf-still knopf-symbol mm-quittieren" type="button" disabled
+                    data-sym="neu" data-sym-groesse="14"
+                    aria-label="Spitzen quittieren" title="Spitzen quittieren"></button>
+            <div class="mm-zeile" data-mm="vor">
+              <span class="mm-name">Vor&#8288;</span>
+              <span class="mm-bahn" role="img" aria-label="Pegel vor dem Schutz"><span class="mm-fuell"></span><span class="mm-halt" data-an="false"></span></span>
+              <output class="mm-zahl" id="master-vor-peak">−∞</output>
+            </div>
+            <div class="mm-zeile" data-mm="nach">
+              <span class="mm-name">Nach</span>
+              <span class="mm-bahn" role="img" aria-label="Pegel nach dem Schutz"><span class="mm-fuell"></span><span class="mm-halt" data-an="false"></span></span>
+              <output class="mm-zahl" id="master-nach-peak">−∞</output>
+            </div>
+            <div class="mm-zeile" data-mm="spiel">
+              <span class="mm-name">Headroom</span>
+              <span class="mm-bahn mm-strecke" role="img" aria-label="Abstand der höchsten Spitze zur Decke"><span class="mm-spanne" data-zustand="aus"></span><span class="mm-decke" data-an="false"></span></span>
+              <output class="mm-zahl" id="master-headroom" data-einheit="dB">—</output>
+            </div>
+            <div class="mm-zeile" data-mm="schutz">
+              <span class="mm-name">Schutz</span>
+              <span class="mm-bahn mm-rueck" role="img" aria-label="Absenkung durch den Schutz"><span class="mm-fuell"></span></span>
+              <output class="mm-zahl" id="master-reduktion" data-einheit="dB">0,0</output>
+            </div>
+          </div>
+
+          <div class="master-kopf">
+            <label class="schalter"
+                   title="Ganz unten ist im Isolator-Modus echtes Kill (−∞ dB)">
+              <input type="checkbox" id="master-iso" role="switch" checked disabled>
+              <span>Isolator</span>
+            </label>
+          </div>
+
+          <!-- Der Griff des Kompaktprofils. -->
+          <div class="master-griffe">
+            <button type="button" class="master-griff" id="master-eq-griff"
+                    aria-controls="master-eq-klappe" aria-expanded="false">Isolator</button>
+          </div>
+
+          <div class="master-klappe" id="master-eq-klappe" data-offen="false">
+          <div class="eq">
+            <div class="knopf-band eq-band">
+              <span class="eq-name" data-sym="hoehen">Höhen</span>
+              <div class="dreh dreh-mitte">
+                <span class="zeiger" aria-hidden="true"></span>
+                <input type="range" id="master-eq-high" min="0" max="1000" value="500" step="1"
+                       disabled aria-label="Master-Höhen">
+              </div>
+              <output id="master-eq-high-wert">0,0 dB</output>
+              <button type="button" class="kill-knopf" id="master-kill-high"
+                      aria-pressed="false" disabled data-sym="stumm" title="Kill Master-Höhen"
+                      aria-label="Kill Master-Höhen"></button>
+            </div>
+            <div class="knopf-band eq-band">
+              <span class="eq-name" data-sym="mitten">Mitten</span>
+              <div class="dreh dreh-mitte">
+                <span class="zeiger" aria-hidden="true"></span>
+                <input type="range" id="master-eq-mid" min="0" max="1000" value="500" step="1"
+                       disabled aria-label="Master-Mitten">
+              </div>
+              <output id="master-eq-mid-wert">0,0 dB</output>
+              <button type="button" class="kill-knopf" id="master-kill-mid"
+                      aria-pressed="false" disabled data-sym="stumm" title="Kill Master-Mitten"
+                      aria-label="Kill Master-Mitten"></button>
+            </div>
+            <div class="knopf-band eq-band">
+              <span class="eq-name" data-sym="baesse">Bass</span>
+              <div class="dreh dreh-mitte">
+                <span class="zeiger" aria-hidden="true"></span>
+                <input type="range" id="master-eq-low" min="0" max="1000" value="500" step="1"
+                       disabled aria-label="Master-Bass">
+              </div>
+              <output id="master-eq-low-wert">0,0 dB</output>
+              <button type="button" class="kill-knopf" id="master-kill-low"
+                      aria-pressed="false" disabled data-sym="stumm" title="Kill Master-Bass"
+                      aria-label="Kill Master-Bass"></button>
+            </div>
+            <div class="knopf-band filter-band">
+              <span class="eq-name" data-sym="kanalfilter">Filter</span>
+              <div class="dreh dreh-mitte">
+                <span class="zeiger" aria-hidden="true"></span>
+                <input type="range" id="master-filter" min="-1000" max="1000" value="0" step="1"
+                       disabled aria-label="Master-Filter">
+              </div>
+              <output id="master-filter-wert">aus</output>
+              <select class="filter-typ" id="master-filter-typ" disabled
+                      aria-label="Master-Filtertyp — Sweep: links Tiefpass, rechts Hochpass, Mitte neutral. LP, HP und BP legen den ganzen Reglerweg auf die Eckfrequenz">
+                <option value="sweep" selected>Sweep</option>
+                <option value="lp">LP</option>
+                <option value="hp">HP</option>
+                <option value="bp">BP</option>
+              </select>
+            </div>
+          </div>
+          </div>
+        </div>
+
+        <hr>
+
+          <!-- Der Effekt-Slot. -->
+          <div class="fx">
+            <div class="fx-kopf">
+              <span class="fx-marke">Effekt</span>
+              <div class="fx-wahl" role="group" aria-label="Welcher Effekt">
+                <button type="button" class="fx-typ" id="fx-echo" data-typ="echo"
+                        aria-pressed="true" disabled data-sym="echo" data-sym-groesse="14">Echo</button>
+                <button type="button" class="fx-typ" id="fx-hall" data-typ="hall"
+                        aria-pressed="false" disabled data-sym="hall" data-sym-groesse="14">Hall</button>
+              </div>
+            </div>
+
+            <!-- Der Send ist zugleich der Schalter: auf 0 gezogen läuft die
+                 Fahne aus, statt abzureissen. -->
+            <!-- Anteil, Zeit, Fahne und Höhen nebeneinander, alles offen. -->
+            <div class="fx-anteil-zeile">
+              <div class="knopf-band fx-band">
+                <label class="band-kopf" for="fx-send"><span class="eq-name">Anteil</span>
+                  <output id="fx-send-wert" for="fx-send"></output></label>
+                <div class="dreh">
+                  <span class="zeiger" aria-hidden="true"></span>
+                  <input type="range" id="fx-send" min="0" max="100" value="0" step="1" data-vorgabe="0" disabled
+                         aria-label="Wie viel in den Effekt geht">
+                </div>
+              </div>
+              <div class="knopf-band fx-band">
+                <label class="band-kopf" for="fx-laenge"><span class="eq-name" id="fx-laenge-marke">Fahne</span>
+                  <output id="fx-laenge-wert" for="fx-laenge"></output></label>
+                <div class="dreh">
+                  <span class="zeiger" aria-hidden="true"></span>
+                  <input type="range" id="fx-laenge" min="0" max="100" value="25" step="1" data-vorgabe="25" disabled
+                         aria-label="Wie lange der Effekt nachklingt">
+                </div>
+              </div>
+              <div class="knopf-band fx-band">
+                <label class="band-kopf" for="fx-daempfung"><span class="eq-name">Höhen</span>
+                  <output id="fx-daempfung-wert" for="fx-daempfung"></output></label>
+                <div class="dreh">
+                  <span class="zeiger" aria-hidden="true"></span>
+                  <input type="range" id="fx-daempfung" min="0" max="100" value="50" step="1" data-vorgabe="50" disabled
+                         aria-label="Wie stark die Höhen verschwinden">
+                </div>
+              </div>
+              <div class="fx-zeit" id="fx-zeit-zeile">
+                <select id="fx-beats" disabled aria-label="Echozeit in Beats">
+                  <option value="0.25">1/16</option>
+                  <option value="0.5" selected>1/8</option>
+                  <option value="1">1/4</option>
+                  <option value="2">1/2</option>
+                  <option value="4">1 Takt</option>
+                </select>
+                <output id="fx-zeit-wert" for="fx-beats"></output>
+              </div>
+            </div>
+          </div>
+        </div>
+
+          <!-- Senkrecht wie die Master-Anzeige eines echten Pults. -->
+          <div class="summenpegel">
+            <!-- Balken und Skala nebeneinander. -->
+            <div class="summenpegel-reihe">
+              <div class="pegel pegel-hoch" role="img" aria-label="Summenpegel, links">
+                <div class="pegel-rms" id="master-rms"></div>
+                <div class="pegel-spitze" id="master-spitze"></div>
+                <div class="pegel-null" aria-hidden="true"></div>
+              </div>
+              <div class="pegel pegel-hoch pegel-rechts" role="img" aria-label="Summenpegel, rechts">
+                <div class="pegel-rms" id="master-rms-r"></div>
+                <div class="pegel-spitze" id="master-spitze-r"></div>
+                <div class="pegel-null" aria-hidden="true"></div>
+              </div>
+              <!-- Die Marken baut das Skript aus DB_MIN und DB_MAX, damit
+                   Skala und Balken nicht auseinanderlaufen koennen - derselbe
+                   Grund, aus dem `--null-db` von dort kommt. -->
+              <div class="pegel-skala" id="master-skala" aria-hidden="true"></div>
+            </div>
+            <div class="pegel-fuss">
+              <span class="pegel-zahl" id="master-zahl">−∞ dB</span>
+              <span class="clip" id="master-clip" data-an="false">CLIP<span
+                    class="visuell-versteckt"> — übersteuert</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Die Tempo-Kopplung. -->
+        <!-- Der Wert bleibt in der Kopfzeile lesbar; der Griff selbst ist erst nach dem
+             Aufklappen erreichbar. -->
+        <!-- Ihm folgt der Sequenzer immer; ein Deck nur mit seinem eigenen Knopf „Gesamt" im
+             Kanalzug. -->
+        <!-- Die Griffzeile. -->
+        <div class="master-griffzeile klappen" role="group" aria-label="Einrichtung des Masters">
+          <button type="button" class="master-griff" id="master-ausgang-griff"
+                  title="Ausgang: Limiter, Ausgangsklang, Drive, Qualität, Booth"
+                  aria-controls="master-ausgang-klappe" aria-expanded="false"><span class="mg-bild" data-sym="limiter" data-sym-groesse="14" aria-hidden="true"></span><span class="mg-wort">Ausgang</span><output class="mg-zustand" data-aus="true"></output></button>
+          <div class="master-klappe" id="master-ausgang-klappe" data-offen="false">
+          <div class="master-ausgang">
+            <label for="master-ausgang-modus">Ausgangsklang</label>
+            <select id="master-ausgang-modus" disabled title="Transparent erhält das Signal unter der Schutzdecke. Saturator und Clipper formen den Klang bewusst. Legacy ist der Altklang.">
+              <option value="transparent">Transparent</option>
+              <option value="saturator">Saturator</option>
+              <option value="clipper">Clipper</option>
+              <option value="legacy">Legacy · Altklang</option>
+            </select>
+            <label for="master-drive">Drive</label>
+            <!-- `schieber` und nicht der nackte Systemregler. -->
+            <input type="range" class="schieber" id="master-drive" min="0" max="24" step="0.1" value="0" disabled>
+            <output id="master-drive-wert" for="master-drive">+0,0 dB</output>
+            <div class="master-qualitaet">
+              <label for="master-qualitaet">Qualit&auml;t</label>
+              <select id="master-qualitaet" disabled title="4&times; reduziert Aliasing in Saturator und Clipper. Transparent und Legacy bleiben unver&auml;ndert.">
+                <option value="standard">Standard &middot; 1&times;</option>
+                <option value="oversampled4x">Pro &middot; 4&times;</option>
+              </select>
+              <output id="master-qualitaet-status" for="master-qualitaet" aria-live="polite">1&times; &middot; &plusmn;0 ms</output>
+            </div>
+            <label class="master-limiter-marke" for="master-limiter">Limiter</label>
+            <select id="master-limiter" disabled
+                    title="Sample-Peak-Schutz bei −1 dBFS, höhere Stufen senken die Decke. Die Zahl daneben zeigt die tatsächliche Look-ahead-Latenz. Nur im Ausgangsklang Legacy lässt sich der Schutz ganz ausschalten.">
+              <option value="0" selected>aus</option>
+              <!-- Die übrigen Beschriftungen stehen hier, die von Platz 0 setzt `master.js`: „aus"
+                   nur im Modus Legacy, sonst „Grundschutz". -->
+              <option value="1">0 dB</option>
+              <option value="2">3 dB</option>
+              <option value="3">6 dB</option>
+              <option value="4">9 dB</option>
+              <option value="5">12 dB</option>
+              <option value="6">15 dB</option>
+            </select>
+            <!-- Das Wort vor der Zahl sagt, was sie ist: der Look-ahead der Ausgangsstufe, nicht
+                 der Preis der gewählten Stufe. -->
+            <output id="master-limiter-latenz" for="master-limiter"
+                    title="Vorlauf der Ausgangsstufe. Transparent, Saturator und Clipper halten ihn immer, auch bei „Grundschutz“. Nur Legacy mit „aus“ meldet ±0 ms. Er ist in der angezeigten Ausgabelatenz schon enthalten.">Vorlauf ±0 ms</output>
+          </div>
+        <!-- Der BOOTH-Pegel. -->
+        <div class="regler booth-block">
+          <label for="booth-pegel">Booth</label>
+          <input type="range" id="booth-pegel" min="-60" max="0" value="0" step="0.5" data-vorgabe="0"
+                 class="schieber" disabled
+                 title="Der Monitorausgang für die Kabine. Er hängt NICHT am Summenregler — wer den Saal leiser dreht, ändert am Monitor nichts."
+                 aria-label="Booth-Pegel in Dezibel">
+          <output id="booth-pegel-wert" for="booth-pegel">0,0 dB</output>
+          <span class="booth-weg" id="booth-weg-kurz">aus</span>
+        </div>
+          </div>
+
+        <details name="master-griff" class="fx-details stereo-pruefung" id="stereo-pruefung">
+          <summary class="master-griff" title="Stereo &amp; Mono prüfen" aria-label="Stereo &amp; Mono prüfen"><span class="mg-bild" data-sym="lupe" data-sym-groesse="14" aria-hidden="true"></span><span class="mg-wort">Prüfen</span></summary>
+          <div class="klappe-tafel">
+          <div class="stereo-pruefung-inhalt">
+            <p>Stereo am Master · vor der Mono-Vorschau</p>
+            <div class="stereo-kanaele">
+              <div><strong>L</strong><meter min="-60" max="0" value="-60" data-kanal="links" aria-label="Linker Sample-Peak in dBFS" hidden></meter><output data-stereo="links">—</output><small>RMS <output data-stereo="rmsLinks">—</output></small></div>
+              <div><strong>R</strong><meter min="-60" max="0" value="-60" data-kanal="rechts" aria-label="Rechter Sample-Peak in dBFS" hidden></meter><output data-stereo="rechts">—</output><small>RMS <output data-stereo="rmsRechts">—</output></small></div>
+            </div>
+            <label class="stereo-korrelation">Korrelation <meter min="-1" max="1" value="0" data-korrelation aria-label="Stereokorrelation von minus eins bis plus eins" hidden></meter><output data-stereo="korrelation">—</output></label>
+            <p class="stereo-erklaerung">−1: gegenphasig · +1: gleichphasig · —: nicht bestimmbar</p>
+            <!-- Seitenenergie und Kanalbild. -->
+            <p class="stereo-seite">Seite zur Mitte <output data-stereo="seite">—</output></p>
+            <p class="stereo-kanalbild" data-stereo="kanalbild" data-kanalbild="" aria-live="polite">Kanalbild unbekannt</p>
+            <button type="button" class="knopf knopf-still knopf-schmal" id="mono-vorschau" data-mono disabled aria-pressed="false">Mono prüfen · Stand unbekannt</button>
+            <p data-stereo="status">Vorschauzustand unbekannt</p>
+            <p class="stereo-erklaerung">Nur Hauptausgang 1/2. Aufnahme, Cue, Booth und Export bleiben stereo.</p>
+            <p data-stereo-stand role="status"></p>
+          </div>
+          </div>
+        </details>
+
+        <details name="master-griff" class="fx-details signalweg" id="signalweg">
+          <summary class="master-griff" title="Signalweg ansehen" aria-label="Signalweg ansehen"><span class="mg-bild" data-sym="block" data-sym-groesse="14" aria-hidden="true"></span><span class="mg-wort">Signalweg</span></summary>
+          <div class="klappe-tafel">
+          <div class="signalweg-kopf"><label>Kanal <select data-signalweg="deck" aria-label="Kanal im Signalweg"></select></label></div>
+          <div data-signalweg="inhalt" class="signalweg-inhalt"></div>
+          </div>
+        </details>
+
+        <details name="master-griff" class="fx-details" id="pult-dateien">
+          <summary class="master-griff" title="Pult speichern / laden" aria-label="Pult speichern / laden"><span class="mg-bild" data-sym="ordner" data-sym-groesse="14" aria-hidden="true"></span><span class="mg-wort">Pult</span></summary>
+          <div class="klappe-tafel">
+            <p class="karte-hinweis">Klang und Routing des Pults. Tracks und Wiedergabe bleiben erhalten.</p>
+            <label for="pult-datei-name">Neuer Name</label>
+            <input type="text" id="pult-datei-name" data-pult-datei="name" autocomplete="off">
+            <button type="button" class="knopf knopf-still knopf-schmal" id="pult-datei-sichern" data-pult-datei="sichern" disabled>Neu sichern</button>
+            <label for="pult-datei-liste">Gespeicherte Pulte</label>
+            <select id="pult-datei-liste" data-pult-datei="liste" disabled><option value="">Pult auswählen …</option></select>
+            <button type="button" class="knopf knopf-still knopf-schmal" id="pult-datei-laden" data-pult-datei="laden" disabled>Laden</button>
+            <button type="button" class="knopf knopf-still knopf-schmal" id="pult-datei-ersetzen" data-pult-datei="ersetzen" disabled>Ausgewähltes Pult ersetzen</button>
+            <button type="button" class="knopf knopf-still knopf-schmal" id="pult-datei-lesen" data-pult-datei="lesen">Liste erneut lesen</button>
+            <p class="einst-fussnote" id="pult-datei-start-wahl" data-pult-datei="start-wahl" hidden></p>
+            <p class="einst-fussnote" id="pult-datei-start-ergebnis" data-pult-datei="start-ergebnis" hidden></p>
+            <div class="pult-start-aktionen">
+              <button type="button" class="knopf knopf-still knopf-schmal" id="pult-datei-start" data-pult-datei="start-setzen" disabled>Ausgewähltes beim Start laden</button>
+              <button type="button" class="knopf knopf-still knopf-schmal" id="pult-datei-start-aus" data-pult-datei="start-aus" disabled>Beim Start nichts laden</button>
+            </div>
+            <p class="einst-fussnote" data-pult-datei="stand" role="status"></p>
+          </div>
+        </details>
+
+        <details name="master-griff" class="fx-details" id="tempo-kopplung-klappe">
+          <summary class="master-griff" title="Tempo-Kopplung"><span class="mg-bild" data-sym="tempo" data-sym-groesse="14" aria-hidden="true"></span><span class="mg-wort">Tempo</span><output class="mg-zustand" id="tempo-kopplung-wert" for="tempo-kopplung">aus</output></summary>
+          <div class="klappe-tafel">
+            <div class="regler">
+              <label for="tempo-kopplung">Gesamttempo</label>
+              <input type="range" id="tempo-kopplung" min="600" max="2000" value="1280" step="1"
+                     class="schieber" disabled
+                     title="Das eigene Tempo des Ganzen: Der Sequenzer folgt immer, ein Deck nur mit seinem Knopf „Gesamt“. Doppelklick schaltet aus und wieder ein."
+                     aria-label="Gesamttempo in Schlägen je Minute">
+            </div>
+          </div>
+        </details>
+        </div>
+
+      </section>
+
+      <div class="splitter" data-splitter="b" role="separator"
+           aria-orientation="vertical" tabindex="0"
+           aria-label="Breite von Deck B"
+           aria-valuemin="20" aria-valuemax="60" aria-valuenow="40"></div>
+      <div id="deck-b-platz"></div>
+    </div>
+
+    <!-- Decks und Mixer bleiben immer sichtbar; alles andere teilt sich den Platz
+         darunter. -->
+    <div class="reiter" role="tablist" aria-label="Bereiche">
+      <button role="tab" id="reiter-bibliothek" class="reiter-knopf"
+              aria-controls="tafel-bibliothek" aria-selected="true" type="button">
+        Bibliothek
+      </button>
+      <button role="tab" id="reiter-sequenzer" class="reiter-knopf"
+              aria-controls="tafel-sequenzer" aria-selected="false" tabindex="-1" type="button">
+        Sequenzer
+      </button>
+      <button role="tab" id="reiter-technik" class="reiter-knopf"
+              aria-controls="tafel-technik" aria-selected="false" tabindex="-1" type="button">
+        Technik<span class="reiter-marke" id="technik-marke" hidden></span>
+      </button>
+      <button role="tab" id="reiter-vergleich" class="reiter-knopf"
+              aria-controls="tafel-vergleich" aria-selected="false" tabindex="-1" type="button">
+        Vergleich
+      </button>
+      <button role="tab" id="reiter-arrangement" class="reiter-knopf"
+              aria-controls="tafel-arrangement" aria-selected="false" tabindex="-1" type="button">
+        Arrangement
+      </button>
+      <button role="tab" id="reiter-pinnwand" class="reiter-knopf"
+              aria-controls="tafel-pinnwand" aria-selected="false" tabindex="-1" type="button">
+        Pinnwand
+      </button>
+      <button role="tab" id="reiter-einstellungen" class="reiter-knopf"
+              aria-controls="tafel-einstellungen" aria-selected="false" tabindex="-1" type="button">
+        Einstellungen
+      </button>
+    </div>
+
+    <div class="tafel" id="tafel-bibliothek" role="tabpanel"
+         aria-labelledby="reiter-bibliothek" tabindex="0">
+    <section class="karte karte-breit bibliothek">
+      <!-- Die Ueberschrift bleibt fuer eine Vorlesung die Gliederung der Tafel; zu sehen
+           ist sie nie (der Panel-Kopf nennt die Tafel schon). -->
+      <h2 class="karte-titel">Bibliothek</h2>
+
+      <!-- Die Suche zuerst. -->
+      <div class="bib-zeile bib-suchzeile">
+        <label class="bib-feld bib-feld-suche">
+          <span>Suchen</span>
+          <!-- Der Platzhalter muss in das schmalste Feld passen (12rem, ehe die Zeile
+               umbricht). -->
+          <input type="search" id="bib-suche" placeholder="Titel, Interpret, Datei"
+                 spellcheck="false" autocomplete="off" disabled>
+        </label>
+
+      <!-- Filter-Chips. -->
+      <div class="bib-filter" role="group" aria-label="Filter zur Suche">
+        <!-- Die Marken sind Symbole aus dem Satz (`tempo`, `klaviatur`, ★, `farbe`); das
+             Wort bleibt visuell versteckt im Span, damit `aria-labelledby` der Felder weiter
+             einen Namen hat. -->
+        <div class="bib-chip">
+          <span class="bib-chip-marke" id="chip-bpm-marke" data-sym="tempo" title="BPM"><span class="visuell-versteckt">BPM</span></span>
+          <input type="number" class="bib-chip-zahl" id="bib-bpm-von"
+                 min="40" max="220" step="1" placeholder="von"
+                 aria-labelledby="chip-bpm-marke" aria-label="BPM von" disabled>
+          <span class="bib-chip-bis" aria-hidden="true">–</span>
+          <input type="number" class="bib-chip-zahl" id="bib-bpm-bis"
+                 min="40" max="220" step="1" placeholder="bis"
+                 aria-label="BPM bis" disabled>
+        </div>
+
+        <div class="bib-chip">
+          <span class="bib-chip-marke" id="chip-key-marke" data-sym="klaviatur" title="Tonart"><span class="visuell-versteckt">Tonart</span></span>
+          <select id="bib-key" aria-labelledby="chip-key-marke" disabled>
+            <option value="">alle</option>
+          </select>
+          <!-- Welche Tracks zur Tonart passen. -->
+          <label class="bib-chip-haken schalter">
+            <input type="checkbox" id="bib-key-verwandt" role="switch" disabled>
+            <span>+ passende</span>
+          </label>
+        </div>
+
+        <div class="bib-chip">
+          <span class="bib-chip-marke bib-chip-stern" id="chip-sterne-marke" title="Sterne"><span aria-hidden="true">★</span><span class="visuell-versteckt">Sterne</span></span>
+          <select id="bib-rating" aria-labelledby="chip-sterne-marke" disabled>
+            <option value="">alle</option>
+            <option value="0">unbewertet</option>
+            <option value="1">ab ★</option>
+            <option value="2">ab ★★</option>
+            <option value="3">ab ★★★</option>
+            <option value="4">ab ★★★★</option>
+            <option value="5">★★★★★</option>
+          </select>
+        </div>
+
+        <div class="bib-chip">
+          <span class="bib-chip-marke" id="chip-farbe-marke" data-sym="farbe" title="Farbe"><span class="visuell-versteckt">Farbe</span></span>
+          <select id="bib-farbfilter" aria-labelledby="chip-farbe-marke" disabled>
+            <option value="">alle</option>
+            <option value="keine">ohne</option>
+          </select>
+        </div>
+
+        <!-- Was zu einem Deck passt, nach gehörtem Tempo und gehörter Tonart. -->
+        <div class="bib-chip" id="bib-passt-zu" role="group" aria-label="Passt zu Deck" hidden>
+          <span class="bib-chip-marke" data-sym="verbinden" title="Passt zu" aria-hidden="true"></span>
+          <button type="button" class="deck-plakette" data-deck="a" aria-pressed="false" aria-label="Passt zu Deck A" hidden disabled>A</button>
+          <button type="button" class="deck-plakette" data-deck="b" aria-pressed="false" aria-label="Passt zu Deck B" hidden disabled>B</button>
+        </div>
+
+        <!-- Ein Symbolknopf; verborgen, solange kein Filter gesetzt ist
+             (`data-filter-an` an `.bib-filter`, gesetzt von index.js). -->
+        <button type="button" class="bib-symbolknopf bib-filter-leeren"
+                id="bib-filter-leeren" data-sym="x" aria-label="Filter weg"
+                title="Filter weg" disabled></button>
+      </div>
+
+        <label class="bib-feld bib-feld-schmal">
+          <span>Playlist</span>
+          <select id="bib-playlist" disabled>
+            <option value="">Alle Tracks</option>
+          </select>
+        </label>
+
+        <!-- Der Griff zur Ordnerzeile. -->
+        <button type="button" id="bib-ordner-griff"
+                class="knopf knopf-still knopf-schmal bib-ordner-griff"
+                aria-expanded="true" aria-controls="bib-ordnerzeile" hidden
+                title="Einen weiteren Ordner einlesen oder die Sammlung aufräumen">
+          Ordner
+        </button>
+      </div>
+
+      <!-- Ordner einlesen und aufraeumen. -->
+      <div class="bib-zeile bib-ordnerzeile" id="bib-ordnerzeile">
+        <label class="bib-feld">
+          <span>Ordner einlesen</span>
+          <input type="text" id="bib-ordner" placeholder="Pfad des Ordners"
+                 spellcheck="false" autocomplete="off">
+        </label>
+        <button id="bib-ordner-wahl" class="knopf knopf-still knopf-schmal bib-ordner-wahl" type="button"
+                data-sym="ordner" data-sym-groesse="14" aria-label="Ordner wählen" title="Ordner wählen"
+                disabled></button>
+        <button id="bib-scan" class="knopf knopf-still knopf-schmal" type="button" disabled>
+          Einlesen
+        </button>
+        <button id="bib-aufraeumen" class="knopf knopf-still knopf-schmal" type="button"
+                disabled
+                title="Zeigt, wie viele Titel keine Datei mehr haben, und nimmt sie auf Wunsch heraus.">
+          Aufräumen
+        </button>
+      </div>
+      <div class="bib-zeile bib-ordnerzeile" id="bib-aufraeumen-frage" role="status" hidden></div>
+
+      <!-- Dieselben Klassen wie eine Zeile, damit die Spalten auf den Pixel uebereinander
+           stehen. -->
+      <!-- Seitenleiste und Trefferliste nebeneinander. -->
+      <div class="bib-koerper">
+
+      <!-- Was es gibt, statt raten zu muessen. -->
+      <nav class="bib-seite" id="bib-seite" aria-label="Sammlung"></nav>
+
+      <!-- Der Listenkasten: das Rollfenster und, ausserhalb von ihm, der Zaehler. -->
+      <div class="bib-kasten" id="bib-kasten" data-stand="leer">
+      <p class="bib-stand" id="bib-stand" role="status">Noch nichts eingelesen. Zieh Musik hierher, oder wähle oben einen Ordner.</p>
+      <div class="bib-scroll" id="bib-scroll">
+      <div class="bib-tabelle">
+      <!-- Die Spaltenköpfe sortieren. -->
+      <div class="bib-kopf" role="group" aria-label="Trefferliste ordnen">
+        <span class="bib-kopf-haken"></span>
+        <span class="bib-kopf-titel">
+          <button type="button" class="bib-sort" data-sort="titel">Titel</button>
+        </span>
+        <!-- Interpret und Album als eigene Spalten, rechts Schlagworte, Analyse und Datei. -->
+        <span class="bib-sp bib-sp-interpret">
+          <button type="button" class="bib-sort" data-sort="interpret">Interpret</button>
+        </span>
+        <span class="bib-sp bib-sp-album">
+          <button type="button" class="bib-sort" data-sort="album">Album</button>
+        </span>
+        <span class="bib-zahlen">
+          <span class="bib-bpm">
+            <button type="button" class="bib-sort" data-sort="bpm">BPM</button>
+          </span>
+          <span class="bib-key">
+            <button type="button" class="bib-sort" data-sort="tonart">Tonart</button>
+          </span>
+          <span class="bib-dauer">
+            <button type="button" class="bib-sort" data-sort="dauer">Dauer</button>
+          </span>
+        </span>
+        <span class="bib-kopf-sterne">
+          <button type="button" class="bib-sort" data-sort="bewertung">Sterne</button>
+        </span>
+        <span class="bib-kopf-farbe">Farbe</span>
+        <span class="bib-sp bib-sp-tags">
+          <button type="button" class="bib-sort" data-sort="tags">Schlagworte</button>
+        </span>
+        <span class="bib-sp bib-sp-analyse">
+          <button type="button" class="bib-sort" data-sort="analyse">Analyse</button>
+        </span>
+        <span class="bib-sp bib-sp-datei">
+          <button type="button" class="bib-sort" data-sort="datei">Datei</button>
+        </span>
+        <!-- Die Marke hat ein eigenes Element, weil an ihrer rechten Kante
+             gemessen wird, ob der Zaehler daneben noch in den Kopf passt. -->
+        <span class="bib-kopf-knoepfe"><span id="bib-kopf-marke">in Deck</span></span>
+      </div>
+
+      <ul class="bib-liste" id="bib-liste" aria-label="Gefundene Tracks"></ul>
+      </div>
+      </div>
+      </div>
+      </div>
+
+      <!-- Der Fuss: drei Gruppen, und jede steht erst da, wenn sie etwas tun kann. -->
+      <div class="bib-zeile bib-zeile-fuss bib-fuss" id="bib-fuss" hidden>
+        <div class="bib-fuss-gruppe" id="bib-fuss-markierung" role="group"
+             aria-label="Mit der Markierung" hidden>
+          <span class="bib-markiert" id="bib-markiert">nichts markiert</span>
+          <!-- Die drei Taten des Fusses sind Symbolknöpfe; die Feldmarken davor sagen, wozu. -->
+          <button id="bib-markierung-leeren" class="bib-symbolknopf"
+                  type="button" data-sym="x" aria-label="Markierung leeren"
+                  title="Markierung leeren" disabled></button>
+          <label class="bib-feld">
+            <span>Als Playlist</span>
+            <input type="text" id="bib-playlist-name" placeholder="Name der Playlist"
+                   maxlength="48" autocomplete="off">
+          </label>
+          <button id="bib-playlist-speichern" class="bib-symbolknopf"
+                  type="button" data-sym="haken" aria-label="Als Playlist speichern"
+                  title="Als Playlist speichern" disabled></button>
+          <label class="bib-feld">
+            <span>Schlagworte</span>
+            <input type="text" id="bib-tags" placeholder="warmup, vinyl, peaktime"
+                   maxlength="200" autocomplete="off" spellcheck="false" disabled>
+          </label>
+          <button id="bib-tags-setzen" class="bib-symbolknopf"
+                  type="button" data-sym="haken" aria-label="Schlagworte setzen"
+                  disabled
+                  title="Schlagworte setzen: genau diese auf alle markierten Tracks, leer nimmt alle weg"></button>
+        </div>
+
+        <div class="bib-fuss-gruppe" id="bib-fuss-playlist" role="group"
+             aria-label="Mit der gewählten Playlist" hidden>
+          <span class="bib-fuss-marke">Playlist</span>
+          <button id="bib-playlist-uebernehmen" class="knopf knopf-still knopf-schmal"
+                  type="button" disabled
+                  title="Alle Tracks der gewählten Playlist markieren, um sie zu ergänzen">
+            Playlist markieren
+          </button>
+          <button id="bib-playlist-loeschen" class="knopf knopf-still knopf-schmal"
+                  type="button" disabled
+                  title="Die oben gewählte Playlist wegnehmen. Die Tracks bleiben.">
+            Playlist löschen
+          </button>
+        </div>
+
+        <div class="bib-fuss-gruppe" id="bib-fuss-kiste" role="group"
+             aria-label="Mit dieser Suche" hidden>
+          <label class="bib-feld">
+            <span>Suche als Smart-Kiste</span>
+            <input type="text" id="bib-smart-name" placeholder="Name der Kiste"
+                   maxlength="48" autocomplete="off" disabled>
+          </label>
+          <button id="bib-smart-speichern" class="knopf knopf-still knopf-schmal"
+                  type="button" disabled
+                  title="Merkt sich die FRAGE, nicht die Antwort — die Kiste füllt sich später von selbst.">
+            Merken
+          </button>
+          <button id="bib-smart-loeschen" class="knopf knopf-still knopf-schmal"
+                  type="button" disabled
+                  title="Nimmt die Kiste mit diesem Namen weg. Die Tracks bleiben — eine Kiste ist nur eine Frage.">
+            Kiste löschen
+          </button>
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <div class="tafel" id="tafel-sequenzer" role="tabpanel"
+         aria-labelledby="reiter-sequenzer" tabindex="0" hidden>
+    <section class="karte karte-breit">
+      <!-- Die lebenden Teile des Sequenzers. -->
+      <div class="seq-kopf">
+        <label class="bib-feld" for="seq-editor-deck">
+          <span>Bearbeiten</span>
+          <select id="seq-editor-deck" disabled><option value="">Global</option></select>
+        </label>
+        <button id="seq-editor-aktivieren" class="knopf knopf-still" type="button" hidden disabled>
+          Deck als Sequenzer nutzen
+        </button>
+        <button id="seq-start" class="knopf knopf-haupt" type="button" disabled aria-pressed="false">
+          Start
+        </button>
+
+        <!-- An welches Deck angeglichen wird. -->
+        <div class="seq-angleich">
+          <label class="bib-feld">
+            <span>an Deck</span>
+            <select id="seq-angleich-deck" disabled></select>
+          </label>
+          <button id="seq-angleichen" class="knopf knopf-still knopf-schmal"
+                  type="button" disabled
+                  title="Übernimmt Tempo und Schlag des gewählten Decks. Braucht ein erkanntes Beatgrid.">
+            angleichen
+          </button>
+        </div>
+        <div class="regler regler-eng">
+          <label for="seq-bpm">
+            Tempo
+            <output id="seq-bpm-wert" for="seq-bpm">128,0 BPM</output>
+          </label>
+          <input type="range" id="seq-bpm" min="400" max="2200" value="1280" step="1" data-vorgabe="1280"
+                 class="schieber" disabled aria-label="Tempo des Sequenzers">
+        </div>
+        <div class="regler regler-eng">
+          <label for="seq-gain">
+            <span class="feld-marke">Lautstärke</span>
+            <output id="seq-gain-wert" for="seq-gain">−6,0 dB</output>
+          </label>
+          <input type="range" id="seq-gain" min="-60" max="0" value="-6" step="0.5" data-vorgabe="-6"
+                 class="schieber" disabled aria-label="Lautstärke des Sequenzers">
+        </div>
+
+        <!-- Das eine Effektpaar der Stimmen. -->
+        <details class="seq-fx-details">
+          <summary>FX</summary>
+          <div class="klappe-tafel">
+            <div class="fx-wahl" role="group" aria-label="Effekt der Sequenzer-Stimmen">
+              <button type="button" class="fx-typ" data-rolle="seqfx-echo" data-typ="echo"
+                      aria-pressed="true" disabled data-sym="echo" data-sym-groesse="16">Echo</button>
+              <button type="button" class="fx-typ" data-rolle="seqfx-hall" data-typ="hall"
+                      aria-pressed="false" disabled data-sym="hall" data-sym-groesse="16">Hall</button>
+            </div>
+
+            <!-- Die Zeit rastet auf das Tempo des Sequenzers — er hat genau eine Uhr, also
+                 braucht die Ablesung keinen Bezugsnamen wie im Kanalzug. -->
+            <div class="regler regler-eng" data-rolle="seqfx-zeit-zeile">
+              <label>
+                <span class="feld-marke">Zeit</span>
+                <output data-rolle="seqfx-zeit-wert"></output>
+              </label>
+              <select class="filter-typ" data-rolle="seqfx-beats" disabled
+                      aria-label="Echozeit der Sequenzer-Stimmen in Beats">
+                <option value="0.25">1/16</option>
+                <option value="0.5" selected>1/8</option>
+                <option value="1">1/4</option>
+                <option value="2">1/2</option>
+                <option value="4">1 Takt</option>
+              </select>
+            </div>
+
+            <div class="regler regler-eng">
+              <label>
+                <span class="feld-marke" data-rolle="seqfx-laenge-marke">Fahne</span>
+                <output data-rolle="seqfx-laenge-wert">2,0 s</output>
+              </label>
+              <input type="range" data-rolle="seqfx-laenge" min="0" max="100" value="25" step="1"
+                     data-vorgabe="25" class="schieber" disabled
+                     aria-label="Wie lange der Effekt der Stimmen nachklingt">
+            </div>
+
+            <div class="regler regler-eng">
+              <label>
+                <span class="feld-marke">Höhen</span>
+                <output data-rolle="seqfx-daempfung-wert">50 %</output>
+              </label>
+              <input type="range" data-rolle="seqfx-daempfung" min="0" max="100" value="50" step="1"
+                     data-vorgabe="50" class="schieber" disabled
+                     aria-label="Wie stark die Höhen im Effekt der Stimmen verschwinden">
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Stimmen dazu und weg. -->
+      <div class="seq-stimmenzahl">
+        <span id="seq-stimmen-stand" class="seq-stimmen-stand" aria-live="polite">4 Stimmen</span>
+        <!-- Was aufliegt, sagt die Maske aus dem Callback; die Namen daneben sind nur
+             Beschriftung. -->
+        <span id="seq-clip-stand" class="seq-clip-stand" role="status">
+          Keine Spur trägt einen Clip.
+        </span>
+        <button id="seq-stimme-weg" class="knopf knopf-still knopf-schmal" type="button" disabled
+                title="Die letzte Stimme wieder wegnehmen">
+          Stimme weg
+        </button>
+        <button id="seq-stimme-dazu" class="knopf knopf-still knopf-schmal" type="button" disabled
+                aria-label="Eine Stimme hinzufügen und ihren Klang oder ihr Sample wählen">
+          Stimme dazu
+        </button>
+      </div>
+
+      <!-- Die Klaviatur. -->
+      <details class="seq-klaviatur-huelle" id="seq-klaviatur-huelle">
+        <!-- Im Griff nur Symbol und Wort; der Satz zum Weg steht als gedämpfte Zeile im Kopf der
+             offenen Klaviatur — dort, wo man spielt, nicht in jedem Studiobild. -->
+        <summary class="seq-roll-griff" title="Klaviatur und Aufnahme: zum Setzen und Antesten, rund 20 ms Weg"><span class="seq-griff-bild" data-sym="klaviatur" aria-hidden="true"></span>Klaviatur</summary>
+        <p class="seq-klaviatur-weg">Zum Setzen und Antesten, rund 20 ms Weg je Taste</p>
+        <div class="seq-klaviatur-kopf">
+          <button type="button" class="knopf knopf-still knopf-schmal"
+                  id="seq-oktave-runter" disabled
+                  aria-label="Eine Oktave tiefer">&lt;</button>
+          <span class="seq-klaviatur-lage" id="seq-klaviatur-lage"
+                role="status">C2</span>
+          <button type="button" class="knopf knopf-still knopf-schmal"
+                  id="seq-oktave-hoch" disabled
+                  aria-label="Eine Oktave höher">&gt;</button>
+          <span class="seq-klaviatur-ziel" id="seq-klaviatur-ziel"></span>
+        </div>
+
+        <!-- `tabindex` am Streifen und nicht an jeder Taste: Vierundzwanzig
+             Tabulatorschritte durch eine Klaviatur wären ein Hindernis, kein Zugang. -->
+        <div class="seq-klaviatur" id="seq-klaviatur" tabindex="0"
+             role="group"
+             aria-label="Klaviatur — zwei Oktaven, mit a s d f spielbar"></div>
+      </details>
+
+      <!-- Die Rampe des Musters: eine Linie über die sechzehn Schritte. -->
+      <div class="seq-rampe-zeile">
+        <div class="seq-rampe-kopf">
+          <label class="schalter">
+            <input type="checkbox" id="seq-auto-an" role="switch" disabled>
+            <span>Rampe</span>
+          </label>
+          <label for="seq-auto-ziel" class="visuell-versteckt">Was die Rampe steuert</label>
+          <select id="seq-auto-ziel" disabled>
+            <option value="bassFilter">Bass-Filter</option>
+            <option value="lautstaerke">Lautstärke</option>
+          </select>
+        </div>
+
+        <!-- Zwei Griffe, kein Kurven-Editor: Anfang und Ende. -->
+        <div class="seq-rampe" id="seq-rampe" role="group"
+             aria-label="Rampe: Anfang und Ende ziehen">
+          <svg class="seq-rampe-linie" id="seq-rampe-linie" aria-hidden="true"
+               preserveAspectRatio="none" viewBox="0 0 100 100">
+            <polyline id="seq-rampe-pfad" points="" fill="none"
+                      stroke="currentColor" stroke-width="2"
+                      vector-effect="non-scaling-stroke"></polyline>
+          </svg>
+          <button type="button" class="seq-rampe-griff" id="seq-rampe-von"
+                  data-ende="von" disabled
+                  aria-label="Anfang der Rampe"></button>
+          <button type="button" class="seq-rampe-griff" id="seq-rampe-bis"
+                  data-ende="bis" disabled
+                  aria-label="Ende der Rampe"></button>
+        </div>
+        <p class="seq-rampe-text" id="seq-rampe-text"></p>
+      </div>
+
+      <!-- Die acht Muster-Plätze. -->
+      <div class="seq-plaetze" role="group" aria-label="Muster-Plätze">
+        <span class="seq-marke" id="seq-plaetze-marke">Muster</span>
+        <div class="seq-platz-reihe" data-rolle="plaetze"></div>
+      </div>
+
+      <!-- Auf welchen Kanal der Sequenzer geht. -->
+      <label class="bib-feld bib-feld-schmal">
+        <span>Ausgabe</span>
+        <select id="seq-ziel" disabled
+                title="Summe: der Beat geht direkt in die Summe. Ein Kanal: er läuft durch dessen Trim, Isolator, Filter, Fader und Crossfader. Laut stellt ihn dann dieser Fader."></select>
+      </label>
+    </section>
+    </div>
+
+    <div class="tafel platte" id="tafel-technik" role="tabpanel"
+         aria-labelledby="reiter-technik" tabindex="0" hidden>
+    <!-- Eine Platte aus Feldern. -->
+    <div class="technik-raster">
+    <div class="technik-spalte">
+    <section class="karte technik-aufnahme">
+      <!-- Abgegriffen hinter der Begrenzung: aufgenommen wird genau das,
+           was aus dem Gerät kommt. -->
+      <h2 class="karte-titel">Aufnahme</h2>
+
+      <!-- Woraus aufgenommen wird. -->
+      <!-- Eine Segmentleiste wie die Kurvenwahl im Mixer. -->
+      <div class="wahlen-zeile segmentleiste rec-quelle-leiste" role="radiogroup" aria-label="Woraus aufgenommen wird">
+        <label class="einst-wahl" id="rec-quelle-master-feld">
+          <input type="radio" name="rec-quelle" value="master"
+                 id="rec-quelle-master" checked>
+          <span data-sym="box" data-sym-groesse="14">Master</span>
+        </label>
+        <label class="einst-wahl" id="rec-quelle-mikrofon-feld">
+          <input type="radio" name="rec-quelle" value="mikrofon"
+                 id="rec-quelle-mikrofon" disabled>
+          <span data-sym="mikro" data-sym-groesse="14">Mikrofon</span>
+        </label>
+        <label class="einst-wahl" id="rec-quelle-beides-feld">
+          <input type="radio" name="rec-quelle" value="beides"
+                 id="rec-quelle-beides" disabled aria-describedby="rec-quelle-zusatz">
+          <span>beides</span>
+        </label>
+      </div>
+      <small class="rec-quelle-zusatz" id="rec-quelle-zusatz">beides: 2 Dateien</small>
+      <p class="einst-fussnote" id="rec-quelle-grund"></p>
+
+      <div class="regler">
+        <label for="rec-name">Name</label>
+        <input type="text" id="rec-name" placeholder="Name der Aufnahme"
+               maxlength="64" spellcheck="false" autocomplete="off" disabled>
+      </div>
+      <button id="rec-knopf" class="knopf knopf-still" type="button" disabled
+              aria-pressed="false">
+        Aufnahme starten
+      </button>
+      <p class="rec-status" id="rec-status"></p>
+
+      <!-- ein eigener Kasten, nicht `.rec-status`. -->
+      <p class="warnung warnung-klein rec-fehler" id="rec-fehler"
+         role="alert" hidden></p>
+
+      <!-- Vorgelesen wird er oben im Kopf, wo derselbe steht. -->
+      <div class="rec-still" id="rec-still" hidden></div>
+
+      <!-- Der Eingangspegel, nur bei laufendem Mikrofon. -->
+      <div class="rec-pegel" id="mic-pegel-block" hidden>
+        <div class="pegel" role="img" aria-label="Mikrofonpegel">
+          <div class="pegel-rms" id="mic-pegel-rms"></div>
+          <div class="pegel-spitze" id="mic-pegel-spitze"></div>
+          <div class="pegel-null" aria-hidden="true"></div>
+        </div>
+        <!-- Das Wort davor, weil ein nackter Balken unter drei Radioknoepfen wie ein
+             Fortschrittsbalken aussieht. -->
+        <div class="pegel-fuss">
+          <span>Mikrofon <span class="pegel-zahl" id="mic-pegel-zahl">−∞ dB</span></span>
+          <span class="clip" id="mic-pegel-clip" data-an="false">CLIP<span
+                class="visuell-versteckt"> — übersteuert</span></span>
+        </div>
+      </div>
+
+      <!-- Mithören. -->
+      <div class="rec-mithoeren" id="mic-mithoeren-block" hidden>
+        <div class="wahlen-zeile">
+          <label class="einst-wahl schalter" id="mic-mithoeren-anlage-feld">
+            <input type="checkbox" id="mic-mithoeren-anlage" role="switch">
+            <span>Mithören: Anlage</span>
+          </label>
+          <label class="einst-wahl schalter" id="mic-mithoeren-kopfhoerer-feld">
+            <input type="checkbox" id="mic-mithoeren-kopfhoerer" role="switch">
+            <span>Kopfhörer</span>
+          </label>
+        </div>
+        <div class="regler regler-eng">
+          <label for="mic-mithoeren-db">
+            Mithör-Pegel
+            <output id="mic-mithoeren-db-wert" for="mic-mithoeren-db">−6,0 dB</output>
+          </label>
+          <input type="range" id="mic-mithoeren-db" min="-60" max="0" step="0.5"
+                 value="-6" class="schieber" aria-label="Mithör-Pegel in Dezibel" disabled>
+        </div>
+        <!-- Warum es nicht geht, als ganzer Satz. -->
+        <p class="warnung warnung-klein" id="mic-mithoeren-warnung" hidden></p>
+      </div>
+
+      <!-- Wohin die fertige Aufnahme soll. -->
+      <div class="rec-ablegen" id="rec-ablegen" hidden>
+        <p class="rec-ablegen-was rec-ablegen-breit" id="rec-ablegen-was"></p>
+        <label class="bib-feld" id="rec-ablegen-dateizeile" hidden>
+          <span>Datei</span>
+          <select id="rec-ablegen-datei"></select>
+        </label>
+        <label class="bib-feld bib-feld-schmal">
+          <span>Stimme</span>
+          <select id="rec-ablegen-stimme"></select>
+        </label>
+        <button id="rec-ablegen-legen" class="knopf knopf-still knopf-schmal"
+                type="button" disabled
+                title="Legt die Aufnahme als Clip auf diese Sequenzer-Stimme — sie klingt dann statt der gebauten Stimme.">
+          auf Stimme legen
+        </button>
+        <button id="rec-ablegen-bib" class="knopf knopf-still knopf-schmal"
+                type="button" disabled
+                title="Liest den Aufnahmeordner in die Bibliothek ein — danach ist die Aufnahme suchbar und auf ein Deck ziehbar.">
+          in die Bibliothek
+        </button>
+        <button id="rec-ablegen-schnitt" class="knopf knopf-still knopf-schmal"
+                type="button" disabled>im Schnitt öffnen</button>
+        <p class="technik-meldung rec-ablegen-breit" id="rec-ablegen-stand"
+           role="status"></p>
+      </div>
+    </section>
+
+    <section class="karte technik-ausgabe">
+      <h2 class="karte-titel">Audio-Ausgabe</h2>
+      <!-- Sechs Zahlen, die man im Betrieb abliest. -->
+      <dl class="kennzahlen">
+        <div><dt>Periode</dt><dd id="periode">—</dd></div>
+        <div>
+          <dt><abbr title="Wie lange es dauert, bis ein jetzt berechneter Ton zu hören ist">Latenz</abbr></dt>
+          <dd id="latenz">—</dd>
+        </div>
+        <div><dt>Aussetzer</dt><dd id="xruns">—</dd></div>
+        <div><dt>Herzschlag</dt><dd id="herzschlag">—</dd></div>
+        <div><dt>Spitze</dt><dd id="spitze">—</dd></div>
+        <!-- Zuletzt, weil der Balken darunter dieselbe Grösse zeigt. -->
+        <div><dt>Auslastung</dt><dd id="last">—</dd></div>
+      </dl>
+      <div class="balken" title="Rechenzeit im Verhältnis zum Zeitbudget">
+        <div class="balken-fuellung" id="last-balken"></div>
+        <div class="balken-spitze" id="last-spitze"
+             title="höchste je gemessene Auslastung"></div>
+        <!-- Die 70 % stehen in `index.css` bei `.balken-marke`: Ein `style`-Attribut ist
+             unter `style-src 'self'` ein Verstoss. -->
+        <div class="balken-marke" title="ab hier wird es kritisch"></div>
+      </div>
+
+      <!-- Der Name steht in der Zeile „Haupt“ der Signalwege; das Feld `#geraet` bleibt
+           für die Vorlesung und die Proben, ohne Bild (`.werte > div[hidden]`). -->
+      <dl class="werte">
+        <div hidden><dt>Gerät</dt><dd id="geraet">—</dd></div>
+        <div><dt>Abtastrate</dt><dd id="rate">—</dd></div>
+        <div><dt>Blockgröße</dt><dd id="block">—</dd></div>
+        <div><dt>Puffergröße</dt><dd id="puffer-hinweis">—</dd></div>
+      </dl>
+
+      <!-- Nur sichtbar, wenn cpal etwas gemeldet hat. -->
+      <p class="warnung warnung-klein" id="audio-fehler" hidden></p>
+    </section>
+
+    <section class="karte technik-testton">
+      <h2 class="karte-titel">Testton</h2>
+      <!-- Der Weg als Bild statt als Satz: vom Ton zur Summe, am Crossfader vorbei. -->
+      <figure class="technik-pfad" role="img"
+              aria-label="Der Testton geht am Crossfader vorbei in die Summe"
+              title="Geht am Crossfader vorbei in die Summe">
+        <span class="technik-pfad-knoten" data-sym="welle" data-sym-groesse="14">Ton</span>
+        <span class="technik-pfad-linie" aria-hidden="true">
+          <span class="technik-pfad-umweg">ohne Crossfader</span>
+        </span>
+        <span class="technik-pfad-knoten" data-sym="box" data-sym-groesse="14">Summe</span>
+      </figure>
+
+      <button id="ton" class="knopf knopf-still" type="button" disabled aria-pressed="false">
+        Testton einschalten
+      </button>
+
+      <div class="regler">
+        <label for="freq">
+          Frequenz
+          <output id="freq-wert" for="freq">440 Hz</output>
+        </label>
+        <input type="range" id="freq" min="0" max="1000" value="0" step="1" data-vorgabe="0"
+               class="schieber" aria-label="Frequenz in Hertz">
+      </div>
+
+      <div class="regler">
+        <label for="gain">
+          Lautstärke
+          <output id="gain-wert" for="gain">−12,0 dB</output>
+        </label>
+        <input type="range" id="gain" min="-60" max="0" value="-12" step="0.5" data-vorgabe="-12"
+               class="schieber" aria-label="Lautstärke in Dezibel">
+      </div>
+    </section>
+    </div>
+
+    <div class="technik-spalte">
+    <!-- Die vier Signalwege als Bild. -->
+    <section class="karte technik-wege-karte">
+      <h2 class="karte-titel">Signalwege</h2>
+      <div class="technik-wege">
+        <div class="technik-weg" data-weg="ausgabe" data-zustand="unbekannt"
+             role="group" aria-labelledby="technik-weg-ausgabe-name">
+          <span class="technik-weg-rund" data-sym="box" data-sym-groesse="20" aria-hidden="true"></span>
+          <b class="technik-weg-name" id="technik-weg-ausgabe-name">Haupt</b>
+          <span class="technik-weg-geraet" id="technik-weg-ausgabe-geraet"></span>
+          <button class="technik-weg-wahl" type="button" data-einst-ziel="ausgabe"
+                  data-sym="zahnrad" data-sym-groesse="16"
+                  aria-label="Hauptausgabe: Gerät wählen"
+                  title="Gerät wählen — öffnet die Einstellungen im Bereich Audio"></button>
+          <!-- Der Grund einer Warnung als Satz in der Zeile: „Eingestellt ist X, es läuft aber
+               Y.“ -->
+          <p class="warnung warnung-klein technik-weg-meldung technik-weg-hinweis"
+             id="technik-weg-ausgabe-hinweis" role="status" hidden></p>
+        </div>
+
+        <div class="technik-weg" data-weg="cue" data-zustand="unbekannt"
+             role="group" aria-labelledby="technik-weg-cue-name">
+          <span class="technik-weg-rund" data-sym="kopfhoerer" data-sym-groesse="20" aria-hidden="true"></span>
+          <b class="technik-weg-name" id="technik-weg-cue-name">Kopfhörer</b>
+          <span class="technik-weg-geraet" id="technik-weg-cue-geraet"></span>
+          <button class="technik-weg-wahl" type="button" data-einst-ziel="cue"
+                  data-sym="zahnrad" data-sym-groesse="16"
+                  aria-label="Kopfhörer: Gerät wählen"
+                  title="Gerät wählen — Kanal 3/4 eines Vierkanal-Geräts oder ein zweites Gerät"></button>
+          <dl class="kennzahlen technik-weg-werte">
+            <!-- Ohne Bild: Der Weg steht schon in der Zeile darüber („· Kanal 3/4“). -->
+            <div hidden><dt>Weg</dt><dd id="cue-weg">—</dd></div>
+            <div>
+              <dt><abbr title="Vorfüllung des Rings plus gemessener Gerätepuffer">Latenz</abbr></dt>
+              <dd id="cue-latenz">—</dd>
+            </div>
+          </dl>
+          <!-- Die Rohzähler der Brücke hinter einer Klappe. -->
+          <details class="technik-roh">
+            <summary>Zähler</summary>
+            <dl class="kennzahlen technik-weg-werte">
+              <div><dt>Unterlauf</dt><dd id="cue-unterlauf">—</dd></div>
+              <div><dt>Überlauf</dt><dd id="cue-ueberlauf">—</dd></div>
+              <div><dt title="Frames, die die Brücke laufend abgetragen hat, damit die Drift der beiden Uhren nie zu einem Sprung wird. Eine Rate, keine Störung.">Ausgleich</dt><dd id="cue-ausgleich">—</dd></div>
+            </dl>
+          </details>
+          <p class="technik-roh-folge">Der Kopfhörerweg hat ausgesetzt: Er musste Stille ausgeben oder Ton verwerfen, weil die zwei Uhren auseinanderliefen.</p>
+          <!-- Sichtbar nur bei viel Latenz. -->
+          <p class="warnung warnung-klein technik-weg-meldung" id="cue-latenz-warnung" hidden></p>
+        </div>
+
+        <!-- Der Booth-Ausgang: dieselbe Mechanik wie der Kopfhörer — Gerät, Weg, Latenz,
+             zwei Driftzähler. -->
+        <div class="technik-weg" data-weg="booth" data-zustand="unbekannt"
+             role="group" aria-labelledby="technik-weg-booth-name">
+          <span class="technik-weg-rund" data-sym="audio" data-sym-groesse="20" aria-hidden="true"></span>
+          <b class="technik-weg-name" id="technik-weg-booth-name">Booth</b>
+          <span class="technik-weg-geraet" id="technik-weg-booth-geraet"></span>
+          <button class="technik-weg-wahl" type="button" data-einst-ziel="booth"
+                  data-sym="zahnrad" data-sym-groesse="16"
+                  aria-label="Booth: Gerät wählen"
+                  title="Gerät wählen — Kanal 5/6 eines Sechskanal-Geräts oder ein zweites Gerät. Der Booth-Pegel bleibt unabhängig vom Summenregler."></button>
+          <dl class="kennzahlen technik-weg-werte">
+            <div hidden><dt>Weg</dt><dd id="booth-weg">—</dd></div>
+            <div>
+              <dt><abbr title="Vorfüllung des Rings plus gemessener Gerätepuffer">Latenz</abbr></dt>
+              <dd id="booth-latenz">—</dd>
+            </div>
+          </dl>
+          <details class="technik-roh">
+            <summary>Zähler</summary>
+            <dl class="kennzahlen technik-weg-werte">
+              <div><dt>Unterlauf</dt><dd id="booth-unterlauf">—</dd></div>
+              <div><dt>Überlauf</dt><dd id="booth-ueberlauf">—</dd></div>
+              <div><dt title="Frames, die die Brücke laufend abgetragen hat, damit die Drift der beiden Uhren nie zu einem Sprung wird. Eine Rate, keine Störung.">Ausgleich</dt><dd id="booth-ausgleich">—</dd></div>
+            </dl>
+          </details>
+          <p class="technik-roh-folge">Der Booth-Weg hat ausgesetzt: Er musste Stille ausgeben oder Ton verwerfen, weil die zwei Uhren auseinanderliefen.</p>
+        </div>
+
+        <!-- Der Mikrofon-Eingang: der einzige Weg, der in die Engine hinein führt. -->
+        <div class="technik-weg" data-weg="mikrofon" data-zustand="unbekannt"
+             role="group" aria-labelledby="technik-weg-mikrofon-name">
+          <span class="technik-weg-rund" data-sym="mikro" data-sym-groesse="20" aria-hidden="true"></span>
+          <b class="technik-weg-name" id="technik-weg-mikrofon-name">Mikrofon</b>
+          <span class="technik-weg-geraet" id="technik-weg-mikrofon-geraet"></span>
+          <button class="technik-weg-wahl" type="button" data-einst-ziel="mikrofon"
+                  data-sym="zahnrad" data-sym-groesse="16"
+                  aria-label="Mikrofon: Gerät wählen"
+                  title="Gerät wählen — der einzige Weg in die Engine hinein. Aufgenommen wird in eine eigene Datei; Pegel und Mithören stehen in der Aufnahme-Karte."></button>
+          <dl class="kennzahlen technik-weg-werte">
+            <!-- Ohne Bild: „an“ sagt schon die Lampe der Zeile. -->
+            <div hidden><dt>Eingang</dt><dd id="mic-weg">—</dd></div>
+            <div><dt>Rate</dt><dd id="mic-rate">—</dd></div>
+            <div><dt>Kanäle</dt><dd id="mic-kanaele">—</dd></div>
+            <div>
+              <dt><abbr title="Gemessener Gerätepuffer plus Vorfüllung des Rings">Latenz</abbr></dt>
+              <dd id="mic-latenz">—</dd>
+            </div>
+            <!-- WASAPI ruft den Eingang mehrfach je Ereignis und mit verschieden grossen Blöcken
+                 auf. -->
+            <div>
+              <dt><abbr title="Mittlere Blockgrösse geteilt durch die Abtastrate — gemessen, nicht geschätzt">Periode</abbr></dt>
+              <dd id="mic-periode">—</dd>
+            </div>
+          </dl>
+          <!-- Die Absage einer Wahl, solange der alte Eingang weiterläuft (Zustand „warnung“):
+               Die Engine lässt ihn stehen und nennt den Grund nur in der Antwort
+               (`zustand.micAbsage`). -->
+          <p class="warnung warnung-klein technik-weg-meldung technik-weg-hinweis"
+             id="technik-weg-mikrofon-hinweis" role="status" hidden></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Die Steuerung ist Diagnose — selten gebraucht, darum eine Klappe „Diagnose“, zu
+         per Vorgabe, wie die Tastenkürzel. -->
+    <section class="karte technik-diagnose-karte">
+      <details class="technik-klappe technik-diagnose">
+      <summary data-sym="block"><h2 class="karte-titel">Diagnose</h2></summary>
+      <button id="ping" class="knopf knopf-still" type="button" disabled>
+        Engine anpingen
+      </button>
+      <dl class="werte">
+        <div><dt>Umlaufzeit</dt><dd id="rtt">—</dd></div>
+        <div><dt>Engine läuft seit</dt><dd id="uptime">—</dd></div>
+        <div><dt>Protokoll</dt><dd id="protokoll">—</dd></div>
+        <div><dt>Sitzung</dt><dd id="sitzung">—</dd></div>
+        <!-- Sieben Zeichen Quellcommit. -->
+        <div hidden><dt>Programmstand</dt><dd id="stand-marke" class="stand-marke"></dd></div>
+        <!-- Ob die Dateien, die diese Seite geladen hat, zum laufenden Paket gehören:
+             SHA-256 jeder geladenen Datei gegen ihren Eintrag im Manifest — „41 von 41
+             passen“ oder „1 weicht ab“. -->
+        <div hidden><dt>Dateien</dt><dd id="stand-dateien" class="stand-marke"></dd></div>
+      </dl>
+      <!-- Der Fehlerbericht: alles, was eine Beobachtung einer Fassung zuordnet. -->
+      <button id="stand-kopieren" class="knopf knopf-still stand-kopieren" type="button">
+        Diagnose kopieren
+      </button>
+      <p class="technik-meldung stand-meldung" id="stand-meldung" role="status" hidden></p>
+      <details class="technik-klappe stand-klappe" id="stand-klappe">
+        <summary>Fassung im Einzelnen</summary>
+        <pre class="stand-diagnose" id="stand-diagnose" tabindex="0"></pre>
+      </details>
+      </details>
+    </section>
+
+    <!-- Die Tastenkürzel hinter einem Griff. -->
+    <section class="karte technik-kuerzel">
+      <details class="technik-klappe">
+        <summary title="Dieselbe Liste holt die Taste ? über die ganze Fläche — sie wirkt nicht, während man in ein Textfeld schreibt.">
+          <h2 class="karte-titel">Tastenkürzel</h2>
+          <kbd aria-label="Taste Fragezeichen">?</kbd>
+        </summary>
+        <div class="tastenhilfe" id="tastenhilfe"></div>
+      </details>
+    </section>
+    </div>
+
+    <!-- Der Verlauf ist das dritte Kind des Rasters, nicht die letzte Karte einer
+         Spalte: Er steht unter der jeweils kürzeren Spalte und nimmt deren Resthöhe
+         (`data-verlauf` am Raster, gesetzt von `verlaufEinrichten` in
+         `technik-bild.js`). -->
+    <section class="karte technik-verlauf">
+      <h2 class="karte-titel">Verlauf</h2>
+      <ol id="protokollliste" class="protokollliste" aria-live="polite"></ol>
+    </section>
+    </div>
+    </div>
+
+    <!-- Die Pinnwand: Zeilen und Spalten, in die man einzelne
+         Tracks legt. -->
+    <div class="tafel platte" id="tafel-pinnwand" role="tabpanel"
+         aria-labelledby="reiter-pinnwand" tabindex="0" hidden>
+    <!-- Der Panelkopf nennt die Pinnwand schon, der Kartentitel bleibt nur für die
+         Vorlesung. -->
+    <section class="karte karte-breit pinnwand">
+      <h2 class="karte-titel visuell-versteckt">Pinnwand</h2>
+      <p class="karte-hinweis pin-zahl" aria-live="polite">
+        Noch nichts angeheftet — eine Zeile aus der Bibliothek hierher ziehen
+      </p>
+      <p class="pin-leer" data-sym="nadel" data-sym-groesse="32">Zeile aus der Bibliothek hierher ziehen</p>
+      <div class="pin-flaeche" id="pin-flaeche"
+           role="group" aria-label="Pinnwand mit sechs Spalten und vier Zeilen"
+           aria-describedby="pin-hinweis"></div>
+      <p class="visuell-versteckt" id="pin-hinweis">
+        Karte anklicken und mit den Pfeiltasten schieben · Entf nimmt sie ab
+      </p>
+      <div class="pin-fuss">
+        <button id="pin-leeren" class="knopf knopf-still pin-leeren" type="button"
+                data-sym="weg" title="Alle Karten abnehmen">Leeren</button>
+      </div>
+    </section>
+    </div>
+
+    <!-- Zwei Spuren nebeneinander oder uebereinander. -->
+    <div class="tafel platte" id="tafel-vergleich" role="tabpanel"
+         aria-labelledby="reiter-vergleich" tabindex="0" hidden>
+    <section class="karte karte-breit vergleich" id="vergleich-karte" data-spuren="2">
+      <h2 class="karte-titel">Vergleich</h2>
+
+      <div class="vgl-zeile">
+        <!-- Zuerst waehlt man, ob 1, 2 oder 3 da sind; bei der dritten waehlt man dazu,
+             welcher Track verglichen werden soll. -->
+        <!-- Segmentleiste wie die Kurvenwahl im Mixer, der gedrückte Knopf trägt die
+             Signalfläche; das Kurzwort davor sagt, was gezählt wird. -->
+        <div class="vgl-gruppe">
+          <span class="vgl-marke" aria-hidden="true">Spuren</span>
+          <div class="vgl-anzahl segmentleiste" role="group" aria-label="Wie viele Spuren">
+            <button type="button" data-vgl-spuren="1" aria-pressed="false" data-sym="spuren1" aria-label="1 Spur">1</button>
+            <button type="button" data-vgl-spuren="2" aria-pressed="true" data-sym="spuren2" aria-label="2 Spuren">2</button>
+            <button type="button" data-vgl-spuren="3" aria-pressed="false" data-sym="spuren3" aria-label="3 Spuren">3</button>
+          </div>
+        </div>
+
+        <!-- Gezaehlt, nicht nach Lage benannt. -->
+        <label class="vgl-feld">
+          <span>Erste</span>
+          <select id="vgl-spur1"></select>
+        </label>
+        <label class="vgl-feld vgl-feld-2">
+          <span>Zweite</span>
+          <select id="vgl-spur2"></select>
+        </label>
+        <!-- Die dritte Spur hat ihre eigene Wahl. -->
+        <label class="vgl-feld vgl-feld-3">
+          <span>Dritte</span>
+          <select id="vgl-spur3"></select>
+        </label>
+
+        <!-- Zwei Knoepfe statt eines Umschalters: Ein Umschalter muesste
+             sagen, was er ist oder was er tut, und beides zugleich ist
+             zweideutig (derselbe Grund wie beim Thema-Knopf). -->
+        <div class="vgl-modus segmentleiste" role="group" aria-label="Darstellung">
+          <button type="button" data-vgl-modus="gestapelt" aria-pressed="true">gestapelt</button>
+          <button type="button" data-vgl-modus="ueberlagert" aria-pressed="false">übereinander</button>
+        </div>
+
+        <label class="vgl-feld">
+          <span>Fenster</span>
+          <select id="vgl-fenster">
+            <option value="4">4 s</option>
+            <option value="8" selected>8 s</option>
+            <option value="16">16 s</option>
+            <option value="32">32 s</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- Der Versatz ist die Zahl, um die es beim Beatmatchen geht. -->
+      <p class="vgl-versatz" id="vgl-versatz" role="status">
+        Zwei Decks mit erkanntem Beatgrid wählen.
+      </p>
+
+      <div class="vgl-flaeche" id="vgl-flaeche" data-modus="gestapelt" data-spuren="2">
+        <canvas class="vgl-spur" id="vgl-spur-1"></canvas>
+        <canvas class="vgl-spur" id="vgl-spur-2"></canvas>
+        <canvas class="vgl-spur" id="vgl-spur-3"></canvas>
+        <!-- Die Mittellinie ist die Abspielstelle beider Spuren. -->
+        <div class="vgl-mitte" aria-hidden="true"></div>
+      </div>
+    </section>
+    </div>
+
+    <!-- Die Flaeche, auf der ein Track entsteht. -->
+    <div class="tafel platte" id="tafel-arrangement" role="tabpanel"
+         aria-labelledby="reiter-arrangement" tabindex="0" hidden>
+    <section class="karte karte-breit arrangement">
+      <h2 class="karte-titel">Arrangement</h2>
+      <p class="arr-hinweis" id="arr-hinweis" role="status"></p>
+      <button type="button" class="knopf arr-ablauf" id="arr-ablauf" data-sym="ablauf" hidden>Ablauf öffnen</button>
+      <div class="arr-flaeche" id="arr-flaeche"></div>
+    </section>
+    </div>
+
+    <!-- Die Einstellungen. -->
+    <div class="tafel" id="tafel-einstellungen" role="tabpanel"
+         aria-labelledby="reiter-einstellungen" tabindex="0" hidden>
+    <section class="karte karte-breit einstellungen">
+      <h2 class="karte-titel">Einstellungen</h2>
+      <button type="button" class="knopf knopf-vorrang einst-tafel-knopf" id="einst-tafel-oeffnen"
+              data-sym="zahnrad" aria-haspopup="dialog">Einstellungen öffnen</button>
+    </section>
+    </div>
+
+  </main>
+
+  <!-- Das Lager der Einstellungsseite. -->
+  <div id="einst-lager" hidden>
+    <!-- Die vier Gerätewahlen. -->
+    <div class="geraetewahl">
+      <label for="geraeteliste">Ausgabegerät wählen</label>
+      <select id="geraeteliste" disabled>
+        <option value="">Standardgerät des Systems</option>
+      </select>
+      <button id="geraet-uebernehmen" class="knopf knopf-still knopf-schmal"
+              type="button" disabled
+              title="Der Wechsel wirkt sofort. Mischung, Decks und Sequenzer laufen weiter.">
+        Übernehmen
+      </button>
+      <p class="warnung warnung-klein" id="geraet-warnung" hidden></p>
+    </div>
+    <div class="geraetewahl">
+      <label for="cue-geraeteliste">Cue-Gerät wählen</label>
+      <select id="cue-geraeteliste" disabled>
+        <option value="">kein Vorhören</option>
+      </select>
+      <button id="cue-uebernehmen" class="knopf knopf-still knopf-schmal"
+              type="button" disabled
+              title="Der Wechsel wirkt sofort. Beide Geräte brauchen am Rechner dieselbe Abtastrate.">
+        Übernehmen
+      </button>
+      <p class="warnung warnung-klein" id="cue-warnung" hidden></p>
+    </div>
+    <div class="geraetewahl">
+      <label for="booth-geraeteliste">Booth-Gerät wählen</label>
+      <select id="booth-geraeteliste" disabled>
+        <option value="">kein Monitor</option>
+      </select>
+      <button id="booth-uebernehmen" class="knopf knopf-still knopf-schmal"
+              type="button" disabled
+              title="Der Wechsel wirkt sofort. Zwei Geräte brauchen am Rechner dieselbe Abtastrate.">
+        Übernehmen
+      </button>
+      <p class="warnung warnung-klein" id="booth-warnung" hidden></p>
+    </div>
+    <div class="geraetewahl">
+      <label for="mic-geraeteliste">Mikrofon wählen</label>
+      <select id="mic-geraeteliste" disabled>
+        <option value="">kein Eingang</option>
+      </select>
+      <button id="mic-uebernehmen" class="knopf knopf-still knopf-schmal"
+              type="button" disabled
+              title="Der Wechsel wirkt sofort und lässt die Ausgabe in Ruhe. Ein Name, den es nicht mehr gibt, führt zu einer Absage mit Text — nie zum nächstbesten Gerät.">
+        Übernehmen
+      </button>
+      <p class="warnung warnung-klein" id="mic-warnung" hidden></p>
+    </div>
+    <div class="einst-wahlen" role="radiogroup" aria-label="Farbe von Deck B">
+      <label class="einst-wahl">
+        <input type="radio" name="deckfarbe" value="keine">
+        <span>keine</span>
+      </label>
+      <label class="einst-wahl">
+        <input type="radio" name="deckfarbe" value="blau" checked>
+        <span>Blau <small>Vorgabe</small></span>
+      </label>
+      <label class="einst-wahl">
+        <input type="radio" name="deckfarbe" value="teal">
+        <span>Teal</span>
+      </label>
+      <label class="einst-wahl">
+        <input type="radio" name="deckfarbe" value="violett">
+        <span>Violett</span>
+      </label>
+    </div>
+
+    <div class="regler regler-eng">
+      <label>
+        <span class="feld-marke">Trennung Bass / Mitten</span>
+        <output data-rolle="vorgabe-trenn-tief-wert">250 Hz</output>
+      </label>
+      <input type="range" data-vorgabe-fuer="trenn-tief" min="80" max="500" value="250" step="5"
+             class="schieber" data-vorgabe="250"
+             aria-label="Vorgabe: untere Trennfrequenz in Hertz">
+    </div>
+    <div class="regler regler-eng">
+      <label>
+        <span class="feld-marke">Trennung Mitten / Höhen</span>
+        <output data-rolle="vorgabe-trenn-hoch-wert">2500 Hz</output>
+      </label>
+      <input type="range" data-vorgabe-fuer="trenn-hoch" min="1500" max="8000" value="2500" step="50"
+             class="schieber" data-vorgabe="2500"
+             aria-label="Vorgabe: obere Trennfrequenz in Hertz">
+    </div>
+    <div class="regler regler-eng">
+      <label>
+        <span class="feld-marke">Boost</span>
+        <output data-rolle="vorgabe-boost-wert">+6,0 dB</output>
+      </label>
+      <input type="range" data-vorgabe-fuer="boost" min="0" max="120" value="60" step="5"
+             class="schieber" data-vorgabe="60"
+             aria-label="Vorgabe: oberer Anschlag der EQ-Bänder in Dezibel">
+    </div>
+    <div class="regler regler-eng">
+      <label>
+        <span class="feld-marke">Cut</span>
+        <output data-rolle="vorgabe-cut-wert">−26 dB</output>
+      </label>
+      <input type="range" data-vorgabe-fuer="cut" min="-60" max="-6" value="-26" step="1"
+             class="schieber" data-vorgabe="-26"
+             aria-label="Vorgabe: unterer Anschlag der EQ-Bänder im EQ-Modus, in Dezibel">
+    </div>
+    <div class="regler regler-eng">
+      <label>
+        <span class="feld-marke">Resonanz</span>
+        <output data-rolle="vorgabe-guete-wert">0,71</output>
+      </label>
+      <input type="range" data-vorgabe-fuer="guete" min="500" max="4000" value="707" step="1"
+             class="schieber" data-vorgabe="707"
+             aria-label="Vorgabe: Güte des Filters">
+    </div>
+    <div class="regler regler-eng">
+      <label>
+        <span class="feld-marke">Filtertyp</span>
+      </label>
+      <select class="filter-typ" data-vorgabe-fuer="filter-typ" data-vorgabe="sweep"
+              aria-label="Vorgabe: welchen Filter der Regler bedient">
+        <option value="sweep" selected>Sweep</option>
+        <option value="lp">LP</option>
+        <option value="hp">HP</option>
+        <option value="bp">BP</option>
+      </select>
+    </div>
+    <div class="regler regler-eng">
+      <label>
+        <span class="feld-marke">Kanalfader-Kurve</span>
+      </label>
+      <select class="filter-typ" data-vorgabe-fuer="fader-kurve" data-vorgabe="linear"
+              aria-label="Vorgabe: Kurve des Kanalfaders">
+        <option value="linear" selected>Linear</option>
+        <option value="logarithmisch">Logarithmisch</option>
+        <option value="scharf">Scharf</option>
+      </select>
+    </div>
+    <p class="einst-fussnote" id="vorgabe-stand" role="status"></p>
+
+    <label class="schalter schalter-mehrzeilig">
+      <input type="checkbox" id="einst-aufnahme-auto" role="switch">
+      <span class="visuell-versteckt">Aufnahme automatisch starten</span>
+    </label>
+
+    <!-- Vorgabe AUS: Herausgezoomt füllt jede Karte ihre Kachel wie bei 100 %, ihre Reihen strecken sich mit, und
+         nichts baut sich um. -->
+    <label class="schalter schalter-mehrzeilig">
+      <input type="checkbox" id="einst-zoom-anpassen" role="switch">
+      <span class="visuell-versteckt">Beim Zoomen anpassen</span>
+    </label>
+
+    <label class="einst-hinweis visuell-versteckt" for="einst-bereich">Bereich zurücksetzen</label>
+    <select id="einst-bereich" aria-describedby="einst-reset-umfang">
+      <option value="ansicht">Ansicht</option>
+      <option value="aufnahme">Aufnahme</option>
+      <option value="klang">Klangvorgaben</option>
+    </select>
+    <p class="einst-hinweis" id="einst-reset-umfang"></p>
+    <button type="button" class="knopf knopf-still knopf-schmal" id="einst-zuruecksetzen"
+            aria-describedby="einst-reset-umfang">Ansicht zurücksetzen</button>
+    <button type="button" class="knopf knopf-still knopf-schmal" id="einst-wiederherstellen" disabled>
+      Zurücksetzen rückgängig
+    </button>
+    <p class="einst-fussnote" id="einst-stand" role="status"></p>
+  </div>
+
+  <!-- Die Kürzelkarte über der ganzen Fläche. -->
+  <div class="kuerzel-schirm" id="kuerzel-schirm" hidden
+       role="dialog" aria-modal="true" aria-labelledby="kuerzel-titel">
+    <div class="kuerzel-karte">
+      <div class="kuerzel-kopf">
+        <h2 class="karte-titel" id="kuerzel-titel">Tastenkürzel</h2>
+        <!-- Der einzige fokussierbare Griff im Schirm — was für sich genommen nichts hält:
+             Hinter dem letzten Griff läuft der Tabulator durch den Rest des Dokuments
+             weiter. -->
+        <button type="button" class="knopf knopf-still knopf-schmal"
+                id="kuerzel-schliessen" title="Schliessen (Esc)">
+          Schliessen
+        </button>
+      </div>
+      <p class="karte-hinweis">Wirken nicht, während man in ein Textfeld schreibt.</p>
+      <div class="tastenhilfe" id="tastenhilfe-schirm"></div>
+    </div>
+  </div>
+
+  <link rel="stylesheet" href="css/effekt-editor.css">
+  <!-- Zuerst, was dem Browser fehlen kann, und die Tasten des Macs; Module laufen in dieser Folge. -->
+  <script type="module" src="js/leerlauf-ersatz.js"></script>
+  <script type="module" src="js/tasten-system.js"></script>
+  <!-- Vor allem anderen: wer verborgen ist, ruht, und ein Start im Schnitt lädt ihn, bevor Pult und Studio gebaut sind. -->
+  <script type="module" src="js/ort-ruhe.js"></script>
+  <script type="module" src="js/orte.js"></script>
+  <script type="module" src="js/index.js"></script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+/* Die Farben, Höhen und Lichter stehen in `index.css` (`:root`), ebenso Knopf, Feld, Kipper, Fader und Drehregler. */
+
+/* ── Bildlaufleisten ────────────────────────────────────────────────────
+   Eine schmale Pille ohne Bahn und ohne Pfeile. Der durchsichtige Rand hält sie
+   von der Kante weg und lässt sie unter dem Zeiger breiter werden, ohne dass
+   sich etwas verschiebt. */
+::-webkit-scrollbar { width: 12px; height: 12px; background: transparent; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-button { display: none; }
+::-webkit-scrollbar-thumb {
+  min-height: 36px;
+  min-width: 36px;
+  border: 4px solid transparent;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--gedaempft) 46%, transparent) padding-box;
+}
+::-webkit-scrollbar-thumb:hover { border-width: 3px; background-color: color-mix(in srgb, var(--gedaempft) 80%, transparent); }
+::-webkit-scrollbar-thumb:active { border-width: 3px; background-color: var(--signal); }
+
+/* ── Auswahl, Schreibmarke ───────────────────────────────────────────── */
+::selection { background: color-mix(in srgb, var(--signal) 38%, transparent); color: var(--schrift); }
+input, textarea { caret-color: var(--jetzt); }
+input[type="number"] { appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button { opacity: 0.55; }
+
+/* ── Wertblase an der Hand (`ui/js/wertblase.js`) ───────────────────── */
+.wertblase {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2147483000;
+  box-sizing: border-box;
+  height: 34px;
+  padding: 0 var(--s3);
+  border-radius: var(--radius);
+  background: var(--blase);
+  box-shadow: inset 0 -2px 0 var(--fuell, var(--signal)), var(--lichtkante), var(--schatten-m);
+  color: var(--schrift);
+  font-family: var(--schriftart-gross);
+  font-size: var(--t-xl);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  line-height: 32px;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.12s linear, visibility 0s 0.12s;
+}
+.wertblase-vorher { color: var(--gedaempft); font-size: var(--t-s); font-weight: 500; letter-spacing: 0; }
+.wertblase-vorher:not(:empty)::after {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin: 0 9px 2px 5px;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+.wertblase[data-an] { opacity: 1; visibility: visible; transition: opacity 0.06s linear; will-change: transform; }
+
+/* ── Hinweis (`ui/js/hinweisblase.js`) ──────────────────────────────── */
+.hinweisblase {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2147483001;
+  box-sizing: border-box;
+  max-width: min(320px, calc(100vw - 16px));
+  padding: 7px 11px 8px;
+  border-radius: var(--radius);
+  background: var(--blase);
+  box-shadow: var(--lichtkante), 0 0 0 1px var(--rand), var(--schatten-m);
+  color: var(--schrift);
+  font-size: var(--t-s);
+  line-height: 1.4;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.1s linear, visibility 0s 0.1s;
+}
+.hinweisblase[data-an] { opacity: 1; visibility: visible; transition: opacity 0.12s linear; }
+.hinweisblase-kopf { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); font-weight: 600; }
+.hinweisblase-satz { margin-top: 2px; color: var(--gedaempft); white-space: pre-line; }
+.hinweisblase-tasten { display: inline-flex; flex: none; gap: 3px; }
+
+/* ── Tastenkappe: überall dieselbe ──────────────────────────────────── */
+kbd {
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: 20px;
+  padding: 1px 6px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: var(--griff-lauf);
+  box-shadow: var(--griff-schatten);
+  color: var(--schrift);
+  font: 600 var(--t-xs)/16px var(--schriftart);
+  text-align: center;
+}
+/* Auf einer gewählten Fläche ist die Kappe nur eine Tönung, sonst stünde Weiß auf Weiß. */
+[aria-pressed="true"] kbd, [aria-selected="true"] kbd { background: color-mix(in srgb, currentColor 16%, transparent); box-shadow: none; color: inherit; }
+
+/* ── Haken und Punkt: wählen etwas aus, schalten nichts ─────────────────
+   Gezeichnet wird ein kleines Bett von 16 px, getroffen werden 24. Kipper (`label.schalter`) und der Haken der
+   Bibliothek (`.bib-haken`) haben ihre eigene Gestalt. */
+input:where([type="checkbox"], [type="radio"]):where(:not(label.schalter > *, .einst-schalter .schalter > *, .insp-schalter *, .insp-feld *, .bib-haken)) {
+  appearance: none;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 4px solid transparent;
+  border-radius: 8px;
+  background: var(--mulde) padding-box;
+  box-shadow: inset 0 0 0 4px transparent;
+  vertical-align: middle;
+  cursor: pointer;
+}
+input:where([type="radio"]):where(:not(.bib-haken)) { border-radius: 50%; }
+input:where([type="checkbox"], [type="radio"]):where(:not(label.schalter > *, .einst-schalter .schalter > *, .insp-schalter *, .insp-feld *, .bib-haken))::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gedaempft) 62%, transparent);
+}
+input:where([type="radio"]):where(:not(.bib-haken))::before { border-radius: 50%; }
+input:where([type="checkbox"], [type="radio"]):where(:not(label.schalter > *, .einst-schalter .schalter > *, .insp-schalter *, .insp-feld *, .bib-haken)):hover::before { box-shadow: inset 0 0 0 1.5px var(--gedaempft); }
+input:where([type="checkbox"], [type="radio"]):where(:not(label.schalter > *, .einst-schalter .schalter > *, .insp-schalter *, .insp-feld *, .bib-haken)):checked { background: var(--signal) padding-box; }
+input:where([type="checkbox"], [type="radio"]):where(:not(label.schalter > *, .einst-schalter .schalter > *, .insp-schalter *, .insp-feld *, .bib-haken)):checked::before { box-shadow: none; }
+input:where([type="checkbox"]):where(:not(label.schalter > *, .einst-schalter .schalter > *, .insp-schalter *, .insp-feld *, .bib-haken)):checked::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 4px;
+  height: 8px;
+  margin-top: -2px;
+  border: solid var(--auf-signal);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+input:where([type="radio"]):checked::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--auf-signal);
+}
+@media (forced-colors: active) {
+  input:where([type="checkbox"], [type="radio"]) { appearance: auto; }
+}
+
+/* ── Dialoge ────────────────────────────────────────────────────────── */
+dialog {
+  border-color: transparent;
+  border-radius: var(--radius);
+  box-shadow: var(--lichtkante), var(--schatten-l);
+}
+dialog::backdrop { background: color-mix(in srgb, var(--tief) 66%, transparent); }
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open],
+  .panelmenue[open] > .panelmenue-tafel,
+  details[open] > .klappe-tafel {
+    animation: aufgehen 0.14s cubic-bezier(0.2, 0, 0, 1);
+  }
+  dialog[open]::backdrop { animation: abdunkeln 0.14s linear; }
+}
+@keyframes aufgehen { from { opacity: 0; translate: 0 -6px; } }
+@keyframes abdunkeln { from { opacity: 0; } }
+
+/* ── Klappen ohne eigenes Zeichen ───────────────────────────────────── */
+summary::marker { color: var(--gedaempft); }
+summary:hover::marker { color: var(--schrift); }
+
+/* ── Einstellungsseite: eine Platte, links ein ruhiges Verzeichnis ──── */
+.einst-seite { background: color-mix(in srgb, var(--tief) 82%, transparent); }
+.einst-fenster {
+  border-color: transparent;
+  border-radius: var(--radius);
+  background: var(--karte);
+  box-shadow: var(--lichtkante), var(--schatten-l);
+}
+.einst-leiste { background: var(--grund); border-right-color: transparent; }
+.einst-titel { font-family: var(--schriftart-gross); font-size: var(--t-xl); }
+.einst-bereichstitel { font-family: var(--schriftart-gross); font-size: 24px; letter-spacing: -0.01em; }
+.einst-bereich { color: var(--gedaempft); }
+.einst-bereich:hover { background: color-mix(in srgb, var(--erhoben) 60%, transparent); color: var(--schrift); }
+.einst-bereich[aria-current="true"] { background: var(--griff-lauf); box-shadow: var(--griff-schatten); color: var(--schrift); }
+.einst-taste { border-top-color: transparent; }
+.einst-liste { gap: 6px var(--s3); }
+.einst-zeile { background: color-mix(in srgb, var(--erhoben) 42%, transparent); border-color: transparent; }
+.einst-zeile:hover { background: color-mix(in srgb, var(--erhoben) 70%, transparent); }
+.einst-zeile:focus-within { border-color: transparent; background: color-mix(in srgb, var(--erhoben) 85%, transparent); }
+.einst-zeile:hover .einst-sym, .einst-zeile:focus-within .einst-sym { color: var(--signal); }
+.einst-zu, .einst-vorgabe { border-color: transparent; }
+.einst-segment, .einst-bedienung .wahlen-zeile { background: var(--mulde); border-color: transparent; box-shadow: var(--versenkt); }
+.einst-seg[aria-checked="true"], .einst-seg[aria-pressed="true"] { background: var(--griff-lauf-hoch); box-shadow: var(--griff-schatten); }

@@ -1,0 +1,70 @@
+/* Das Stück als Deck. Die Karte bleibt, wo sie ist, und behält ihre vier Zeilen: Kopf, Schirm, Spielzeile, Kanalzug. */
+/* Ohne Stück ist von seiner Fläche nichts zu sehen. Die Spielzeile heißt auch `deck-spiel`; ohne das doppelte Gewicht bekäme sie deren
+   Raster und stünde nach dem Auswerfen neben dem leeren Deck. */
+:root:not(#nie):not(#nie) .deck:not([data-stueck]) :is(.ds-kennung, .ds-schirm, .ds-spiel) { display: none; }
+.pult:not(#nie):not(#nie) .deck[data-stueck] > .deck-kopf > :is(.deck-kennung, .deck-rest),
+.pult:not(#nie):not(#nie) .deck[data-stueck] > .wellen,
+.pult:not(#nie):not(#nie) .deck[data-stueck] :is(.transport, .pads, .pitch):not(.ds-transport) { display: none; }
+.pult:not(#nie):not(#nie) .deck[data-stueck] > .deck-spiel:not(.ds-spiel) { display: none; }
+
+/* Drei Wege ins leere Deck. */
+.wellen-leer-wege { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+
+/* Kopf: Name, Tempo, Takt und Schlag. */
+.deck[data-stueck] .ds-kennung { display: flex; flex: 1 1 auto; grid-column: 2 / -1; align-items: baseline; gap: 10px; min-width: 0; }
+.ds-kennung > .ds-name { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; font: 500 var(--t-m)/18px var(--schrift-platte); color: var(--schrift); text-overflow: ellipsis; white-space: nowrap; }
+.ds-kennung > .ds-bpm { flex: none; font: 500 15px/18px var(--schrift-platte); font-variant-numeric: tabular-nums; color: var(--schrift); white-space: nowrap; }
+.ds-stelle { flex: none; display: grid; justify-items: end; width: 46px; font: 600 15px/18px var(--schrift-platte); font-variant-numeric: tabular-nums; color: var(--schrift); }
+
+/* Der Schirm: oben die letzten zwei Takte, darunter der Drop. */
+.ds-schirm { --gb-glas: var(--display); --gb-gitter: rgba(222, 216, 200, 0.07); --band-tief: var(--wf-tief); --band-mitte: var(--wf-mitte); --band-hoch: var(--wf-hoch); --band-hand: var(--display-live);
+  display: grid; grid-template: minmax(0, 1fr) 46px / minmax(0, 1fr); gap: 1px; min-width: 0; min-height: 96px; overflow: hidden; background: var(--fuge); font-family: var(--schrift-platte); }
+.ds-band, .ds-drop { min-width: 0; min-height: 0; }
+.ds-drop .drop-taste { display: none; }
+
+/* Wer am Pult die Wellen oder die Pads ausblendet, blendet auch diese aus. */
+body[data-zone-wellen="aus"] .ds-schirm, body[data-zone-pads="aus"] .ds-pads { display: none; }
+
+/* Die Spielzeile: links die Tasten des Decks, rechts acht Muster. */
+.pult:not(#nie) .ds-transport > .ds-play { color: var(--schrift); }
+.pult:not([data-viele-decks], #nie) .ds-transport > .ds-play { grid-column: 1 / -1; }
+.ds-play > .sym { width: 28px; height: 28px; }
+.ds-play[data-an="false"] > .sym:last-child, .ds-play[data-an="true"] > .sym:first-child { display: none; }
+.ds-pads { display: flex; gap: 6px; min-width: 0; }
+.ds-muster { display: grid; flex: 1 1 auto; grid-template: repeat(2, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); gap: 5px; min-width: 0; }
+.pult:not(#nie) .ds-ablauf { flex: none; align-self: stretch; display: grid; place-items: center; width: 28px; min-height: 0; padding: 0; }
+.pult:not(#nie) .ds-ablauf[hidden] { display: none; }
+.pult:not(#nie):not(#nie) .ds-ablauf[aria-pressed="true"] { background: var(--jetzt-ton); color: var(--auf-jetzt); }
+
+/* Eine Kachel ist ein kleines Display mit den Noten ihres Musters in den Farben der Geräte. Leer ist sie eine Vertiefung in der Platte. */
+.ds-kachel { position: relative; box-sizing: border-box; min-width: 0; min-height: 34px; margin: 0; padding: 0; overflow: hidden; border: 0; border-radius: 2px; background: var(--display); box-shadow: 0 0 0 1px var(--fuge); color: var(--wf-gedaempft); cursor: pointer; }
+.ds-kachel::before { content: attr(data-nr); position: absolute; z-index: 1; top: 3px; left: 5px; font: 600 var(--t-s)/12px var(--schrift-platte); font-variant-numeric: tabular-nums; pointer-events: none; }
+.ds-noten { position: absolute; inset: 5px 0 5px 18px; width: calc(100% - 18px); height: calc(100% - 10px); opacity: 0.62; pointer-events: none; }
+.ds-kachel:hover:not(:disabled) { background: color-mix(in srgb, var(--display-signal) 11%, var(--display)); color: var(--display-signal); }
+.ds-kachel:hover:not(:disabled) > .ds-noten, .ds-kachel:is([data-wie="klingt"], [data-wie="wartet"], [data-wie="drop"]) > .ds-noten { opacity: 1; }
+.ds-kachel:active:not(:disabled) { filter: none; background: color-mix(in srgb, var(--display-live) 26%, var(--display)); }
+.ds-kachel:focus-visible { outline: 2px solid var(--display-signal); outline-offset: -2px; }
+.ds-kachel:disabled { background: var(--taste); color: color-mix(in srgb, var(--gedaempft) 46%, var(--platte)); cursor: default; }
+/* Was klingt: Rand und Nummer in Bernstein, und der Strich läuft mit. */
+.ds-kachel[data-wie="klingt"] { background: color-mix(in srgb, var(--display-live) 15%, var(--display)); box-shadow: inset 0 0 0 2px var(--display-live), 0 0 0 1px var(--fuge); color: var(--display-live); }
+.ds-kachel[data-wie="bereit"] { box-shadow: inset 0 0 0 1px var(--display-signal), 0 0 0 1px var(--fuge); color: var(--display-signal); }
+.ds-kopf { position: absolute; top: 2px; bottom: 2px; left: 18px; width: 2px; visibility: hidden; background: var(--display-live); will-change: transform; pointer-events: none; }
+.ds-kachel[data-wie="klingt"] > .ds-kopf { visibility: visible; }
+.ds-kachel[data-wie="wartet"] { color: var(--display-live); }
+.ds-kachel[data-wie="wartet"]::after { content: ""; position: absolute; inset: auto 0 0; height: 4px; background: var(--display-live); transform-origin: 0 50%; animation: ds-warten var(--ds-warten, 0ms) linear both; }
+.ds-kachel[data-wie="drop"] { box-shadow: inset 0 0 0 2px var(--display-live), 0 0 0 1px var(--fuge); color: var(--display-live); }
+@keyframes ds-warten { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* „Stück“ in der Reihe Sync: gedrückt hängt der Titel am Stück, mit einem Strich in Bernstein wird er noch auf den Schlag gezogen. */
+.pult:not(#nie):not(#nie) .sync-stueck[aria-pressed="true"][data-zieht="true"] { box-shadow: 0 0 0 1px var(--fuge), inset 0 -2px 0 var(--jetzt-ton); }
+
+/* Viele Decks: Spielen, Stopp und Auswerfen in einer Zeile, so hoch wie an den Decks daneben. */
+.pult[data-viele-decks]:not(#nie) .ds-transport { grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); }
+.pult[data-viele-decks]:not(#nie) .ds-transport > .knopf { display: grid; place-items: center; padding-inline: 0; }
+.pult[data-viele-decks]:not(#nie) .ds-play > .sym { width: 20px; height: 20px; }
+
+/* Bis sechs Decks: dieselben Zeilen wie jede Deckkarte (`pult-platte.css`, Teil 2). */
+.pult:not([data-viele-decks], #nie) .deck[data-stueck] > .deck-kopf > .ds-kennung { grid-area: 1 / 2 / 2 / 5; }
+.pult:not([data-viele-decks], #nie) .deck[data-stueck] > .ds-schirm { grid-row: 2; min-height: 0; box-shadow: 0 -1px 0 var(--fuge), 0 1px 0 var(--fuge-licht); }
+.pult:not([data-viele-decks], #nie) .deck[data-stueck] > .ds-spiel { grid-template-columns: 124px minmax(0, 1fr); }
+.pult:not([data-viele-decks], #nie) .ds-spiel > .ds-pads { padding: 8px 12px 8px 4px; }

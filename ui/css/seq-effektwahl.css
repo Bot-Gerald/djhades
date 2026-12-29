@@ -1,0 +1,27 @@
+/* Die Effektwahl: Kacheln aus demselben Glas wie Geräte und Kette. Oben links der Name, darunter das Bild, an dem man den Effekt erkennt:
+   in Knochen, was hineingeht, in Blau, was er daraus macht. */
+.fw { display: grid; grid-auto-rows: minmax(0, 1fr); gap: 5px; height: 100%; min-height: 0; }
+.fw-gruppe { display: grid; grid-template-rows: 14px minmax(0, 1fr); row-gap: 2px; min-width: 0; min-height: 0; }
+.fw .fw-name { margin: 0; font-size: var(--t-xs); font-weight: 600; line-height: 14px; color: var(--gedaempft); }
+.fw-reihe { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; min-height: 0; }
+
+.mx .fw-kachel { position: relative; display: block; min-width: 0; min-height: 0; padding: 0; overflow: hidden; border: 0; border-radius: var(--radius-xs); background: var(--mx-glas); color: var(--mx-achse); text-align: left; touch-action: none; }
+.fw-wort { position: absolute; top: 3px; left: 6px; right: 1px; overflow: hidden; font-size: var(--t-xs); font-stretch: 85%; line-height: 13px; white-space: nowrap; }
+.fw-kachel[data-art="frequencyShifter"] .fw-wort { font-stretch: 75%; letter-spacing: -0.15px; }
+.fw-bild { position: absolute; inset: 19px 6px 5px; display: block; width: calc(100% - 12px); height: calc(100% - 24px); overflow: visible; }
+.fw-bild path { stroke: none; fill: var(--mx-linie); }
+.fw-bild .fw-koerper { opacity: 0.3; }
+.fw-bild .fw-tat { opacity: 0.62; }
+.fw-bild .fw-klang { fill: var(--mx-mess); opacity: 0.55; }
+.fw-bild .fw-linie { fill: none; stroke: var(--mx-linie); stroke-width: 1.5px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.fw-bild .fw-fein { fill: none; stroke: var(--mx-mess); stroke-width: 1px; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; opacity: 0.5; }
+.fw-bild[data-voll="true"] .fw-linie { fill: var(--mx-linie); stroke: none; shape-rendering: crispEdges; }
+.fw-kachel > .sym { position: absolute; top: 55%; left: 50%; transform: translate(-50%, -50%); color: var(--mx-linie); }
+
+.fw-kachel:not(:disabled):is(:hover, :focus-visible) { box-shadow: inset 0 0 0 1px rgba(222, 216, 200, 0.28); color: #ece7da; }
+.fw-kachel:not(:disabled):is(:hover, :focus-visible) .fw-koerper { opacity: 0.45; }
+.fw-kachel:not(:disabled):is(:hover, :focus-visible) .fw-tat { opacity: 0.85; }
+.mx .fw-kachel:disabled { opacity: var(--gesperrt); cursor: default; }
+/* Schon in der Kette: ein Strich unten, wie an einem gewählten Reiter. */
+.fw-kachel[data-drin="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--mx-linie); }
+.mx .fw-kachel[data-wandert] { z-index: 5; box-shadow: 0 0 0 1px var(--fuge), 0 6px 18px rgba(0, 0, 0, 0.4); cursor: grabbing; }

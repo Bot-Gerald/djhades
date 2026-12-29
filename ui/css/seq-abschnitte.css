@@ -1,0 +1,103 @@
+.seq-abschnitte { min-height:0; overflow:auto; padding:var(--s3); }
+.seq-abschnitt-band { display:flex; flex-wrap:wrap; align-items:end; gap:var(--s2); }
+.seq-abschnitt-band label { display:flex; flex-direction:column; gap:var(--s1); max-width:100%; }
+.seq-abschnitt-band input { box-sizing:border-box; max-width:100%; width:12em; min-height:32px; }
+.seq-abschnitt-band input[type=number] { width:8em; }
+.seq-abschnitt-band .knopf { width:auto; }
+.seq-abschnitt-vorschau,.seq-abschnitt-info,.seq-abschnitt-hilfe { margin:var(--s2) 0; }
+.seq-abschnitt-hilfe { color:var(--gedaempft); }
+.seq-abschnitt-ziele { display:flex; flex-wrap:wrap; gap:var(--s1); }
+.seq-abschnitt-ziele .knopf { width:auto; }
+.seq-abschnitt-ziele .knopf[aria-pressed=true] { border-color:var(--signal); }
+.seq-abschnitt-liste { display:grid; gap:var(--s1); max-height:240px; overflow:auto; }
+.seq-abschnitt-sprung { display:grid; grid-template-columns:minmax(8em,1fr) minmax(12em,2fr) minmax(80px,3fr); gap:var(--s2);
+  align-items:center; text-align:left; min-height:36px; padding:var(--s2); color:var(--schrift); background:var(--erhoben);
+  border:1px solid var(--rand-stark); border-radius:var(--radius); font:inherit; }
+.seq-abschnitt-sprung[aria-pressed=true] { border-color:var(--signal); box-shadow:inset 3px 0 var(--signal); }
+.seq-abschnitt-sprung strong,.seq-abschnitt-sprung span { min-width:0; overflow-wrap:anywhere; }
+.seq-abschnitt-lage { display:block; height:8px; background:var(--bahn); }
+.seq-abschnitt-balken { display:block; height:100%; background:var(--signal); }
+.seq-abschnitt-noten { display:flex; flex-direction:column; min-height:400px; height:50vh; }
+@media (max-width:1000px) {
+  .seq-abschnitt-sprung { grid-template-columns:minmax(7em,1fr) minmax(9em,2fr); }
+  .seq-abschnitt-lage { grid-column:1/-1; }
+}
+
+/* Breite eines Blocks = Takte x Wiederholungen, Höhe 24 px. */
+.seq-kettenleiste + .seq-laufband { display:none; }
+.seq-ketteneditor[hidden] { display:none; }
+.seq-kettenleiste [hidden] { display:none; }
+.seq-kettenleiste { position:relative; display:flex; align-items:center; gap:4px; flex:1 1 320px; min-width:240px; height:32px;
+  box-sizing:border-box; padding:0; }
+.seq-kettenleiste-schalter, .seq-kettenleiste-plus { flex:none; display:inline-flex; align-items:center; justify-content:center;
+  width:24px; height:24px; padding:0; box-sizing:border-box; border:1px solid var(--rand); border-radius:var(--radius-s);
+  background:var(--grund); color:var(--gedaempft); cursor:pointer; }
+.seq-kettenleiste-schalter[aria-pressed="true"] { color:var(--signal); border-color:var(--signal); background:var(--erhoben); }
+.seq-kettenleiste-schalter[data-leer="true"] { opacity:.55; }
+.seq-kettenleiste-schalter[data-wartet="true"] { opacity:1; color:var(--schrift); border-style:dashed; }
+.seq-kettenleiste-plus:hover:not(:disabled), .seq-kettenleiste-schalter:hover { color:var(--schrift); border-color:var(--rand-stark); }
+.seq-kettenleiste-plus:disabled { opacity:var(--gesperrt); cursor:default; }
+.seq-kettenleiste-schalter:focus-visible, .seq-kettenleiste-plus:focus-visible, .seq-kettenblock:focus-visible {
+  outline:var(--fokus); outline-offset:var(--fokus-abstand); }
+/* Eine lange Kette rollt in ihrer Bahn, statt den Musterkacheln die Breite zu nehmen. Wo es hinter dem Rand
+   weitergeht, steht eine Fuge; die Bloecke laufen unter ihr durch. */
+.seq-kettenleiste-bahn { position:relative; flex:1 1 auto; min-width:0; height:32px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; overscroll-behavior:contain; }
+.seq-kettenleiste[data-davor="true"]::before, .seq-kettenleiste[data-dahinter="true"]::after { content:''; position:absolute; left:28px; top:2px; bottom:2px; width:1px; background:var(--rand-stark); z-index:2; pointer-events:none; }
+.seq-kettenleiste[data-dahinter="true"]::after { left:auto; right:28px; }
+.seq-kettenleiste-reihe { position:absolute; inset:4px 0; }
+.seq-kettenleiste-leer { position:absolute; inset:4px 0; display:flex; align-items:center; padding:0 var(--s2); box-sizing:border-box;
+  border:1px dashed var(--rand-stark); border-radius:4px; color:var(--gedaempft); font-size:var(--t-s); white-space:nowrap;
+  overflow:hidden; pointer-events:none; }
+.seq-kettenblock { position:absolute; top:0; height:24px; box-sizing:border-box; display:flex; align-items:center; gap:6px;
+  padding:0 10px 0 6px; overflow:hidden; border:1px solid var(--rand-stark); border-radius:4px; background:var(--erhoben);
+  color:var(--schrift); font:600 var(--t-s) var(--zahl); cursor:pointer; text-align:left; white-space:nowrap; }
+.seq-kettenblock:hover { border-color:var(--schrift); }
+.seq-kettenblock:focus-visible { outline-offset:-2px; }
+.seq-kettenblock[data-bearbeitet="true"] { box-shadow:inset 0 -2px 0 var(--signal); }
+.seq-kettenblock[data-aus="true"] { border-style:dashed; background:transparent; }
+.seq-kettenblock-lauf { position:absolute; inset:0; transform-origin:left center; transform:scaleX(0);
+  background:color-mix(in srgb, var(--display-live) 32%, transparent); pointer-events:none; }
+/* Nur der laufende Block bekommt eine Ebene: Ohne sie baut jeder neue Bildpunkt die Ebenenliste der Seite neu. */
+.seq-kettenblock[data-laeuft="true"] > .seq-kettenblock-lauf { will-change:transform; }
+.seq-kettenblock > .seq-kettenblock-nr, .seq-kettenblock > .seq-kettenblock-mal, .seq-kettenblock > .seq-platz-bild { position:relative; }
+.seq-kettenblock-mal { color:var(--gedaempft); }
+.seq-kettenblock[data-aus="false"] .seq-kettenblock-mal { color:var(--schrift); font-weight:500; }
+.seq-kettenblock-kante { position:absolute; top:0; right:0; width:8px; height:100%; cursor:ew-resize; }
+.seq-kettenblock-kante::after { content:''; position:absolute; top:6px; bottom:6px; right:2px; width:2px; border-radius:1px;
+  background:var(--rand-stark); }
+.seq-kettenblock:hover .seq-kettenblock-kante::after, .seq-kettenblock-kante:hover::after { background:var(--schrift); }
+/* Startmarke beim ersten Vorkommen des bearbeiteten Musters: Linie mit Kopf, neutral, damit sie weder Auswahl
+   (--signal) noch Lauf (--display-live) heisst. */
+.seq-kettenleiste-start { position:absolute; top:0; bottom:2px; width:2px; margin-left:-1px; background:var(--schrift);
+  z-index:2; pointer-events:none; }
+.seq-kettenleiste-start::before { content:''; position:absolute; top:0; left:-4px; border:5px solid transparent;
+  border-top-color:var(--schrift); border-bottom:0; }
+.seq-kettenleiste-einfuegen { position:absolute; top:1px; bottom:1px; width:2px; margin-left:-1px; background:var(--signal);
+  z-index:3; pointer-events:none; }
+.seq-kettenleiste[data-ziel="true"] .seq-kettenleiste-bahn { outline:1px dashed var(--signal); outline-offset:2px; border-radius:4px; }
+.seq-kettenleiste-streifen { position:absolute; left:28px; right:28px; bottom:0; height:2px; transform-origin:left center;
+  transform:scaleX(0); will-change:transform; background:var(--display-live); pointer-events:none; }
+/* Ohne Kette gehört der Streifen zu nichts: Den Lauf des Musters zeigt seine Kachel. */
+.seq-kettenleiste[data-leer="true"] .seq-kettenleiste-streifen { display:none; }
+.seq-kettenleiste-vorschau { position:absolute; top:4px; height:24px; box-sizing:border-box; border:1px dashed var(--signal);
+  border-radius:4px; z-index:2; pointer-events:none; }
+.seq-kettenleiste-zugwert { position:absolute; top:-8px; z-index:4; transform:translateX(-50%); padding:2px 8px;
+  border:1px solid var(--signal); border-radius:4px; background:var(--karte); color:var(--schrift); font:700 18px var(--zahl);
+  line-height:22px; pointer-events:none; box-shadow:var(--schatten-l); }
+.seq-kettenleiste-geist { position:fixed; left:0; top:0; z-index:1000; pointer-events:none; display:inline-flex;
+  align-items:center; justify-content:center; min-width:28px; height:24px; padding:0 6px; box-sizing:border-box;
+  border:1px solid var(--signal); border-radius:4px; background:var(--erhoben); color:var(--schrift); font:600 var(--t-s) var(--zahl);
+  box-shadow:var(--schatten-l); -webkit-user-select:none; user-select:none; }
+.seq-kettenleiste[data-zug] { -webkit-user-select:none; user-select:none; }
+/* Der Griff "Muster-Werkzeuge" wechselt nie die Breite: der Zustand steht als 16-px-Symbol an der Stelle des Pfeils. */
+.seq-musterwerkzeuge-griff { position:relative; }
+.seq-musterwerkzeuge-griff::before { display:inline-block; width:10px; text-align:center; }
+.seq-musterwerkzeuge-klappe .seq-musterwerkzeuge-griff .seq-musterwerkzeuge-zustand { position:absolute; left:7px; top:50%;
+  width:16px; height:16px; margin-top:-8px; display:none; align-items:center; justify-content:center; background:var(--erhoben);
+  color:var(--gedaempft); }
+.seq-musterwerkzeuge-klappe[data-zustand="konflikt"] .seq-musterwerkzeuge-griff .seq-musterwerkzeuge-zustand,
+.seq-musterwerkzeuge-klappe[data-zustand="laeuft"] .seq-musterwerkzeuge-griff .seq-musterwerkzeuge-zustand { display:inline-flex; }
+.seq-musterwerkzeuge-klappe[data-zustand="konflikt"] .seq-musterwerkzeuge-griff .seq-musterwerkzeuge-zustand { color:var(--warnung, var(--schlecht)); }
+.seq-musterwerkzeuge-klappe[data-zustand] .seq-musterwerkzeuge-griff .seq-musterwerkzeuge-zustand::before { content:none; }
+.seq-musterwerkzeuge-klappe[data-zustand="konflikt"] > .seq-musterwerkzeuge-griff::before,
+.seq-musterwerkzeuge-klappe[data-zustand="laeuft"] > .seq-musterwerkzeuge-griff::before { visibility:hidden; }

@@ -1,0 +1,40 @@
+/* Takte, die kreisen: im Lineal ein Band mit zwei Haken, ueber den Spuren zwei Linien und ein Hauch derselben Farbe. Bernstein
+   wie alles, was laeuft; halb so kraeftig, bis der Ton darin steht. */
+.seq-kreis, .seq-kreis-feld { position:absolute; left:0; top:0; box-sizing:border-box; pointer-events:none; --kreis:color-mix(in srgb,var(--live) 58%,transparent); }
+.seq-kreis[data-klingt="true"], .seq-kreis-feld[data-klingt="true"] { --kreis:var(--live); }
+.seq-kreis[hidden], .seq-kreis-feld[hidden], .seq-kreis-aus[hidden] { display:none; }
+.seq-kreis { height:24px; z-index:4; background:color-mix(in srgb,var(--live) 11%,transparent); box-shadow:inset 0 -3px var(--kreis); }
+.seq-kreis[data-klingt="true"] { background:color-mix(in srgb,var(--live) 24%,transparent); }
+.seq-kreis-feld { top:24px; bottom:var(--seq-step-fuss,0px); z-index:2; background:color-mix(in srgb,var(--live) 5%,transparent); }
+.seq-kreis-feld[data-vorn="true"] { border-left:1px solid var(--kreis); }
+.seq-kreis-feld[data-hinten="true"] { border-right:1px solid var(--kreis); }
+.seq-rollenflaeche > .seq-kreis-feld { bottom:0; z-index:1; }
+/* Die Haken: drei Pixel zu sehen, vierzehn zu greifen. */
+.seq-kreis-ende { position:absolute; top:0; width:14px; height:24px; pointer-events:auto; cursor:ew-resize; touch-action:none; }
+.seq-kreis-ende[data-art="von"] { left:-6px; }
+.seq-kreis-ende[data-art="bis"] { right:-6px; }
+.seq-kreis-ende::before { content:''; position:absolute; top:0; bottom:0; width:3px; background:var(--kreis); }
+.seq-kreis-ende[data-art="von"]::before { left:6px; }
+.seq-kreis-ende[data-art="bis"]::before { right:6px; }
+.seq-kreis-ende:hover::before, .seq-kreis[data-zieht="von"] > [data-art="von"]::before, .seq-kreis[data-zieht="bis"] > [data-art="bis"]::before { width:5px; background:var(--live); }
+.seq-kreis[data-vorn="false"] > [data-art="von"], .seq-kreis[data-hinten="false"] > [data-art="bis"] { display:none; }
+.seq-kreis-zug { position:absolute; left:8px; right:8px; bottom:0; height:9px; pointer-events:auto; cursor:grab; touch-action:none; }
+.seq-kreis[data-zieht="beide"] > .seq-kreis-zug { cursor:grabbing; }
+.seq-arbeitsplatz .seq-kreis > button.seq-kreis-aus { position:absolute; right:7px; top:1px; display:grid; place-items:center; width:22px; min-width:0; height:19px; min-height:0; margin:0; padding:0; border:0; border-radius:2px; background:transparent; box-shadow:none; color:var(--live); pointer-events:auto; cursor:pointer; }
+.seq-arbeitsplatz .seq-kreis > button.seq-kreis-aus[hidden] { display:none; }
+.seq-arbeitsplatz .seq-kreis > button.seq-kreis-aus:hover { background:var(--live); color:var(--taste-schrift); }
+.seq-arbeitsplatz .seq-kreis > button.seq-kreis-aus:focus-visible { outline:2px solid var(--live); outline-offset:-2px; }
+
+/* In der Musterkarte derselbe Streifen: So findet man den Kreis, wenn das Rack woanders steht. */
+.seq-karte-kreis { position:absolute; left:0; top:0; bottom:1px; pointer-events:none; --kreis:color-mix(in srgb,var(--live) 58%,transparent); background:color-mix(in srgb,var(--live) 14%,transparent); box-shadow:inset 0 -3px var(--kreis); }
+.seq-karte-kreis[data-klingt="true"] { --kreis:var(--live); }
+.seq-karte-kreis[hidden] { display:none; }
+
+/* Und an der Musterkachel das Zeichen: Wer ein anderes Muster offen hat, sieht, warum das Stueck hier nicht weitergeht. */
+.seq-platz-kreis { display:none; }
+.seq-werkleiste [data-platz]:is([data-seq-kreis="klingt"],[data-seq-kreis="scharf"]) > .seq-platz-kreis { position:absolute; right:1px; bottom:1px; display:grid; place-items:center; width:17px; height:15px; border-radius:2px; background:var(--live); color:var(--taste-schrift); pointer-events:none; }
+.seq-werkleiste [data-platz][data-seq-kreis="scharf"] > .seq-platz-kreis { background:var(--erhoben-hoch); color:var(--live); }
+
+/* Der Griff an der Taktwahl: Er traegt als einziger sein Wort. */
+.seq-schrittraster .seq-step-taktgriff[data-takt="kreis"] { display:flex; align-items:center; justify-content:center; gap:4px; width:62px; font:600 var(--t-s) var(--schrift-platte,var(--zahl)); }
+.seq-schrittraster .seq-step-taktgriff[data-takt="kreis"][aria-pressed="true"] { background:var(--live); color:var(--taste-schrift); }

@@ -1,0 +1,320 @@
+/* Der Mixer des Studios: eine Platte. Züge und Felder trennt eine Fuge, Beschriftung ist klein und gedruckt, sie steht
+   einmal links für alle Züge. */
+
+/* Die Farben der Displays; `.fx-glas` ist dasselbe Glas im Effektfenster von Deck und Schnitt. */
+.mx, .fx-glas {
+  --mx-glas: var(--display);
+  --mx-linie: var(--familie-effekt-display);
+  --mx-mess: var(--display-signal);
+  --mx-jetzt: var(--display-live);
+  --mx-gut: var(--display-gut);
+  --mx-rot: var(--display-schlecht);
+  --mx-gitter-fein: rgba(222, 216, 200, 0.055);
+  --mx-gitter: rgba(222, 216, 200, 0.13);
+  --mx-achse: #8f8b81;
+  --mx-hell: color-mix(in srgb, var(--mx-linie) 38%, #fff);
+}
+.mx {
+  --mx-kopf: 42px;
+  --mx-zeile: 14px;
+  --mx-eq: 22px;
+  --mx-zahl: 15px;
+  --mx-taste: 20px;
+  /* Die Tabelle ist so hoch wie ihre Zeilen (`--mx-reihen`, vom Mixer gezählt): So muss der Browser sie in keinem Zug ausmessen. */
+  --mx-tafel: calc(4px + var(--mx-eq) + var(--mx-reihen) * var(--mx-zeile));
+  --mx-raster: var(--mx-kopf) var(--mx-tafel) minmax(64px, 1fr) var(--mx-zahl) var(--mx-taste);
+  container: mixer / size;
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  background: var(--platte);
+  font-family: var(--schrift-platte);
+  font-size: var(--t-xs);
+}
+.mx[data-leer] .mx-innen { visibility: hidden; }
+.mx-innen { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; height: 100%; min-width: 0; }
+.mx button { font: inherit; color: inherit; cursor: pointer; }
+.mx :focus-visible { outline: var(--fokus); outline-offset: -1px; }
+/* Hier beschneidet nur, was überlaufen kann. Jeder Ausschnitt ist für den Browser ein eigenes Stück, das er bei jeder neuen Aufteilung der
+   Seite prüft, und eine Hand am Fader verlangt sie je Bild. */
+.mx canvas { overflow: visible; }
+.mx-meldung { position: absolute; left: 12px; bottom: 8px; z-index: 3; margin: 0; padding: 6px 10px; border-radius: var(--radius-xs); background: var(--blase); box-shadow: 0 0 0 1px var(--fuge); color: var(--schlecht); font-size: var(--t-s); }
+
+/* Kleine Tasten: ohne Fläche, gewählt mit Fläche. */
+.mx-taste { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: var(--radius-xs); background: none; color: var(--gedaempft); }
+.mx-taste .sym { width: 13px; height: 13px; }
+.mx-taste:hover { color: var(--schrift); background: var(--taste); }
+.mx-taste[aria-pressed="true"] { background: var(--taste-an); color: var(--taste-schrift); }
+.mx-taste.mx-an[aria-pressed="true"] { background: none; color: var(--gut); }
+.mx-trenner { margin-left: 5px; }
+
+/* ── Züge ───────────────────────────────────────────────────────────── */
+.mx-pult { display: flex; min-width: 0; padding: 0 0 4px; overflow: auto hidden; scrollbar-width: thin; scrollbar-color: var(--bahn) transparent; overscroll-behavior: contain; }
+.mx-zuege { position: relative; display: flex; }
+.mx-zug, .mx-druck { flex: none; display: grid; grid-template-rows: var(--mx-raster); row-gap: 3px; min-height: 0; }
+.mx-zug { position: relative; width: 56px; padding: 0 3px 0 5px; box-shadow: inset 1px 0 0 var(--fuge), inset 2px 0 0 var(--fuge-licht); }
+.mx-zug::before { content: ""; position: absolute; left: 2px; right: 0; top: 0; height: 2px; background: var(--zug-farbe); }
+.mx-zug[data-gewaehlt="true"] { background: var(--taste); }
+.mx-gruppe { display: flex; }
+.mx-rolle { width: 46px; padding: 0 4px; box-shadow: none; }
+.mx-rolle::before { left: 0; opacity: 0.45; }
+.mx-gruppe > .mx-rolle + .mx-rolle { box-shadow: inset 1px 0 0 var(--fuge-licht); }
+/* Ein stiller Zug (stumm oder durch Solo): Bahn und Tabelle treten zurück, Name und Zahl bleiben lesbar - gerade jetzt sucht man sie. */
+.mx-zug[data-zu="true"] :is(.mx-tabelle, .mx-bahn) { opacity: 0.55; }
+.mx-zug[data-zu="true"] .mx-zeichen { opacity: 0.65; }
+.mx-zug[data-zu="true"] .mx-name:not(:hover) { color: var(--gedaempft); }
+
+.mx-kopf { display: grid; grid-template: 17px 22px / auto 1fr; align-items: center; min-width: 0; padding-top: 3px; }
+.mx .mx-zeichen { width: 18px; height: 17px; padding: 0; border: 0; background: none; color: var(--gedaempft); display: grid; place-items: center start; }
+.mx-zeichen .sym { width: 14px; height: 14px; }
+.mx-zeichen:not(:disabled):hover { color: var(--schrift); }
+.mx .mx-zeichen:disabled { cursor: default; opacity: 1; }
+.mx .mx-klapp { justify-self: end; display: flex; align-items: center; gap: 1px; height: 17px; padding: 0; border: 0; background: none; color: var(--gedaempft); font-size: var(--t-xs); font-variant-numeric: tabular-nums; }
+.mx-klapp:hover { color: var(--schrift); }
+.mx .mx-name { grid-column: 1 / -1; align-self: start; width: 100%; height: 22px; padding: 0; border: 0; background: none; font-size: var(--t-xs); line-height: 11px; font-stretch: 75%; text-align: left; overflow: hidden; hyphens: none; text-overflow: ellipsis; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+/* Gebrochen wird nur zwischen Wörtern; ein langes Wort steht enger. */
+.mx .mx-name[data-lang] { letter-spacing: -0.35px; }
+.mx .mx-name[data-passt] { overflow: visible; }
+.mx-rolle .mx-name { grid-row: 1 / -1; align-self: end; }
+.mx-rolle .mx-name { color: var(--gedaempft); }
+.mx-zug[data-gewaehlt="true"] .mx-name, .mx-name:hover { color: var(--schrift); }
+
+/* Die Tabelle: oben der Klang (EQ als Kurve, Filter), je Zeile ein Rückweg, darunter Pan und Breite. */
+.mx-tabelle { display: grid; grid-template-rows: var(--mx-eq); grid-auto-rows: var(--mx-zeile); padding: 2px 0; }
+/* Der EQ zeigt, was der Klangzug tut: neutral nur die Bahn, sonst die Kurve um sie herum. Die drei Bänder teilen die Breite
+   dort, wo die Engine trennt (250 und 2500 Hz). */
+.mx-eq { position: relative; display: grid; grid-template-columns: 33fr 36fr 31fr; }
+.mx-eq::before { content: ""; position: absolute; inset: calc(50% - 1px) 0 auto; height: 2px; background: var(--fuge); box-shadow: 0 1px 0 var(--fuge-licht); }
+.mx-eq-bild { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.mx-eq-linie { fill: none; stroke: var(--signal); stroke-width: 1.5px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.mx-eq-flaeche { fill: var(--signal); opacity: 0.34; }
+.mx-eq[data-an="false"]:not(:hover, :focus-within) .mx-eq-bild { visibility: hidden; }
+.mx-eq:is(:hover, :focus-within) .mx-eq-linie { stroke: var(--live); }
+.mx-eq:is(:hover, :focus-within) .mx-eq-flaeche { fill: var(--live); }
+.mx-eq-band { --hoehe: 50%; position: relative; touch-action: none; cursor: ns-resize; }
+.mx-eq-band::after { content: ""; position: absolute; left: calc(50% - 2.5px); top: calc(var(--hoehe) - 2.5px); width: 5px; height: 5px; border-radius: 50%; background: var(--live); opacity: 0; }
+.mx-eq-band:is(:hover, :focus-visible, [data-zieht])::after { opacity: 1; }
+.mx-zelle { --anteil: 0; position: relative; touch-action: none; cursor: ew-resize; }
+.mx-zelle::before { content: ""; position: absolute; inset: calc(50% - 1px) 0 auto; height: 2px; background: var(--fuge); box-shadow: 0 1px 0 var(--fuge-licht); }
+.mx-zelle > i { position: absolute; left: 0; right: 0; top: calc(50% - 2px); height: 4px; background: var(--signal); transform-origin: 0 50%; transform: scaleX(var(--anteil)); }
+.mx-zelle:is([data-art="pan"], [data-art="filter"], [data-art="duckLaenge"])::after { content: ""; position: absolute; left: 50%; top: 3px; bottom: 3px; width: 1px; background: var(--druck); }
+.mx-zelle:is([data-art="pan"], [data-art="filter"], [data-art="duckLaenge"]) > i { left: 50%; right: auto; width: 50%; }
+.mx-zelle[data-art="breite"] > i { transform-origin: 50% 50%; top: calc(50% - 1px); height: 2px; }
+.mx-zelle[data-art="breite"][data-an="false"] > i { background: var(--gedaempft); }
+.mx-zelle[data-art="breite"][data-an="true"] > i { top: calc(50% - 2px); height: 4px; }
+.mx-zelle:is(:hover, [data-zieht]) > i { background: var(--live); }
+.mx-zelle:is(:hover, [data-zieht])::before { background: var(--gedaempft); }
+.mx-zelle[data-art="duckDb"] { cursor: pointer; }
+.mx-zelle[data-art="duckLaenge"][data-aus="true"]:not(:hover, :focus-visible) { opacity: 0.4; }
+/* Die Pumpkurve hängt von oben: Dort zieht die Hand, also steht die Zahl unten im leeren Glas, über „1 Schlag“. */
+.mx-feld[data-weg="pumpen"] .mx-hand { top: auto; bottom: 16px; white-space: nowrap; }
+
+/* Die Effektfolge: kleine Zeichen in Signalfolge, umgangene gedämpft. Leer steht nur die Bahn da, beim Zeigen das Plus. */
+.mx .mx-fx { position: relative; display: flex; align-items: center; gap: 1px; min-width: 0; height: var(--mx-zeile); padding: 0; border: 0; background: none; color: var(--gedaempft); }
+.mx-fx .sym { flex: none; width: 11px; height: 11px; color: var(--signal); }
+.mx-fx .sym[data-an="false"] { opacity: 0.35; }
+.mx-fx span { font-size: var(--t-xs); line-height: 1; }
+.mx-fx[data-leer="true"]::before { content: ""; position: absolute; inset: calc(50% - 1px) 0 auto; height: 2px; background: var(--fuge); box-shadow: 0 1px 0 var(--fuge-licht); }
+.mx-fx[data-leer="true"] .sym { opacity: 0; }
+.mx-fx:is(:hover, :focus-visible) .sym { color: var(--live); opacity: 1; }
+.mx-fx[data-leer="true"]:is(:hover, :focus-visible)::before { opacity: 0; }
+
+/* Fader und Pegel. 8 px oben und unten gehören der Kappe. */
+.mx-bahn { position: relative; min-height: 0; }
+.mx-bahn::before { content: ""; position: absolute; left: 12px; top: 8px; bottom: 8px; width: 2px; background: var(--fuge); box-shadow: 1px 0 0 var(--fuge-licht); }
+.mx-pegel, .mx-pegelwand, .fk-pegel { image-rendering: pixelated; }
+.mx-pegel { position: absolute; right: 2px; top: 8px; width: 8px; height: calc(100% - 16px); box-shadow: 0 0 0 1px var(--fuge); }
+/* Die Pegel aller Züge malt eine Leinwand über ihrer Reihe, so hoch wie die Felder in den Bahnen (`pegelWand`). */
+.mx-pegelwand { position: absolute; z-index: 1; left: 0; top: calc(var(--mx-kopf) + var(--mx-tafel) + 14px); width: 100%;
+  height: max(48px, 100% - var(--mx-kopf) - var(--mx-tafel) - var(--mx-zahl) - var(--mx-taste) - 28px); pointer-events: none; }
+.mx-rolle .mx-pegel { right: 0; }
+.mx-fader { --anteil: 0.8; position: absolute; inset: 0; background: var(--mx-striche); touch-action: none; cursor: ns-resize; }
+/* Die Kappe ist so hoch wie ihr Weg und schiebt sich um einen Teil ihrer eigenen Höhe; zu sehen ist nur ihr oberes Ende. So bewegt sie sich
+   ohne Layout, und kein Zug braucht einen eigenen Behälter. */
+.mx-kappe { position: absolute; left: 0; top: 1px; width: 26px; height: calc(100% - 16px); transform: translateY(calc((1 - var(--anteil)) * 100%)); pointer-events: none; }
+.mx-kappe::before {
+  content: ""; display: block; height: 14px; border-radius: 2px;
+  background: linear-gradient(var(--zug-farbe), var(--zug-farbe)) 0 50% / 100% 2px no-repeat, var(--taste-kappe);
+  box-shadow: 0 0 0 1px var(--fuge), inset 0 1px 0 var(--fuge-licht), 0 2px 3px rgba(0, 0, 0, 0.35);
+}
+:root { --taste-kappe: #42413c; }
+:root[data-thema="hell"] { --taste-kappe: #f7f5f0; }
+.mx-fader:is(:hover, [data-zieht]) .mx-kappe::before { background: linear-gradient(var(--live), var(--live)) 0 50% / 100% 2px no-repeat, var(--taste-kappe); }
+.mx-db { font-size: var(--t-xs); line-height: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: text; }
+.mx-db:hover { color: var(--schrift); }
+/* Getippt wird an Ort und Stelle: dieselbe Schrift, dieselbe Zeile. */
+.mx input.mx-db-feld { box-sizing: border-box; width: calc(100% + 4px); min-width: 0; height: 15px; min-height: 0; margin: 0 -2px; padding: 0 2px; border: 0; border-radius: 2px;
+  background: var(--erhoben); color: var(--schrift); font-family: inherit; font-size: var(--t-xs); line-height: 15px; box-shadow: inset 0 0 0 1px var(--live); outline: none; -webkit-user-select: text; user-select: text; }
+.mx input.mx-db-feld[aria-invalid="true"] { box-shadow: inset 0 0 0 1px var(--schlecht); }
+.mx-db[data-null="true"] { color: var(--gedaempft); }
+.mx-db[data-hand="true"] { color: var(--live); }
+.mx-tasten { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.mx-tasten button { height: 18px; padding: 0; border: 0; border-radius: 2px; background: var(--taste-hell); box-shadow: 0 0 0 1px var(--fuge); color: var(--gedaempft); font-size: var(--t-xs); line-height: 18px; }
+.mx-tasten button:hover { color: var(--schrift); }
+.mx-tasten .mx-stumm[aria-pressed="true"] { background: var(--schlecht); color: var(--auf-signal); }
+.mx-tasten .mx-solo[aria-pressed="true"] { background: var(--live); color: var(--auf-signal); }
+
+/* Die gedruckte Spalte: bleibt beim Rollen stehen. */
+/* Der Rand links gehört der gedruckten Spalte: Am Pult selbst schauten gerollte Züge neben ihr hervor. */
+.mx-druck { position: sticky; left: 0; z-index: 2; width: 56px; padding: 0 7px 0 12px; background: var(--platte); color: var(--gedaempft); text-align: right; }
+.mx-druck-kopf, .mx-druck-fuss { display: flex; justify-content: flex-end; align-items: center; }
+.mx-druck-kopf { align-items: flex-start; padding-top: 3px; }
+.mx-druck .mx-tabelle span { align-self: center; line-height: var(--mx-zeile); font-size: var(--t-xs); font-stretch: 90%; }
+.mx-druck .mx-tabelle span[data-zeigt="true"] { color: var(--live); }
+/* „Breite“ ist dort eine Taste: ein Griff öffnet das ganze Stück. */
+.mx .mx-breit { display: flex; align-items: center; justify-content: space-between; align-self: center; height: calc(var(--mx-zeile) - 1px); margin: 0 -3px 0 -8px; padding: 0 3px 0 2px; border: 0; border-radius: 2px; background: var(--taste-hell); box-shadow: 0 0 0 1px var(--fuge); color: var(--schrift); }
+.mx-breit .sym { width: 11px; height: 11px; }
+.mx .mx-breit:hover { color: var(--live); }
+.mx .mx-breit[data-zeigt="true"] { color: var(--live); }
+.mx .mx-breit[aria-pressed="true"] { background: var(--taste-an); color: var(--taste-schrift); }
+.mx-skala { position: relative; }
+.mx-skala span { position: absolute; right: 0; top: calc(8px + (1 - var(--anteil)) * (100% - 16px)); transform: translateY(-50%); font-size: var(--t-xs); font-variant-numeric: tabular-nums; }
+.mx-druck-db { font-size: var(--t-xs); line-height: 15px; }
+
+/* ── Rückwege, Pumpen, Weichen, Summe ────────────────────────────────────────── */
+.mx-felder { display: flex; min-width: 0; min-height: 0; padding: 0 12px 4px 0; }
+.mx-feld { flex: none; width: 138px; min-height: 0; padding: 0 6px; display: grid; grid-template-rows: 25px minmax(0, 1fr) auto; box-shadow: inset 1px 0 0 var(--fuge), inset 2px 0 0 var(--fuge-licht); }
+.mx-feld[data-weg="raum"], .mx-feld[data-weg="glanz"] { width: 174px; }
+.mx-feld[data-weg="summe"] { width: 152px; }
+.mx-feldkopf { display: flex; align-items: center; min-width: 0; padding-left: 2px; }
+.mx-feld h3 { margin: 0; font-size: var(--t-s); font-weight: 600; color: var(--gedaempft); }
+.mx-felder[data-zeigt="raum"] [data-weg="raum"] h3, .mx-felder[data-zeigt="delay"] [data-weg="delay"] h3,
+.mx-felder[data-zeigt="glanz"] [data-weg="glanz"] h3, .mx-felder[data-zeigt="pumpen"] [data-weg="pumpen"] h3 { color: var(--live); }
+.mx-feldtasten { margin-left: auto; display: flex; align-items: center; min-width: 0; }
+.mx-schirm { position: relative; min-height: 0; overflow: hidden; border-radius: 3px 3px 0 0; background: var(--mx-glas); }
+.mx-bild { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.mx-bild[hidden] { display: none; }
+.mx-feld:not([data-weg="summe"]) .mx-bild { cursor: move; touch-action: none; }
+/* Ein Takt, gemessen: über den Bildern der Effekte, was hineingeht und was herauskommt, über Raum, Echo und Glanz, wie laut sie im
+   Stück sind. Alle Streifen einer Reihe liegen auf einer Höhe. */
+.mx-schirm { --weg: 44px; }
+.mx-klang { position: absolute; inset: 0 0 auto; display: block; width: 100%; height: var(--weg); }
+.mx-schirm[data-klang] > .mx-bild { inset: calc(var(--weg) + 1px) 0 auto; height: calc(100% - var(--weg) - 1px); box-shadow: 0 -1px 0 var(--mx-gitter); }
+.mx-schirm[data-klang][data-folge] > .mx-bild { height: calc(100% - var(--weg) - 26px); }
+.mx-schirm[data-klang][data-folge] > .mx-klang { height: var(--weg); }
+@container mixer (max-height: 339.9px) { .mx-schirm { --weg: -1px; } .mx-klang { display: none; } }
+.mx-hand { position: absolute; left: 5px; top: 3px; padding: 0 3px; background: var(--mx-glas); color: var(--mx-jetzt); font-size: var(--t-xs); line-height: 14px; font-variant-numeric: tabular-nums; pointer-events: none; }
+.mx-hand:empty { display: none; }
+.mx-schirm[data-klang] > .mx-hand { top: calc(var(--weg) + 4px); }
+/* Der Vorschlag im leeren Weichen, ein Hinweis im Glas, den man drücken kann. */
+.mx .mx-weichrat { position: absolute; left: 24px; right: 13px; top: 42%; min-width: 0; min-height: 0; margin: 0; padding: 3px 2px; border: 0; border-radius: 2px; background: var(--mx-glas); color: var(--mx-hell); font-size: var(--t-xs); font-stretch: 90%; line-height: 15px; text-align: center; text-wrap: balance; }
+.mx .mx-weichrat[hidden] { display: none; }
+.mx-weichrat > b { font-weight: 600; }
+.mx .mx-weichrat:hover { background: var(--mx-gitter); }
+/* Kick gegen Bass: die große obere Fläche des Pumpenglases, sobald das Muster beide hat; darunter die Pumpkurve. */
+.mx-schirm { --mx-kurve: max(60px, 38%); }
+.mx-schirm[data-naht="true"] > .mx-bild { inset: auto 0 0; height: var(--mx-kurve); }
+.mx-naht { container: naht / size; position: absolute; inset: 0 0 var(--mx-kurve); display: grid; grid-template-rows: 15px minmax(0, 1fr) 15px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--mx-glas); box-shadow: inset 0 -1px 0 var(--mx-gitter); overflow: hidden; }
+.mx-naht[hidden] { display: none; }
+.mx-naht > :is(b, .mx-nahtrat) { padding: 0 5px; font-size: var(--t-xs); line-height: 15px; font-stretch: 88%; font-variant-numeric: tabular-nums; text-align: left; white-space: nowrap; }
+.mx-naht > b { font-weight: 500; color: var(--mx-mess); }
+.mx-naht > b[data-lage="schluckt"] { color: var(--mx-rot); }
+.mx-naht > b[data-lage="wartet"] { font-weight: 400; color: var(--mx-achse); }
+.mx .mx-nahtrat { min-width: 0; min-height: 0; height: 15px; border: 0; border-radius: 0; background: none; color: var(--mx-achse); }
+.mx .mx-nahtrat[data-rat="true"] { color: var(--mx-hell); }
+.mx .mx-nahtrat[data-rat="true"]:hover { text-decoration: underline; }
+/* Die Namen haben eine eigene Zeile über den Wellen. */
+.mx-nahtglas { position: relative; box-sizing: border-box; min-height: 0; padding-top: 14px; }
+.mx .mx-nahtname { position: absolute; top: 0; left: 0; min-width: 0; min-height: 0; padding: 0 5px; border: 0; border-radius: 0; background: none; color: var(--mx-mess); font-size: var(--t-xs); line-height: 15px; font-stretch: 88%; }
+.mx .mx-nahtname[data-wer="bass"] { right: 0; left: auto; color: var(--familie-bass-display); }
+.mx .mx-nahtname:is(:hover, [data-zeigt="true"]) { text-decoration: underline; }
+/* Niedrig (das Dock ist halb offen). */
+@container naht (max-height: 56px) {
+  .mx-naht > b { grid-area: 1 / 1; }
+  .mx .mx-nahtrat { grid-area: 1 / 1; justify-self: end; }
+  .mx-nahtglas { grid-area: 2 / 1 / 4 / 1; padding-top: 0; }
+  .mx .mx-nahtname { display: none; }
+}
+.mx-nahtbild { display: block; width: 100%; height: 100%; min-height: 0; }
+.mx-spektrum, .mx-stereobild { --display: var(--mx-glas); --schrift: var(--mx-mess); --gedaempft: var(--mx-achse); --rand: var(--mx-gitter); --zahl: var(--schrift-platte); }
+/* Das Stereobild der Summe, im Dock klein in der Ecke des Spektrums: Ob das Stück ein Strich ist oder eine Wolke, sieht man auch dort.
+   Auf der ganzen Seite bietet sein Glas an, es breit zu machen, solange es ein Strich ist. */
+.mx-feld[data-weg="summe"] { position: relative; }
+.mx-buehne { position: absolute; top: 28px; right: 9px; width: 50px; height: 50px; border-radius: 2px; }
+.mx .mx-breitrat { display: none; position: absolute; left: 50%; bottom: 8px; align-items: center; gap: 5px; min-width: 0; min-height: 0; margin: 0; padding: 3px 9px 3px 7px; border: 0; border-radius: 2px; background: var(--mx-glas); box-shadow: 0 0 0 1px var(--mx-gitter); color: var(--mx-hell); font-size: var(--t-xs); line-height: 15px; white-space: nowrap; transform: translateX(-50%); }
+.mx .mx-breitrat:hover { background: var(--mx-gitter); }
+
+/* Wie an den Geräten: Name und Zahl stehen auf dem Glas, der Knopf liegt darunter auf der Platte. Das erste Band ist ein
+   Stück mit dem Bild, jede weitere Reihe hat ihr eigenes; über alle Felder liegen die Bänder auf einer Höhe. */
+.mx-regler {
+  --band: 29px;
+  --sitz: 34px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: calc(var(--band) + var(--sitz));
+  background: repeating-linear-gradient(var(--mx-glas) 0 var(--band), transparent var(--band) calc(var(--band) + var(--sitz)));
+}
+[data-weg="raum"] > .mx-regler { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* Das längste Wort einer Reihe bekommt etwas mehr Platz, sonst stößt es an seinen Nachbarn oder an den Rand des Glases. */
+[data-weg="glanz"] > .mx-regler { grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr) repeat(2, minmax(0, 1fr)); }
+[data-weg="pumpen"] > .mx-regler { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.12fr); }
+.mx-knopf { position: relative; min-width: 0; display: grid; grid-template-rows: calc(var(--band) - 15px) 15px var(--sitz); justify-items: center; align-items: center; }
+.mx-knopf .dreh { grid-area: 3 / 1; --groesse: 28px; --fuell: var(--familie-effekt-bogen) !important; }
+.mx-knopf-name { grid-area: 1 / 1; align-self: end; font-size: var(--t-xs); line-height: 12px; font-stretch: 75%; color: var(--mx-achse); white-space: nowrap; }
+.mx-knopf[data-lang] > .mx-knopf-name { letter-spacing: -0.3px; }
+.mx-knopf .dreh ~ .dreh-wert, .mx-knopf .dreh ~ input.dreh-wert { grid-area: 2 / 1; overflow: visible; margin: 0; width: 100%; min-width: 0; height: 15px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: var(--t-s); line-height: 15px; font-weight: 500; font-stretch: 80%; font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; color: var(--mx-mess); opacity: 1; }
+.mx-knopf .dreh ~ input.dreh-wert { background: #000; box-shadow: inset 0 0 0 1px var(--mx-linie); }
+/* Auf der Vorgabe tritt die Zahl zurück, lesbar bleibt sie. */
+.mx-knopf .dreh ~ .dreh-wert[data-geaendert="nein"] { font-weight: 400; color: var(--mx-achse); }
+.mx-knopf:hover > .mx-knopf-name, .mx-knopf:hover > .dreh ~ .dreh-wert[data-geaendert], .mx-knopf > .dreh[data-handelt] ~ .dreh-wert[data-geaendert] { color: var(--mx-hell); }
+/* Die Zahl steht über dem Knopf und nie unter der Hand. */
+.mx-knopf .dreh-zugwert { display: none !important; }
+.mx-feld[data-aus="true"] .mx-knopf { opacity: 0.5; }
+
+.mx .mx-quelle { display: flex; align-items: center; gap: 5px; height: 20px; max-width: 92px; padding: 0 4px; border: 0; border-radius: var(--radius-xs); background: none; color: var(--schrift); font-size: var(--t-xs); }
+.mx-quelle > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mx .mx-quelle:hover { background: var(--taste); color: var(--schrift); }
+.mx .mx-quelle[data-bitte="true"] { color: var(--live); }
+.mx-quelle .sym { flex: none; width: 9px; height: 9px; color: var(--gedaempft); }
+.mx-quelle > .mx-menuepunkt + .sym { width: 11px; height: 11px; color: inherit; }
+.mx-quelle[data-leer="true"] { color: var(--gedaempft); font-stretch: 82%; }
+.mx-quelle[data-leer="true"] > :is(.mx-menuepunkt, .sym:last-child), .mx-quelle[data-leer="false"] > .mx-menuepunkt + .sym { display: none; }
+.mx-menuepunkt { flex: none; width: 3px; height: 11px; background: var(--zug-farbe); }
+.seq-geraete-menuepunkt > .sym:last-child { margin-inline-start: auto; }
+
+/* Der Summenzug: links und rechts getrennt, dieselbe Teilung wie die Fader. */
+.mx-summenzug { flex: none; width: 50px; padding: 0 0 0 8px; display: grid; grid-template-rows: 24px minmax(0, 1fr); box-shadow: inset 1px 0 0 var(--fuge), inset 2px 0 0 var(--fuge-licht); }
+.mx .mx-spitze { padding: 0; border: 0; background: none; font-size: var(--t-s); font-weight: 600; font-variant-numeric: tabular-nums; text-align: left; }
+.mx-spitze[data-rot="true"] { color: var(--schlecht); }
+.mx-summenbahn { position: relative; min-height: 0; }
+.mx-summenbahn .mx-pegel { left: 0; right: auto; top: 0; width: 16px; height: 100%; }
+.mx-summenbahn span { position: absolute; left: 21px; top: calc((1 - var(--anteil)) * 100%); transform: translateY(-50%); font-size: var(--t-xs); font-variant-numeric: tabular-nums; color: var(--gedaempft); }
+.mx-summenbahn span:first-child { transform: none; }
+
+/* Schmaler Schirm: die Felder geben zuerst nach. */
+@container mixer (max-width: 1400px) and (max-height: 519.9px) {
+  .mx-feld { width: 132px; padding: 0 5px; }
+  .mx-feld[data-weg="raum"], .mx-feld[data-weg="glanz"] { width: 166px; }
+  .mx-feld[data-weg="summe"] { width: 148px; }
+  .mx-zug { width: 54px; }
+}
+
+/* Ganze Seite: die Summe groß oben, darunter die drei Rückwege, unten Pumpen und Weichen. */
+@container mixer (min-height: 520px) {
+  .mx-innen { --mx-kopf: 48px; --mx-zeile: 20px; --mx-eq: 40px; --mx-zahl: 18px; --mx-taste: 24px; --mx-tafel: calc(4px + var(--mx-eq) + var(--mx-reihen) * var(--mx-zeile));
+    --mx-raster: var(--mx-kopf) var(--mx-tafel) minmax(64px, 1fr) var(--mx-zahl) var(--mx-taste); grid-template-columns: minmax(0, 1fr) clamp(540px, 45%, 860px); }
+  .mx-zug { width: 64px; padding: 0 7px; }
+  .mx-rolle { width: 50px; padding: 0 5px; }
+  .mx-tasten button { height: 22px; line-height: 22px; }
+  .mx-pegel { width: 12px; }
+  .mx-kappe { width: 28px; }
+  .mx-fx .sym { width: 13px; height: 13px; }
+  .mx-schirm { --weg: 60px; }
+  .mx-felder { display: grid; grid-template: minmax(0, 1.2fr) minmax(0, 1.4fr) minmax(0, 1fr) / repeat(6, minmax(0, 1fr)) 58px; }
+  .mx-feld, .mx-feld[data-weg] { width: auto; padding: 0 10px 6px; }
+  .mx-feld:is([data-weg="raum"], [data-weg="delay"], [data-weg="glanz"]) { grid-column: span 2; }
+  .mx-feld:is([data-weg="pumpen"], [data-weg="weichen"]) { grid-column: span 3; }
+  .mx-feld[data-weg="weichen"] > .mx-regler { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .mx-feld[data-weg="pumpen"] > .mx-regler { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .mx-feld[data-weg="summe"] { grid-area: 1 / 1 / 2 / 7; grid-template: 28px minmax(0, 1fr) auto / minmax(0, 1fr) auto; column-gap: 10px; }
+  .mx-feld[data-weg="summe"] > :is(.mx-feldkopf, .mx-regler) { grid-column: 1 / -1; }
+  .mx-feld[data-weg="summe"] > .mx-regler { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .mx-buehne { position: relative; inset: auto; width: auto; height: 100%; aspect-ratio: 1; }
+  .mx .mx-breitrat:not([hidden]) { display: inline-flex; }
+  .mx-summenzug { grid-area: 1 / 7 / 4 / 8; }
+  .mx-feld:not([data-weg="summe"]) { box-shadow: inset 1px 0 0 var(--fuge), inset 2px 0 0 var(--fuge-licht), inset 0 1px 0 var(--fuge), inset 0 2px 0 var(--fuge-licht); grid-template-rows: 28px minmax(0, 1fr) auto; }
+  .mx-regler { --band: 33px; --sitz: 42px; }
+  .mx-knopf .dreh { --groesse: 34px; }
+  .mx-knopf-name, .mx-knopf[data-lang] > .mx-knopf-name { font-size: var(--t-s); line-height: 13px; font-stretch: 82%; letter-spacing: 0; }
+  .mx-knopf .dreh ~ .dreh-wert, .mx-knopf .dreh ~ input.dreh-wert { font-size: var(--t-m); font-stretch: 90%; }
+}

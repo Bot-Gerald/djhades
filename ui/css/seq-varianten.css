@@ -1,0 +1,19 @@
+/* Native Dialogflaeche: lange Familien scrollen, der Studioeditor bleibt stehen. */
+.seq-variantenfenster { box-sizing:border-box; width:min(1000px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; color:var(--schrift); background:var(--karte); border:1px solid var(--rand-stark); border-radius:var(--radius); padding:16px; }
+.seq-variantenfenster::backdrop { background:#0009; }
+/* Der Platz des Knopfs „Varianten“ im Projektband ist selbst keine Box. */
+.seq-variantenplatz { display:contents; }
+/* Der Dialog hält den Fokus nur, solange seine Knöpfe gesperrt sind; ein Ring um
+   die ganze Fläche sagte dabei nichts. */
+.seq-variantenfenster:focus { outline:none; }
+.seq-variantenfenster h2 { margin:0 0 12px; }
+.seq-variantenfenster .seq-variantenzeile { display:flex; align-items:center; flex-wrap:wrap; gap:8px; min-width:0; padding:8px 0; }
+.seq-variantenfenster :is(select,button) { max-width:100%; min-height:32px; color:var(--schrift); background:var(--erhoben); border:1px solid var(--rand-stark); border-radius:var(--radius); }
+.seq-variantenfenster :is(span,p) { overflow-wrap:anywhere; }
+.seq-variantenfenster article { border-bottom:1px solid var(--rand); }
+.seq-variantenfenster article span { flex:1 1 300px; }
+.seq-variantenfenster article p { flex:1 0 100%; margin:0; }
+.seq-variantenwerkzeuge { flex:1 0 100%; min-width:0; font-size:var(--t-s); }
+.seq-variantenwerkzeuge summary { cursor:pointer; }
+.seq-variantenwerkzeuge :is(.seq-kopierhilfe,.seq-klangbindung) { display:block; margin:4px 0; overflow-wrap:anywhere; }
+.seq-musterleiste > .seq-klangbindung { flex:1 0 100%; min-width:0; font-size:var(--t-s); overflow-wrap:anywhere; }

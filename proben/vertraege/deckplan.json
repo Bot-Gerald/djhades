@@ -1,0 +1,165 @@
+{
+  "planId": 17,
+  "phase": "geplant",
+  "rows": [
+    {
+      "key": "variante-0",
+      "deck": "b",
+      "source": {
+        "id": "quelle-0",
+        "revision": "rev-1",
+        "path": "probe-0.wav",
+        "origin": "take-1",
+        "bpm": 120.0,
+        "rate": 48000,
+        "fromFrame": 0,
+        "toFrame": 24000,
+        "beats": 1
+      },
+      "target": {
+        "generation": 1,
+        "stream": 1,
+        "transport": 0,
+        "path": null,
+        "occupied": false,
+        "running": false,
+        "instrument": false,
+        "active": true
+      },
+      "sourceSeal": {
+        "path": "probe-0.wav",
+        "bytes": 96044,
+        "modifiedNs": "1"
+      },
+      "deckFassung": {
+        "rate": 44100,
+        "fromFrame": 0,
+        "toFrame": 22050,
+        "beats": 1,
+        "bpm": 120.0,
+        "origin": "take-1",
+        "weg": "gewandelt"
+      },
+      "conflict": null,
+      "result": null
+    },
+    {
+      "key": "variante-1",
+      "deck": "c",
+      "projekt": {
+        "projekt": "Set",
+        "revision": "abc",
+        "trackIds": [],
+        "vonTick": 0,
+        "bisTick": 15360,
+        "origin": "Takt 1"
+      },
+      "target": {
+        "generation": 1,
+        "stream": 1,
+        "transport": 0,
+        "path": null,
+        "occupied": false,
+        "running": false,
+        "instrument": false,
+        "active": true
+      },
+      "sourceSeal": null,
+      "deckFassung": {
+        "rate": 44100,
+        "fromFrame": 0,
+        "toFrame": 352800,
+        "beats": 16,
+        "bpm": 120.0,
+        "origin": "Takt 1",
+        "weg": "projekt"
+      },
+      "conflict": null,
+      "result": null
+    },
+    {
+      "key": "variante-2",
+      "deck": "d",
+      "source": {
+        "id": "quelle-2",
+        "revision": "rev-1",
+        "path": "probe-2.wav",
+        "origin": "take-1",
+        "bpm": 120.0,
+        "rate": 48000,
+        "fromFrame": 0,
+        "toFrame": 24000,
+        "beats": 1
+      },
+      "target": {
+        "generation": 1,
+        "stream": 1,
+        "transport": 0,
+        "path": "d.wav",
+        "occupied": true,
+        "running": false,
+        "instrument": false,
+        "active": true
+      },
+      "sourceSeal": {
+        "path": "probe-2.wav",
+        "bytes": 96044,
+        "modifiedNs": "1"
+      },
+      "deckFassung": {
+        "rate": 44100,
+        "fromFrame": 0,
+        "toFrame": 22050,
+        "beats": 1,
+        "bpm": 120.0,
+        "origin": "take-1",
+        "weg": "gewandelt"
+      },
+      "conflict": "Deck ist belegt; Ersetzen ausdrücklich genehmigen",
+      "result": null
+    },
+    {
+      "key": "variante-3",
+      "deck": "e",
+      "source": {
+        "id": "quelle-3",
+        "revision": "rev-1",
+        "path": "probe-3.wav",
+        "origin": "take-1",
+        "bpm": 120.0,
+        "rate": 48000,
+        "fromFrame": 0,
+        "toFrame": 24000,
+        "beats": 1
+      },
+      "target": {
+        "generation": 1,
+        "stream": 1,
+        "transport": 0,
+        "path": null,
+        "occupied": false,
+        "running": false,
+        "instrument": false,
+        "active": true
+      },
+      "sourceSeal": {
+        "path": "probe-3.wav",
+        "bytes": 96044,
+        "modifiedNs": "1"
+      },
+      "deckFassung": {
+        "rate": 44100,
+        "fromFrame": 0,
+        "toFrame": 22050,
+        "beats": 1,
+        "bpm": 120.0,
+        "origin": "take-1",
+        "weg": "gewandelt"
+      },
+      "conflict": null,
+      "result": null
+    }
+  ],
+  "approvals": null,
+  "geraeterate": 44100
+}

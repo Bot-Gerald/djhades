@@ -1,0 +1,30 @@
+# Die Rechenkerne der Geräte für den Browser. Eine eigene kleine Kiste neben der Engine: Sie übersetzt denselben
+# Quelltext unter engine/src/audio (per #[path]) für wasm32-unknown-unknown.
+[package]
+name = "hades-browserkern"
+version = "0.1.0"
+edition = "2024"
+license = "MPL-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde_json = { version = "1.0.151", features = ["float_roundtrip"] }
+# Die Geräte melden Seltenes über tracing. Im Browser hört das niemand: vier Makros, die nichts tun.
+tracing = { path = "stumm", package = "hades-stumm" }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.dev]
+opt-level = 1
+debug = 0
+
+# Nicht Teil des großen Arbeitsbereichs: eigener Lock, eigenes Ziel, und die Prüfungen der Engine bleiben, wie sie sind.
+[workspace]

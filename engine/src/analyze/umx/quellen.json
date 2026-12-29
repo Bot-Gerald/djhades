@@ -1,0 +1,54 @@
+{
+  "model": "umxhq",
+  "format": "HUMX0001",
+  "revision": 1,
+  "sourceCodeCommit": "fb672c9584997c2b05e148eeaa65b4c23ed4693b",
+  "doi": "10.5281/zenodo.3370489",
+  "weightLicense": "mit-license",
+  "files": [
+    {
+      "target": "vocals",
+      "source": "vocals-b62c91ce.pth",
+      "sourceBytes": 35637796,
+      "sourceSha256": "b62c91cedbc7a066f1778ead5b5cecb377aa3a46a31af1cce7c5c8769339d083",
+      "sourceMd5": "md5:d918985fad0fedf6d9ce89e279aa7218",
+      "url": "https://zenodo.org/records/3370489/files/vocals-b62c91ce.pth",
+      "name": "vocals.humx",
+      "bytes": 35615442,
+      "sha256": "835f60eef668541a264e93ee26db96911f01fed6e9d972bdbca5645a0794dd86"
+    },
+    {
+      "target": "drums",
+      "source": "drums-9619578f.pth",
+      "sourceBytes": 35637796,
+      "sourceSha256": "9619578f885c54737cb0234f9f9a4a679ee4f31438fd77fd1dbe02bb16c2da0a",
+      "sourceMd5": "md5:cebf76e196e73e85d247f462c31e36fc",
+      "url": "https://zenodo.org/records/3370489/files/drums-9619578f.pth",
+      "name": "drums.humx",
+      "bytes": 35615442,
+      "sha256": "b538c49fc23bc2a0e37d3a461881a4552a38a820a9e74bd132f6ebe1cde1d0c6"
+    },
+    {
+      "target": "bass",
+      "source": "bass-8d85a5bd.pth",
+      "sourceBytes": 35637796,
+      "sourceSha256": "8d85a5bd3f996a8867fca0e8442e077e5a3f5ec747a6112742452a8f347b39c8",
+      "sourceMd5": "md5:8cc37d31903fe48306468ee968f4b1b6",
+      "url": "https://zenodo.org/records/3370489/files/bass-8d85a5bd.pth",
+      "name": "bass.humx",
+      "bytes": 35615442,
+      "sha256": "56b94b9243cf57b48c852a94975f21afc04e5a7ab7561f4e7911b8af40dd574f"
+    },
+    {
+      "target": "other",
+      "source": "other-b52fbbf7.pth",
+      "sourceBytes": 35637796,
+      "sourceSha256": "b52fbbf76479e752bd72e02304c602ac7802aa5bfbfb9cd12054b2695d5093ab",
+      "sourceMd5": "md5:8637606623ed7c74986789c3b1f94bc6",
+      "url": "https://zenodo.org/records/3370489/files/other-b52fbbf7.pth",
+      "name": "other.humx",
+      "bytes": 35615442,
+      "sha256": "72eff58675f72f0a561d0b4c96043cbcc577121bc85f97d11d29ceaa421c20c0"
+    }
+  ]
+}

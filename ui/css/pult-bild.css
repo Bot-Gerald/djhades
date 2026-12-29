@@ -1,0 +1,721 @@
+/* Die Bilder des Pults.
+
+   Jede Stelle hat ihren Abschnitt. */
+
+/* Ein Display bleibt dunkel, auch im hellen Thema (`--display`), und seine Farben mit ihm: `--display-gut`, `-live`,
+   `-schlecht`, `-signal` und `--wf-schrift` aus `index.css`. Eigene Werte gibt es hier nicht. */
+
+/* ══════════════════════════════════════════════════════════════════════
+   1 · das Messfeld des Masters Vor dem Schutz, nach dem Schutz, Abstand zur Decke,
+   was der Schutz absenkt. Spalten: Name · Bahn · Zahl. */
+.master-messfeld {
+  display: grid;
+  grid-template-columns: 4.7em minmax(0, 1fr) 4.4em;
+  column-gap: var(--s2);
+  row-gap: 3px;
+  align-items: center;
+  position: relative;
+  margin: 0;
+  padding: var(--s1) 0 var(--s3);
+  font-size: var(--t-xs);
+  line-height: 1.2;
+  color: var(--gedaempft);
+  font-variant-numeric: tabular-nums;
+}
+
+.mm-zeile {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: center;
+  min-height: 14px;
+}
+
+.mm-name {
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* Die Skala über den Bahnen: vier Beschriftungen, die Null rechts bündig. Die Marken baut
+   `master.js` aus `messAnteil` — dieselbe Rechnung wie die Füllung, nie eine eigene Zahl. */
+.mm-skala {
+  position: relative;
+  display: block;
+  height: 12px;
+}
+
+.mm-marke {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-size: var(--t-xs);
+  line-height: 12px;
+  white-space: nowrap;
+}
+
+.mm-marke[data-null="true"] {
+  transform: translateX(-100%);
+  color: var(--schrift);
+  font-weight: 600;
+}
+
+/* Das Gitter: dünne Linien durch die drei Bahnen, an den Marken der Skala. Es liegt über den
+   Bahnen (sie haben dunklen Grund) und nimmt keinen Zeiger an. */
+.mm-gitter {
+  position: absolute;
+  grid-column: 2 / 3;
+  grid-row: 2 / 5;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mm-linie {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: color-mix(in srgb, var(--wf-schrift) 18%, transparent);
+}
+
+.mm-linie[data-null="true"] {
+  margin-left: -1px;
+  background: var(--wf-schrift);
+  opacity: 0.55;
+}
+
+/* Die Bahn: ein dunkler Schacht, wie jeder Pegel der Oberfläche. */
+.mm-bahn {
+  position: relative;
+  display: block;
+  height: 10px;
+  background: var(--display);
+  border: 1px solid var(--rand);
+  border-radius: var(--radius-xs);
+  box-shadow: var(--versenkt);
+  overflow: hidden;
+}
+
+/* Die Füllung: eine Kette aus kurzen Segmenten. Der Farbverlauf liegt über der ganzen Skala und
+   wird aufgedeckt, nicht gestaucht — sonst wanderte Rot mit dem Ausschlag. */
+.mm-fuell {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform: translateX(calc(var(--fuellung, 0%) - 100%));
+  transition: transform 60ms linear;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.mm-fuell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 4px, var(--display) 4px 5px),
+    linear-gradient(to right, var(--display-gut) 0 90%, var(--display-live) 90% 98%, var(--display-schlecht) 98%);
+  transform: translateX(calc(100% - var(--fuellung, 0%)));
+  transition: transform 60ms linear;
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* Die gehaltene Spitze: ein Strich, kein zweiter Balken — eine durchsichtige Fläche so breit wie
+   die Bahn, mit dem Strich an ihrer linken Kante, so weit verschoben, dass er bei `--halt`
+   endet. Eigene Ebene wie `.mm-fuell`. */
+.mm-halt {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, var(--wf-schrift) 0 2px, transparent 2px);
+  transform: translateX(calc(var(--halt, 0%) - 2px));
+  will-change: transform;
+  pointer-events: none;
+}
+
+.mm-halt[data-an="false"] {
+  opacity: 0;
+}
+
+/* Der Schutz hängt von rechts herein, rot, wie die Anzeige eines Kompressors: Je länger der
+   Balken, desto mehr wird abgesenkt. Dieselbe Gegenbewegung, nur von rechts. */
+.mm-rueck .mm-fuell {
+  transform: translateX(calc(100% - var(--fuellung, 0%)));
+}
+
+.mm-rueck .mm-fuell::before {
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 4px, var(--display) 4px 5px),
+    linear-gradient(var(--display-schlecht), var(--display-schlecht));
+  transform: translateX(calc(var(--fuellung, 0%) - 100%));
+}
+
+/* Der Headroom: die Strecke von der gehaltenen Spitze bis zur Decke. Ihre Länge ist die Zahl am
+   Ende der Zeile. */
+.mm-strecke {
+  height: 8px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.mm-spanne {
+  position: absolute;
+  top: 3px;
+  height: 2px;
+  left: var(--von, 0%);
+  width: calc(var(--bis, 0%) - var(--von, 0%));
+  background: var(--gut);
+  border-radius: 1px;
+}
+
+.mm-spanne[data-zustand="aus"] {
+  display: none;
+}
+
+.mm-spanne[data-zustand="knapp"] {
+  background: var(--live);
+}
+
+.mm-spanne[data-zustand="zuviel"] {
+  background: var(--schlecht);
+}
+
+/* Die Decke: ein Strich am Ende der Strecke, immer an derselben Stelle der Skala. */
+.mm-decke {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--decke, 100%);
+  width: 2px;
+  margin-left: -2px;
+  background: var(--schrift);
+  border-radius: 1px;
+}
+
+.mm-decke[data-an="false"] {
+  opacity: 0;
+}
+
+/* Die Zahl steht klein neben ihrem Bild, rechts bündig; die Einheit kommt aus dem Attribut. */
+.mm-zahl {
+  justify-self: end;
+  white-space: nowrap;
+  font-family: var(--zahl);
+  color: var(--schrift);
+}
+
+.mm-zahl[data-einheit]::after {
+  content: " " attr(data-einheit);
+  font-family: inherit;
+  color: var(--gedaempft);
+}
+
+/* Die Einheit der beiden Pegelbalken steht einmal am Ende der Skala, über den Zahlen. Headroom und
+   Schutz sind Abstände und tragen ihr „dB“ selbst. */
+.mm-einheit {
+  justify-self: end;
+  white-space: nowrap;
+  font-family: var(--zahl);
+}
+
+/* Das Kompaktprofil: Die Master-Karte ist dort die höchste der Pultzeile, und jede Zeile mehr macht
+   die ganze Pultzeile höher. Der Inhalt ist derselbe, nur enger gesetzt. */
+.pult:is([data-viele-decks], #pult-viele-decks-nie) .master-messfeld {
+  row-gap: 1px;
+  padding: 0 0 var(--s1);
+  line-height: 11px;
+}
+
+.pult:is([data-viele-decks], #pult-viele-decks-nie) .master-messfeld > .mm-leer,
+.pult:is([data-viele-decks], #pult-viele-decks-nie) .master-messfeld > .mm-skala,
+.pult:is([data-viele-decks], #pult-viele-decks-nie) .master-messfeld > .mm-einheit {
+  display: none;
+}
+
+/* Ohne die Skalenzeile beginnen die Zeilen bei 1; das Gitter liegt über den ersten dreien. */
+.pult:is([data-viele-decks], #pult-viele-decks-nie) .master-messfeld > .mm-gitter {
+  grid-row: 1 / 4;
+}
+
+.pult:is([data-viele-decks], #pult-viele-decks-nie) .master-messfeld .mm-zeile {
+  min-height: 11px;
+}
+
+.pult:is([data-viele-decks], #pult-viele-decks-nie) .master-messfeld .mm-bahn {
+  height: 8px;
+}
+
+.pult:is([data-viele-decks], #pult-viele-decks-nie) .master-messfeld .mm-strecke {
+  height: 6px;
+}
+
+.pult:is([data-viele-decks], #pult-viele-decks-nie) .master-messfeld .mm-spanne {
+  top: 2px;
+}
+
+/* Bewegung abbestellt: Beide Ebenen der Füllung springen zugleich. */
+@media (prefers-reduced-motion: reduce) {
+  .mm-fuell,
+  .mm-fuell::before,
+  .mm-halt {
+    transition: none;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   2 · die Passung zweier Decks Zwei Tonart-Chips, dazwischen das Urteil als Symbol, darunter
+   der Tempoabstand als Balken. Die Farbe trägt die Aussage (Grün passt, Gelb hebt die
+   Energie, Rot weit auseinander) — und das Symbol sagt es zusätzlich, denn Farbe allein trägt
+   keine Information (WCAG 1.4.1). */
+.passung {
+  --passung-farbe: var(--rand-stark);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  /* Kein eigener Aussenabstand: Den Rhythmus der Spalte bestimmt die Karte (die Regel steht später
+     als `.mixer > *` und hätte ihn sonst überstimmt). */
+  padding: var(--s2) var(--s3);
+  border-radius: var(--radius-xs);
+  background: var(--erhoben);
+}
+
+.passung[data-art="gleich"],
+.passung[data-art="parallel"],
+.passung[data-art="nachbar"] {
+  --passung-farbe: var(--gut);
+}
+
+.passung[data-art="schub"] {
+  --passung-farbe: var(--live);
+}
+
+.passung[data-art="fremd"] {
+  --passung-farbe: var(--schlecht);
+}
+
+.passung-chips {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s1);
+}
+
+.passung-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s1);
+  min-height: 28px;
+  padding: 0 var(--s2);
+  border: 1px solid var(--passung-farbe);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--passung-farbe) 14%, var(--erhoben));
+  color: var(--schrift);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Ohne Track: ein leerer Chip, gestrichelt — die Stelle ist da, es fehlt, was hineingehört. */
+.passung-chip[data-zustand="leer"] {
+  border-style: dashed;
+  border-color: var(--rand-stark);
+  background: none;
+  color: var(--gedaempft);
+}
+
+.passung-deck {
+  font-size: var(--t-xs);
+  font-weight: 600;
+  /* `--schrift`: auf der getönten Passungsfläche 8,34:1. */
+  color: var(--schrift);
+}
+
+.passung-zahl {
+  font-size: var(--t-l);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.passung-chip:not([data-zustand="da"]) .passung-zahl {
+  display: none;
+}
+
+/* Ein Track, aber keine Tonart erkannt: ein Fragezeichen statt eines Strichs. */
+.passung-frage {
+  display: none;
+  color: var(--gedaempft);
+}
+
+.passung-chip[data-zustand="unbekannt"] .passung-frage {
+  display: inline-flex;
+}
+
+/* Das Urteil zwischen den Chips: genau eines der fünf Symbole steht da. */
+.passung-urteil {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  color: var(--passung-farbe);
+}
+
+.passung-urteil .pu {
+  display: none;
+}
+
+.passung[data-art="gleich"] .pu-haken,
+.passung[data-art="parallel"] .pu-haken,
+.passung[data-art="nachbar"] .pu-haken,
+.passung[data-art="schub"] .pu-blitz,
+.passung[data-art="fremd"] .pu-warnung,
+.passung[data-art="unbekannt"] .pu-minus {
+  display: inline-flex;
+}
+
+.passung[data-art="leer"] .pu-pfeil {
+  display: inline-flex;
+  color: var(--gedaempft);
+}
+
+/* Der Tempobalken: Mitte = gleich schnell, rechts ist B schneller, links langsamer. Die Skala reicht
+   bis ±16 % (`TEMPO_SKALA_PROZENT`): zwei Decks mit ±8 % Bereich können sich um 16 % verfehlen und
+   beide noch treffen. */
+.passung-tempobild {
+  --t: 0;
+  /* Der Balken ist ein Display und bleibt dunkel; seine Farben sind die des Displays (`--display-*`),
+     die Symbole daneben stehen auf der Karte und tragen die Farben des Themas. */
+  --tempo-farbe: color-mix(in srgb, var(--wf-schrift) 18%, transparent);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: var(--s2);
+  min-height: 18px;
+}
+
+.passung-tempobild[data-tempo="passt"],
+.passung-tempobild[data-tempo="gleich"] {
+  --tempo-farbe: var(--display-gut);
+}
+
+.passung-tempobild[data-tempo="weit"] {
+  --tempo-farbe: var(--display-schlecht);
+}
+
+.pt-spur {
+  position: relative;
+  display: block;
+  height: 8px;
+  border: 1px solid var(--rand);
+  border-radius: 4px;
+  background: var(--display);
+  box-shadow: var(--versenkt);
+}
+
+.pt-links,
+.pt-rechts {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--tempo-farbe);
+}
+
+.pt-links {
+  right: 50%;
+  width: calc(max(0, var(--t) * -1) * 50%);
+  border-radius: 3px 0 0 3px;
+}
+
+.pt-rechts {
+  left: 50%;
+  width: calc(max(0, var(--t)) * 50%);
+  border-radius: 0 3px 3px 0;
+}
+
+.pt-mitte {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--wf-schrift);
+  opacity: 0.55;
+  border-radius: 1px;
+}
+
+.pt-marke {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: calc(50% + var(--t) * 50%);
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--wf-schrift);
+  border-radius: 1px;
+}
+
+/* Ohne Tempo oder ohne zweiten Track: nur die Spur und die Mitte, kein Ausschlag. */
+.passung-tempobild[data-tempo="leer"] .pt-marke,
+.passung-tempobild[data-tempo="unbekannt"] .pt-marke {
+  display: none;
+}
+
+.pt-zahl {
+  min-width: 5.4em;
+  text-align: right;
+  white-space: nowrap;
+  font-family: var(--zahl);
+  font-size: var(--t-xs);
+  line-height: 1.2;
+  color: var(--gedaempft);
+}
+
+.pt-urteil {
+  display: inline-flex;
+  width: 14px;
+  height: 14px;
+}
+
+.pt-urteil > * {
+  display: none;
+}
+
+.passung-tempobild[data-tempo="passt"] .pt-haken,
+.passung-tempobild[data-tempo="gleich"] .pt-haken {
+  display: inline-flex;
+  color: var(--gut);
+}
+
+.passung-tempobild[data-tempo="weit"] .pt-warnung {
+  display: inline-flex;
+  color: var(--schlecht);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   3 · Kopfhörer ohne Gerät Ein durchgestrichener Kopfhörer und ein Knopf „Gerät wählen“. Der Block
+   steht nur, solange es keinen Kopfhörerweg gibt (`index.js`).
+   ══════════════════════════════════════════════════════════════════════ */
+.cue-leer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+  padding: var(--s1) 0;
+  color: var(--gedaempft);
+}
+
+/* `[hidden]` ist nur `display: none` mit der schwächsten Spezifität — die Klassenregel darüber würde es
+   schlagen. */
+.cue-leer[hidden],
+.cue-leer-grund[hidden] {
+  display: none;
+}
+
+.cue-leer-bild {
+  display: inline-flex;
+  flex: none;
+}
+
+/* Der Knopf steht neben dem Bild und füllt den Rest der Zeile: `.knopf` ist sonst 100 % breit und schöbe sich
+   unter das Zeichen — 40 px mehr Karte für einen Hinweis, der einmal da ist und dann nie wieder. */
+.cue-leer-knopf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 7rem;
+  width: auto;
+  gap: var(--s2);
+  min-height: 28px;
+  padding: 0 var(--s3);
+}
+
+/* Der Grund der Engine, wenn sie einen genannt hat („Gerät … ließ sich nicht öffnen“): rot, eine eigene Zeile. */
+.cue-leer-grund {
+  flex-basis: 100%;
+  font-size: var(--t-xs);
+  line-height: 1.3;
+  color: var(--schlecht);
+  overflow-wrap: anywhere;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   4 · das leere Deck Ein Ablagefeld über der ganzen Wellenzone: Symbol, „Track ablegen“ und ein Knopf
+   „Bibliothek“. Der Rahmen von `.wellen-leer` (Lage, Mitte, kein Zeiger) steht in `index.css`. */
+.deck .wellenform[data-leer="true"] {
+  display: block;
+  height: calc(var(--welle-echt) + var(--nah-echt) + var(--s1) + var(--vergleich-hoehe, 14px));
+  border: 1.5px dashed var(--rand-stark);
+  border-radius: var(--radius);
+  background: none;
+  box-shadow: none;
+}
+
+.deck .wellen:has(> .wellenform[data-leer="true"]) > .wf-nah {
+  display: none;
+}
+
+/* In der engen Kachel (Kompaktprofil) gibt es mit Track nur eine Welle — dann hält das leere Deck auch
+   nur deren Höhe frei. Dieselbe Schwelle wie in `index.css`. */
+@container kachel (max-width: 366rlh) {
+  .deck .wellenform[data-leer="true"] {
+    height: var(--welle-echt, 68px);
+  }
+}
+
+/* `container-type: size` geht hier, weil das Feld absolut über der Zone liegt — seine Grösse hängt nicht
+   an seinem Inhalt. */
+.wellen-leer {
+  container: ablage / size;
+  padding: var(--s1) var(--s2);
+  color: var(--gedaempft);
+}
+
+.wellen-leer-inhalt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2) var(--s3);
+  min-width: 0;
+}
+
+.wellen-leer-bild {
+  display: inline-flex;
+  flex: none;
+}
+
+.wellen-leer-wort {
+  font-size: var(--t-m);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Nur der Knopf nimmt den Zeiger an; durch den Rest des Feldes trifft eine Ziehgeste die Karte. */
+.wellen-leer-knopf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: auto;
+  gap: var(--s2);
+  min-height: 28px;
+  padding: 0 var(--s3);
+  pointer-events: auto;
+}
+
+/* Ist die Zone hoch (die Übersicht nimmt den Rest der Karte), stehen die drei Teile untereinander und
+   das Symbol darf grösser sein. */
+@container ablage (min-height: 150px) {
+  .wellen-leer-inhalt {
+    flex-direction: column;
+    gap: var(--s3);
+  }
+
+  .wellen-leer-bild .sym {
+    width: 40px;
+    height: 40px;
+  }
+
+  .wellen-leer-wort {
+    font-size: var(--t-l);
+  }
+}
+
+/* In einer schmalen Kachel bleibt Platz für das Symbol und den Knopf, nicht für drei Teile in einer Zeile
+   (das Wort steht im Namen der Gruppe).
+
+   Die Breite steht in `rlh`, nicht in `px`. */
+@container ablage (max-width: 270rlh) and (max-height: 149px) {
+  .wellen-leer-wort {
+    display: none;
+  }
+}
+
+/* Wird ein Track gezogen, zeigt das Feld des Decks unter dem Zeiger, dass es annimmt — durchgezogen statt
+   gestrichelt und in der Signalfarbe (Form und Farbe, WCAG 1.4.1), wie der Umriss der Karte daneben. */
+:is(body.zieht, body.wirft) .deck.deck-ziel .wellenform[data-leer="true"] {
+  border-style: solid;
+  border-color: var(--signal);
+  background: color-mix(in srgb, var(--signal) 14%, transparent);
+}
+
+:is(body.zieht, body.wirft) .deck.deck-ziel .wellen-leer {
+  color: var(--schrift);
+}
+
+:is(body.zieht, body.wirft) .deck.deck-ziel .wellen-leer-bild {
+  color: var(--signal);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+
+     verbunden   Kreis mit Haken, grün
+     verbinde    gestrichelter Kreis, gelb, pocht
+     getrennt    Kreis mit Kreuz, rot
+
+   Das Wort steht weiter da: immer für die Vorlesung (`#verbindung-text`, `role="status"`) und unter dem
+   Zeiger in der Leiste selbst — keine Sprechblase, die den Nachbarn verdeckt. */
+.verbindung .punkt {
+  display: inline-flex;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--schlecht);
+}
+
+.verbindung[data-zustand="verbunden"] .punkt {
+  color: var(--gut);
+}
+
+.verbindung[data-zustand="verbinde"] .punkt {
+  color: var(--live);
+}
+
+/* Genau eines der drei Zeichen steht da. */
+.verbindung .vb {
+  display: none;
+}
+
+.verbindung[data-zustand="verbunden"] .vb-verbunden,
+.verbindung[data-zustand="verbinde"] .vb-verbinde,
+.verbindung[data-zustand="getrennt"] .vb-getrennt {
+  display: inline-flex;
+}
+
+/* Das Wort: im Baum (für die Vorlesung), im Bild ein Pixel — bis der Zeiger auf der Anzeige liegt. */
+.verbindung-wort {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.verbindung:hover .verbindung-wort {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+}
+
+/* `[hidden]` hält es weg, solange Ton kommt (die Klassenregel mit `display` schlüge das Attribut
+   sonst). */
+.stumm-marke {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  min-height: 20px;
+  padding: 0 3px;
+  border-radius: var(--radius-xs);
+  background: var(--live);
+  color: var(--tief);
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+
+.stumm-marke[hidden] {
+  display: none;
+}

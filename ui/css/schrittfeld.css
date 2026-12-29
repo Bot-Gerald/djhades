@@ -1,0 +1,414 @@
+/* Das 16-Schritt-Feld der Gerätefenster (`ui/js/schrittfeld.js`): Zellen, Akzent, Gleiten, Wirbel, Lauflicht. */
+
+/* ── Grundregeln. geraet.css lädt direkt vor dieser Datei. */
+.schrittfeld {
+  /* Der Ton der Knöpfe dieses Geräts, wie im Raster: auf hellen Tasten der dunklere Bogen, auf dunklen das Neon. */
+  --sf-ton: var(--geraet-farbe-display);
+  --spalte: minmax(22px, 1fr);
+  --zelle: 28px;
+  --punkt: 6px;
+  display: grid;
+  gap: var(--s1);
+  font-variant-numeric: tabular-nums;
+}
+
+.schrittfeld-nummern, .schrittfeld-zeile, .schrittfeld-lauf {
+  display: grid;
+  grid-template-columns: 9ch repeat(16, var(--spalte));
+  column-gap: var(--s1);
+  align-items: center;
+}
+:root[data-thema="hell"] .schrittfeld { --sf-ton: var(--geraet-farbe-bogen, var(--geraet-farbe)); }
+/* Vier Gruppen zu vier Schritten: vor jedem Viertel ein Zellspalt mehr (zusammen --s2). */
+.schrittfeld .schritt[data-viertel="ja"]:not([data-schritt="1"]),
+.schrittfeld-nummer:nth-child(4n + 2):not(:nth-child(2)) { margin-left: var(--s1); }
+
+.schrittfeld-nummer { color: var(--gedaempft); font-size: var(--t-xs); text-align: center; }
+.schrittfeld-name {
+  font-size: var(--t-s);
+  color: var(--gedaempft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+button.schrittfeld-wahl {
+  text-align: left;
+  padding: 0 var(--s1);
+  height: 24px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-s);
+  background: transparent;
+}
+button.schrittfeld-wahl:hover { border-color: var(--rand-stark); }
+
+.schrittfeld .schritt {
+  height: var(--zelle);
+  min-width: 0;
+  padding: 0;
+  border: 1px solid var(--sf-rand, var(--rand-stark));
+  border-radius: var(--radius-s);
+  background: var(--sf-taste, var(--erhoben));
+  font-size: var(--t-s);
+  position: relative;
+}
+.schrittfeld .schritt:hover { border-color: var(--schrift); }
+
+/* Trommel: ein Schlag füllt zwei Drittel der Höhe, ein Akzent die ganze (Höhe statt neuer Farbe). */
+.schrittfeld .schritt[data-reihe="trommel"]::after,
+.schrittfeld .schritt[data-reihe="akzentZeile"]::after {
+  content: '';
+  position: absolute;
+  left: var(--s1);
+  right: var(--s1);
+  bottom: var(--s1);
+  height: 0;
+  border-radius: 1px;
+  background: var(--sf-ton);
+}
+.schrittfeld .schritt[data-stand="an"]::after { height: calc((100% - 2 * var(--s1)) * 2 / 3); }
+.schrittfeld .schritt[data-stand="akzent"]::after,
+.schrittfeld .schritt[data-stand="voll"]::after { height: calc(100% - 2 * var(--s1)); }
+.schrittfeld .schritt[data-stand="halb"]::after { height: calc((100% - 2 * var(--s1)) / 3); }
+/* Die Akzentzeile trifft man wie jede Zeile: 24 px statt 14. */
+.schrittfeld .schritt[data-reihe="akzentZeile"] { height: 24px; }
+.schrittfeld .schritt[data-stand="frei"]::after {
+  content: '◇';
+  inset: 0;
+  height: auto;
+  background: none;
+  display: grid;
+  place-items: center;
+  color: var(--schrift);
+}
+.schrittfeld .schritt[data-wirbel]::before {
+  content: '×' attr(data-wirbel);
+  position: absolute;
+  top: 0;
+  right: var(--s1);
+  font-size: var(--t-xs);
+  color: var(--schrift);
+  z-index: 1;
+}
+
+/* Acid: Ton als Name, Akzent und Gleiten als Symbol. */
+.schrittfeld .schritt[data-reihe="ton"] { font-weight: 600; }
+.schrittfeld .schritt[data-reihe="ton"][data-stand="pause"],
+.schrittfeld .schritt[data-reihe="ton"][data-stand="halten"] { color: var(--gedaempft); font-weight: 400; }
+.schrittfeld .schritt[data-reihe="akzent"] .sym,
+.schrittfeld .schritt[data-reihe="gleiten"] .sym { visibility: hidden; }
+.schrittfeld .schritt[data-reihe="akzent"][data-stand="an"],
+.schrittfeld .schritt[data-reihe="gleiten"][data-stand="an"] {
+  background: var(--sf-ton);
+  border-color: var(--sf-ton);
+  color: var(--auf-geraet);
+}
+.schrittfeld .schritt[data-stand="an"] .sym { visibility: visible; }
+.schrittfeld .schritt[aria-disabled="true"] {
+  border-color: var(--rand);
+  background: transparent;
+  cursor: not-allowed;
+}
+
+.schrittfeld-laufspur {
+  grid-column: 2 / -1;
+  position: relative;
+  height: var(--punkt);
+  display: block;
+}
+/* Der Punkt steht mit seiner Mitte auf der Spaltenmitte (translateX aus schrittfeld.js). */
+.schrittfeld-punkt {
+  position: absolute;
+  left: calc(var(--punkt) / -2);
+  top: 0;
+  width: var(--punkt);
+  height: var(--punkt);
+  border-radius: 50%;
+  background: var(--live);
+  will-change: transform;
+}
+.schrittfeld-punkt:not([data-an="ja"]) { visibility: hidden; }
+
+/* ── Raster: Zellen 28 px (ab 1800 px 32), Zellspalt --s1, Viertelspalt --s2 ───────────────────────────────────── */
+.gf .schrittfeld {
+  --sf-zelle: 28px;
+  --spalte: minmax(var(--sf-zelle), 1fr);
+  gap: var(--s1);
+}
+@media (min-width: 1800px) {
+  .gf .schrittfeld { --sf-zelle: 32px; }
+}
+
+/* Gleich breite Zellen trotz Viertelspalt: Jede Zelle trägt zusammen 3 px Rand, verteilt nach ihrer Lage im Viertel,
+   bei 2 px Spalt. Innen 0 + 2 + 2 = 1 + 2 + 1 = 2 + 2 + 0 = 4 px (--s1), am Viertel 3 + 2 + 3 = 8 px (--s2). */
+.gf .schrittfeld .schrittfeld-nummern,
+.gf .schrittfeld .schrittfeld-zeile,
+.gf .schrittfeld .schrittfeld-lauf { column-gap: calc(var(--s1) / 2); }
+.gf .schrittfeld .schrittfeld-zeile > :nth-child(4n + 2),
+.gf .schrittfeld .schrittfeld-nummern > :nth-child(4n + 2) { margin: 0 0 0 3px; }
+.gf .schrittfeld .schrittfeld-zeile > :nth-child(4n + 3),
+.gf .schrittfeld .schrittfeld-nummern > :nth-child(4n + 3) { margin: 0 1px 0 2px; }
+.gf .schrittfeld .schrittfeld-zeile > :nth-child(4n + 4),
+.gf .schrittfeld .schrittfeld-nummern > :nth-child(4n + 4) { margin: 0 2px 0 1px; }
+.gf .schrittfeld .schrittfeld-zeile > :nth-child(4n + 5),
+.gf .schrittfeld .schrittfeld-nummern > :nth-child(4n + 5) { margin: 0 3px 0 0; }
+
+.gf .schrittfeld .schritt:not([data-reihe="akzentZeile"]) { height: var(--sf-zelle); }
+
+/* ── Tasten wie am Trommelgerät: Licht an der Oberkante, eine Fuge ringsum, jedes Viertel eine Stufe heller. Der Rand bleibt
+   ein Pixel, durchsichtig: Er zeigt nur den Zeiger. ───────────────────────────────────────────────────────────── */
+.gf .schrittfeld[data-art="acid"] { --sf-rand: transparent; --sf-taste: var(--taste); }
+.gf .schrittfeld[data-art="acid"] .schritt { border-radius: var(--radius-xs); box-shadow: inset 0 1px 0 var(--fuge-licht), 0 0 0 1px var(--fuge); }
+.gf .schrittfeld[data-art="acid"] .schritt[data-viertel] { --sf-taste: var(--taste-hell); }
+
+/* ── Akzentzeile: 24 × 24 px Trefferfläche, sichtbar bleibt der schmale Balken (voll und halb) ─────────── */
+.gf .schrittfeld .schritt[data-reihe="akzentZeile"] {
+  height: 24px;
+  border: 0;
+  background: transparent;
+}
+.gf .schrittfeld .schritt[data-reihe="akzentZeile"]::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 14px;
+  box-sizing: border-box;
+  border: 1px solid var(--rand-stark);
+  border-radius: var(--radius-s);
+  background: var(--erhoben);
+}
+.gf .schrittfeld .schritt[data-reihe="akzentZeile"]:hover::before { border-color: var(--schrift); }
+.gf .schrittfeld .schritt[data-reihe="akzentZeile"]::after { left: 3px; right: 3px; bottom: 3px; height: 0; }
+.gf .schrittfeld .schritt[data-reihe="akzentZeile"][data-stand="voll"]::after { height: 8px; }
+.gf .schrittfeld .schritt[data-reihe="akzentZeile"][data-stand="halb"]::after { height: 3px; }
+
+/* ── Zeichen im Feld: Familie aus symbole.js statt Schriftzeichen ─────────────────────────────────────────────── */
+/* Freie Note (nur in der Rolle bearbeitbar): `nebenraster` mittig statt ◇. */
+.gf .schrittfeld .schritt[data-stand="frei"]::after { content: none; }
+.gf .schrittfeld .schritt[data-reihe="trommel"] > .sym {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: var(--schrift);
+}
+/* Wirbel: `wirbel` + Zahl oben rechts statt ×n, auf eigener kleiner Fläche (lesbar auch über dem Schlagbalken). */
+.gf .schrittfeld .schritt[data-wirbel]::before { content: none; }
+.gf .schrittfeld .schritt > .schritt-wirbel {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 0 2px 0 1px;
+  border-radius: var(--radius-s);
+  background: var(--karte);
+  color: var(--schrift);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  line-height: 12px;
+  pointer-events: none;
+}
+/* Acid: freie Note als Zeichen, Pause leer. */
+.gf .schrittfeld .schritt[data-reihe="ton"] > .sym { vertical-align: middle; }
+
+/* ── Tonstreifen: die Linie als Bild
+   Die Tonzeile ist 56 px hoch; jede Note ein Balken von unten in Gerätefarbe, so hoch wie ihr Ton (Höhe in Prozent
+   aus schrittfeld.js `tonBalken`, 25 % beim tiefsten bis 93 % beim höchsten Ton), der Name klein oben im Balken.
+   Halten: gleich hoch, gedämpft, ohne Namen. */
+.gf .schrittfeld .schritt[data-reihe="ton"][data-schritt] { height: 56px; }
+.gf .schrittfeld .schritt[data-reihe="ton"][data-stand="note"] { cursor: ns-resize; }
+.gf .schrittfeld .schritt[data-reihe="ton"] > .schritt-balken {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--sf-ton);
+  pointer-events: none;
+}
+/* Gehalten ist dieselbe Note weiter: deckend, eine Stufe leiser, und ohne Lücke zum Balken davor. */
+.gf .schrittfeld .schritt[data-reihe="ton"][data-stand="halten"] > .schritt-balken {
+  left: -8px;
+  border-radius: 0 2px 0 0;
+  background: color-mix(in srgb, var(--sf-ton) 60%, var(--taste));
+}
+.gf .schrittfeld .schritt[data-reihe="ton"][data-stand="halten"][data-viertel] > .schritt-balken { left: -12px; }
+.gf .schrittfeld .schritt[data-reihe="ton"][data-stand="halten"][data-schritt="1"] > .schritt-balken { left: 0; }
+/* Betont: eine Kappe in Schriftfarbe wie auf den Trommelschritten. */
+.gf .schrittfeld .schritt[data-reihe="ton"][data-betont] > .schritt-balken { background: linear-gradient(var(--schrift) 3px, var(--sf-ton) 3px); }
+.gf .schrittfeld .schritt[data-reihe="ton"][data-betont] .schritt-balken-name { padding-top: 4px; }
+/* Klingt der Schritt, bekommt sein Balken für einen Augenblick einen weißen Rand (`laufpunkt`). */
+.gf .schrittfeld .schritt-balken::after { content: ""; position: absolute; inset: 0; border: 2px solid #fff; border-radius: inherit; opacity: 0; }
+/* Ein Ton, den eine Runde auslassen kann: nur angelegt, der Rand gestrichelt wie in Rolle und Raster. */
+.gf .schrittfeld .schritt[data-reihe="ton"][data-zufall] > .schritt-balken {
+  border: 1px dashed var(--sf-ton);
+  background: color-mix(in srgb, var(--sf-ton) 30%, transparent);
+}
+.gf .schrittfeld .schritt-balken-name {
+  padding-top: 1px;
+  color: var(--auf-geraet);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  line-height: 12px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.gf .schrittfeld .schritt[data-zufall] .schritt-balken-name { color: var(--schrift); }
+
+/* Gleiten: eine 2-px-Linie von Balken n zu n + 1 auf einer eigenen SVG-Ebene (ohne Zeigerereignisse), mit Grund in
+   --karte, damit sie auf dem Balken und auf der Zelle gleich gut lesbar ist (hell und dunkel). */
+.schrittfeld .schrittfeld-gleitbild {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  overflow: visible;
+  pointer-events: none;
+}
+.schrittfeld .schrittfeld-gleitgrund,
+.schrittfeld .schrittfeld-gleitlinie { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.schrittfeld .schrittfeld-gleitgrund { stroke: var(--karte); stroke-width: 4px; }
+.schrittfeld .schrittfeld-gleitlinie { stroke: var(--schrift); stroke-width: 2px; }
+
+/* Zugwert über der Zelle (wie `.dreh-zugwert`): eigene Ebene, nur während des Zugs, verschiebt nichts. */
+.schrittfeld .schritt-zugwert {
+  position: absolute;
+  left: var(--zugwert-x, 0px);
+  top: calc(var(--zugwert-y, 0px) - 26px);
+  z-index: 6;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  height: 24px;
+  padding: 0 var(--s2);
+  border: 1px solid var(--rand-stark);
+  border-radius: var(--radius-s);
+  background: var(--karte);
+  color: var(--schrift);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.schrittfeld .schritt-zugwert[hidden] { display: none; }
+
+.gf .schrittfeld .schritt[data-reihe="akzent"] > .sym,
+.gf .schrittfeld .schritt[data-reihe="gleiten"] > .sym {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+
+/* Ohne Anschlag gibt es nichts zu betonen und nichts zu gleiten: Dort liegt keine Taste, nur ihr Platz. */
+.gf .schrittfeld .schritt[aria-disabled="true"] { border-color: transparent; background: transparent; box-shadow: 0 0 0 1px var(--fuge); opacity: var(--gesperrt); }
+
+/* ── Spaltenlicht: eine Säule über alle Zeilen, eine Zelle breit, nur per transform verschoben ────────────────────
+   Lage und Maße schreibt schrittfeld.js einmal je Größe (`--lauf-oben`, `--lauf-hoehe`, `--lauf-breite`). Auf --karte in
+   --live (dunkel 6,85:1, hell 6,92:1); --display-live hätte auf Weiß nur 2,5:1. */
+.schrittfeld { position: relative; }
+.schrittfeld .schrittfeld-laufspur { position: static; height: 0; }
+.schrittfeld .schrittfeld-punkt {
+  left: 0;
+  top: var(--lauf-oben, 0px);
+  width: var(--lauf-breite, 0px);
+  height: var(--lauf-hoehe, 0px);
+  z-index: 2;
+  box-sizing: border-box;
+  border: 2px solid var(--live);
+  border-radius: var(--radius-s);
+  background: color-mix(in srgb, var(--live) 20%, transparent);
+  pointer-events: none;
+}
+.schrittfeld .schrittfeld-punkt:not([data-an="ja"]) { visibility: hidden; }
+
+/* ── Schrittfeld der Trommelmaschine (`ui/js/trommel-schritte.js`) ──────────────────────────────────
+   Zwei Takte Schritttasten auf der Platte, in Vierergruppen. Über jeder Taste ein Licht: Knochen heißt betont, Bernstein
+   heißt jetzt. */
+.tz-band {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 60px;
+  height: 22px;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background: var(--gi-glas, var(--display));
+  box-shadow: 0 0 0 1px var(--fuge);
+  color: var(--display-signal); /* Das Glas ist in beiden Themen dunkel: Ein Grau der Platte verschwände darauf. */
+  cursor: pointer;
+  touch-action: none;
+}
+.tz-band[hidden] { display: none; }
+.tz-band canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Hell ist, was unten in den Tasten steht; der Rest des Musters tritt zurück. */
+.tz-band-fenster { position: absolute; top: 0; bottom: 0; left: 0; box-sizing: border-box; border: 1px solid var(--display-signal); border-radius: 1px; box-shadow: 0 0 0 4000px color-mix(in srgb, var(--display) 40%, transparent); pointer-events: none; }
+.tz-band-kopf { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: var(--gi-jetzt, var(--live)); pointer-events: none; will-change: transform; }
+.tz-band:focus-visible { outline: 1px solid var(--signal); outline-offset: 1px; }
+
+.tz-feld { --tz-ton: var(--geraet-farbe-display); position: relative; display: grid; grid-template-rows: minmax(0, 1fr); height: 100%; overflow: hidden; -webkit-user-select: none; user-select: none; }
+/* Das Neon gehört aufs Glas. */
+:root[data-thema="hell"] .tz-feld { --tz-ton: var(--geraet-farbe-bogen, var(--geraet-farbe)); }
+.tz-gitter { display: grid; min-height: 0; grid-template-rows: 13px minmax(0, 1fr); gap: 0; touch-action: none; }
+.tz-feld[data-ansicht="alle"] .tz-gitter { grid-template-rows: 13px; grid-auto-rows: minmax(0, 1fr); gap: 2px; }
+.tz-zeile { display: grid; grid-template-columns: repeat(var(--tz-spalten, 32), minmax(0, 1fr)); min-height: 0; }
+.tz-feld[data-ansicht="alle"] .tz-zeile { grid-template-columns: 116px repeat(var(--tz-spalten, 32), minmax(0, 1fr)); }
+.tz-zelle {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  margin: 0 1.5px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: var(--taste);
+  box-shadow: inset 0 1px 0 var(--fuge-licht), 0 0 0 1px var(--fuge);
+  overflow: hidden;
+  cursor: pointer;
+}
+.tz-zelle[data-spalte="0"] { margin-left: 1px; }
+.tz-zelle[data-schlag]:not([data-spalte="0"]) { margin-left: 6px; }
+.tz-zelle[data-schlag="eins"]:not([data-spalte="0"]) { margin-left: 12px; }
+.tz-schritt[data-schlag] { background: var(--taste-hell); }
+.tz-schritt:hover:not(:disabled) { background: var(--taste-an); }
+.tz-zelle:disabled { opacity: var(--gesperrt); cursor: default; }
+.tz-zelle:focus-visible { outline: 1px solid var(--signal); outline-offset: -2px; z-index: 1; }
+.tz-licht { position: absolute; inset: 0; transform: scaleY(0); transform-origin: 50% 100%; opacity: 0.8; background: var(--tz-ton); pointer-events: none; }
+/* Ein Akzent steht voll in der Farbe und trägt oben eine Kappe in Schriftfarbe. */
+.tz-zelle[data-stand="akzent"] .tz-licht { opacity: 1; background: linear-gradient(var(--schrift) 3px, var(--tz-ton) 3px); }
+/* Hell: jeder Schlag deckend. Was schon voll steht, kann nicht heller werden: Klingt es, bekommt es einen weißen Rand wie im Raster
+   (`laufpunkt`), hell jeder Schlag, dunkel der Akzent. */
+:root[data-thema="hell"] .tz-licht { opacity: 1; }
+.tz-licht::after { content: ""; position: absolute; inset: 0; border: 2px solid #fff; opacity: 0; }
+.tz-zelle[data-stand="frei"] .tz-licht { background: repeating-linear-gradient(135deg, var(--gedaempft) 0 1px, transparent 1px 5px); }
+/* Eine Note, die eine Runde auslassen kann: nur angelegt, der Rand gestrichelt wie in Rolle und Raster. */
+.tz-zelle[data-zufall] .tz-licht { opacity: 0.42; }
+.tz-zelle[data-zufall]::after { content: ""; position: absolute; inset: 2px; border: 1px dashed var(--tz-ton); border-radius: 1px; pointer-events: none; }
+.tz-zelle[data-wirbel="2"] .tz-licht { -webkit-mask: linear-gradient(90deg, #000 0 47%, transparent 47% 53%, #000 53%); mask: linear-gradient(90deg, #000 0 47%, transparent 47% 53%, #000 53%); }
+.tz-zelle[data-wirbel="3"] .tz-licht { -webkit-mask: linear-gradient(90deg, #000 0 30%, transparent 30% 36%, #000 36% 64%, transparent 64% 70%, #000 70%); mask: linear-gradient(90deg, #000 0 30%, transparent 30% 36%, #000 36% 64%, transparent 64% 70%, #000 70%); }
+.tz-zelle[data-wirbel="4"] .tz-licht { -webkit-mask: repeating-linear-gradient(90deg, #000 0 21%, transparent 21% 26.3%); mask: repeating-linear-gradient(90deg, #000 0 21%, transparent 21% 26.3%); }
+.tz-zelle[data-klapp] .tz-licht { -webkit-mask: linear-gradient(90deg, #000 0 60%, transparent 60% 68%, rgba(0, 0, 0, 0.5) 68%); mask: linear-gradient(90deg, #000 0 60%, transparent 60% 68%, rgba(0, 0, 0, 0.5) 68%); }
+
+/* Das Licht über der Taste: ein Strich über ihre Breite, davor auf den Vierteln die gedruckte Nummer. */
+.tz-akzent { background: transparent !important; box-shadow: none; border-radius: 0; overflow: visible; }
+.tz-akzent::before { content: ""; position: absolute; left: 0; right: 0; bottom: 3px; height: 2px; background: var(--fuge); }
+.tz-akzent[data-nr]::before { left: 15px; }
+.tz-akzent[data-nr]::after { content: attr(data-nr); position: absolute; left: 0; bottom: 0; font: 10px/9px var(--schrift-platte); color: var(--gedaempft); }
+.tz-akzent:hover:not(:disabled)::before { background: var(--gedaempft); }
+.tz-akzent[data-stand="halb"]::before { background: linear-gradient(90deg, var(--signal) 50%, var(--fuge) 0); }
+.tz-akzent[data-stand="voll"]::before { background: var(--signal); }
+.tz-akzent .tz-licht { display: none; }
+.tz-lauf { position: absolute; top: 0; bottom: 0; left: 0; z-index: 2; pointer-events: none; will-change: transform; }
+.tz-lauf::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 2px; background: var(--gi-jetzt, var(--live)); }
+.tz-lauf::after { content: ""; position: absolute; inset: 13px 0 0; border-radius: var(--radius-xs); background: color-mix(in srgb, var(--gi-jetzt, var(--live)) 14%, transparent); }
+.tz-zahl { position: absolute; left: 0; top: 0; z-index: 3; margin: -28px 0 0 12px; padding: 0 7px; border-radius: var(--radius-xs); background: var(--blase); box-shadow: 0 0 0 1px var(--fuge); color: var(--schrift); font-size: 13px; font-weight: 600; line-height: 22px; font-variant-numeric: tabular-nums; pointer-events: none; }
+.tz-zahl[hidden] { display: none; }
+.tz-kopf { min-width: 0; }
+.tz-name { display: flex; align-items: center; gap: 6px; width: 100%; height: 100%; padding: 0 6px; border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--gedaempft); font: inherit; font-size: 12px; text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; }
+.tz-name:hover { color: var(--schrift); }
+.tz-name[aria-pressed="true"] { color: var(--taste-schrift); background: var(--taste-an); }

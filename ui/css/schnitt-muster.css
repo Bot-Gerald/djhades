@@ -1,0 +1,130 @@
+/*
+ * ── Musterclips auf der Zeitachse
+ *
+ * Eine lesende Zeile je Instrumentenspur unter den Spuren der Fläche. Kopf und Bahn wie die Automationszeile
+ * (`.schnitt-auto-reihe`): der Kopf klebt links und ist genau `--kopf-breite` breit, die Bahn trägt dasselbe Taktraster,
+ * und jede Lage steht in `calc(n * var(--takt))` — so liegt eine Musterkachel auf derselben Zeitachse wie die Clips.
+ */
+.schnitt-musterspur {
+  display: flex;
+  min-width: max-content;
+  align-items: stretch;
+  min-height: 52px;
+  border-bottom: 1px solid var(--spur-trenner, var(--rand));
+}
+
+.schnitt-musterspur-kopf {
+  flex: 0 0 var(--kopf-breite);
+  position: sticky;
+  left: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  padding: 0 8px 0 11px;
+  background: var(--karte);
+  border-right: 1px solid var(--rand);
+  box-shadow: calc(-1 * var(--s3)) 0 0 0 var(--grund);
+  font-size: var(--t-xs);
+  color: var(--gedaempft);
+  min-width: 0;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.schnitt-musterspur-marke {
+  color: var(--schrift);
+}
+
+.schnitt-musterspur-name {
+  color: var(--schrift);
+  font-weight: 600;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.schnitt-musterspur-bahn {
+  position: relative;
+  flex: 0 0 auto;
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      var(--takt-linie) 0 1px,
+      transparent 1px calc(var(--takt) * var(--raster-takte, 1))
+    );
+}
+
+.schnitt-musterclip {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  min-width: 2px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--signal);
+  border-radius: var(--radius-s);
+  background: color-mix(in srgb, var(--signal) 16%, var(--karte));
+  color: var(--schrift);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.schnitt-musterclip:hover { background: color-mix(in srgb, var(--signal) 24%, var(--karte)); }
+.schnitt-musterclip:focus-visible { outline: 2px solid var(--schrift); outline-offset: -3px; }
+
+/* Ein Durchlauf endet, der nächste beginnt: über die ganze Höhe, gestrichelt, damit es keine Clipkante ist. */
+.schnitt-musterclip-runde {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 2px dashed var(--schrift);
+  pointer-events: none;
+}
+
+/* Ohne Schleife über das Musterende hinaus: dort klingt nichts. */
+.schnitt-musterclip-still {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  background: repeating-linear-gradient(135deg, transparent 0 4px, color-mix(in srgb, var(--gedaempft) 40%, transparent) 4px 6px);
+  pointer-events: none;
+}
+
+.schnitt-musterclip-note {
+  position: absolute;
+  height: 3px;
+  min-width: 2px;
+  top: calc(18px + var(--hoehe-anteil, 0.5) * (100% - 24px));
+  background: color-mix(in srgb, var(--schrift) 55%, transparent);
+  border-radius: 1px;
+  pointer-events: none;
+}
+
+/* Die Beschriftung liegt auf eigenem Grund über Grenzen und Noten — sonst strichen die Linien den Text durch. */
+.schnitt-musterclip-text {
+  position: relative;
+  z-index: 1;
+  width: max-content;
+  max-width: 100%;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--signal) 16%, var(--karte));
+  border-bottom-right-radius: var(--radius-s);
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 1px 5px;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.schnitt-musterclip-name { font-weight: 600; }
+.schnitt-musterclip-ref,
+.schnitt-musterclip-schleife { color: var(--gedaempft); font-variant-numeric: tabular-nums; }

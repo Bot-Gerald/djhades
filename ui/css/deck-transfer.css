@@ -1,0 +1,28 @@
+/* Herkunft eines uebertragenen Decks. Die Plakette steht nur auf einem Deck mit
+   Sequenzer-Uebergabe; sonst ist sie `hidden` und nimmt in der Analysezeile keinen
+   Platz. */
+.transfer-plakette {
+  flex: none;
+  padding: 1px var(--s2, 6px);
+  border: 1px solid var(--rand-stark);
+  border-radius: var(--radius-xs, 4px);
+  background: var(--erhoben);
+  color: var(--schrift);
+  font-size: var(--t-s, 12px);
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.transfer-plakette[hidden] { display: none !important; }
+/* Eine neuere Fassung ist gespeichert: dieselbe Signalfarbe wie „laeuft/Achtung“. */
+.transfer-plakette[data-neu="true"] { border-color: var(--live); color: var(--live); }
+.transfer-plakette:focus-visible { outline: var(--fokus, 2px solid var(--signal)); outline-offset: var(--fokus-abstand, 2px); }
+
+.transfer-herkunft { max-inline-size: min(36rem, calc(100vw - 2rem)); color: var(--schrift); background: var(--karte, var(--erhoben)); border: 1px solid var(--rand-stark); }
+.transfer-herkunft h2 { margin: 0 0 .5rem; font-size: 1rem; }
+.transfer-herkunft p { overflow-wrap: anywhere; margin: .4rem 0; }
+.transfer-herkunft-detail { color: var(--gedaempft); }
+.transfer-herkunft-knoepfe { display: flex; flex-wrap: wrap; gap: .4rem; margin-block: .6rem; }
+.transfer-herkunft-knoepfe .knopf { inline-size: auto; }
+.transfer-herkunft-knoepfe .transfer-abbrechen[hidden] { display: none !important; }
+.transfer-herkunft::backdrop { background: rgb(0 0 0 / .45); }

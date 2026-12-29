@@ -1,0 +1,594 @@
+/*
+ * ── Raster und Werkzeuge der Schnittfläche
+ *
+ * Token aus `index.css`; hell und dunkel folgen ihnen von selbst.
+ */
+
+/*
+ * ── Die Rasterwahl in der Ecke der Zeitachse ─────────────────────────────────────────────────────────────────────
+ *
+ * ein Knopf, der sagt, was gilt („Raster · Auto · 1/4“). Er füllt die Zeile des Lineals in der Ecke; die Höhe gibt
+ * die Zeile vor, darum 20 px und nicht die 28 px der Formsprache — die gelten im Feld dahinter, wo man wählt.
+ */
+.schnitt-zeitachse-rasten .schnitt-rasten {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.schnitt-rasterwahl {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 20px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--taste);
+  box-shadow: none;
+  color: var(--schrift);
+  font: inherit;
+  font-size: 10.5px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.schnitt-rasterwahl:hover,
+.schnitt-rasterwahl[aria-expanded="true"] {
+    background: var(--taste-hell);
+}
+
+.schnitt-rasterwahl:focus-visible {
+  outline: var(--fokus);
+  outline-offset: var(--fokus-abstand);
+}
+
+.schnitt-rasterwahl svg {
+  flex: none;
+  color: var(--gedaempft);
+}
+
+/* Der Magnet davor sagt „Raster“ schon. Den Namen trägt das `aria-label`. */
+.schnitt-rasterwahl-wort {
+  display: none;
+}
+
+.schnitt-rasterwahl-ist {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ein Modellmagnet ist an: ein Punkt hinter der Stufe. Der Name des Knopfs sagt es ganz (`aria-label`), und im Feld
+   sind die Schalter gefüllt — der Punkt ist die Erinnerung, nicht die Auskunft. */
+.schnitt-rasterwahl[data-auch="true"] .schnitt-rasterwahl-ist::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--signal);
+  vertical-align: 1px;
+}
+
+/* Das Feld. `popover` legt es in die oberste Ebene und von sich aus in die Fenstermitte (`inset: 0; margin: auto`). */
+.schnitt-rasterfeld {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  width: 232px;
+  margin: 0;
+  padding: 8px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--blase);
+  color: var(--schrift);
+  box-shadow: var(--schatten-l);
+  font-size: 11.5px;
+}
+
+.schnitt-rasterfeld fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.schnitt-rasterfeld legend {
+  margin-bottom: 4px;
+  padding: 0;
+  color: var(--gedaempft);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+/* Acht Stufen: „Auto“ über die ganze Breite (es ist die Vorgabe und trägt einen Untertitel), darunter Takt bis 1/8 und
+   1/16 bis Aus in zwei Viererreihen. */
+.schnitt-rasterfeld-stufen {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+}
+
+.schnitt-rasterfeld-stufen legend {
+  grid-column: 1 / -1;
+}
+
+.schnitt-rasterfeld-stufe {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 24px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--taste);
+  box-shadow: none;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.schnitt-rasterfeld-stufe:first-of-type {
+  grid-column: 1 / -1;
+  justify-content: flex-start;
+  padding: 0 10px;
+}
+
+.schnitt-rasterfeld-stufe:hover {
+    background: var(--taste-hell);
+}
+
+/* Das Radio liegt unsichtbar über der ganzen Kachel: Es bleibt ein Radio (Pfeiltasten, Vorlesen), und die Kachel ist
+   die Trefferfläche. */
+.schnitt-rasterfeld-stufe input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.schnitt-rasterfeld-stufe:has(input:checked) {
+    background: var(--taste-an);
+  box-shadow: none;
+  color: var(--taste-schrift);
+}
+
+.schnitt-rasterfeld-stufe:has(input:focus-visible) {
+  outline: var(--fokus);
+  outline-offset: var(--fokus-abstand);
+}
+
+.schnitt-rasterfeld-stufe small {
+  color: var(--gedaempft);
+  font-size: var(--t-xs);
+  font-weight: 400;
+}
+
+.schnitt-rasterfeld-stufe:has(input:checked) small {
+  color: inherit;
+}
+
+.schnitt-rasterfeld-auch {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: var(--s3);
+}
+
+.schnitt-rasterfeld .schnitt-rasterfeld-auch .schnitt-rasten-knopf {
+  min-height: 22px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  text-align: left;
+  border: 0;
+  border-radius: 3px;
+  background: var(--taste);
+  box-shadow: none;
+}
+
+.schnitt-rasterfeld .schnitt-rasterfeld-auch .schnitt-rasten-knopf:hover {
+  background: var(--taste-hell);
+}
+
+.schnitt-rasterfeld .schnitt-rasterfeld-auch .schnitt-rasten-knopf[aria-pressed="true"] {
+  background: var(--taste-an);
+  color: var(--taste-schrift);
+}
+
+.schnitt-rasterfeld-hinweis {
+  margin: var(--s3) 0 0;
+  color: var(--gedaempft);
+  font-size: var(--t-xs);
+}
+
+.schnitt-rasterfeld-hinweis kbd {
+  padding: 1px 4px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--taste);
+  box-shadow: none;
+  color: var(--schrift);
+  font: inherit;
+}
+
+/*
+ * ── Die Werkzeugwahl: Zeiger, Klinge, Schieben, Lupe ─────────────────────────────────────────────────────────────
+ *
+ * Vorn in der Werkzeugleiste, als erstes Kind von `#schnitt-band` (`schnitt.js` hängt sie ein). Jeder Knopf trägt
+ * Symbol und Taste — das gewählte Werkzeug ist gefüllt (`aria-pressed`), nicht nur anders gefärbt.
+ */
+.schnitt-wz-wahl {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1px;
+  margin-right: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.schnitt-wz {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--gedaempft);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.schnitt-wz:hover {
+  color: var(--schrift);
+  background: var(--taste-hell);
+}
+
+.schnitt-wz[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--taste-an);
+  box-shadow: none;
+  color: var(--taste-schrift);
+}
+
+.schnitt-wz:focus-visible {
+  outline: var(--fokus);
+  outline-offset: var(--fokus-abstand);
+}
+
+.schnitt-wz svg {
+  flex: none;
+}
+
+/* Der Zeiger über der Bahn sagt, welches Werkzeug in der Hand liegt. Nur über der Bahn: Der Spurkopf bleibt ein
+   Kanalzug, gleich welches Werkzeug gewählt ist. */
+.schnitt-flaeche[data-werkzeug="klinge"] .schnitt-spur-bahn,
+.schnitt-flaeche[data-werkzeug="klinge"] .schnitt-spur-bahn * {
+  cursor: crosshair;
+}
+
+.schnitt-flaeche[data-werkzeug="lupe"] .schnitt-spur-bahn,
+.schnitt-flaeche[data-werkzeug="lupe"] .schnitt-spur-bahn * {
+  cursor: zoom-in;
+}
+
+.schnitt-flaeche[data-werkzeug="schieben"] .schnitt-clip,
+.schnitt-flaeche[data-werkzeug="schieben"] .schnitt-clip * {
+  cursor: ew-resize;
+}
+
+/* Die Vorschaulinie der Klinge: wo der Klick schneidet. Weiß und gestrichelt, damit sie auf jeder Spurfarbe steht und
+   weder mit der Marke (blau) noch mit dem Abspielkopf (gelb/rot) verwechselt wird; das Etikett nennt die Stelle. */
+.schnitt-klinge-linie {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 4;
+  width: 0;
+  border-left: 1px dashed var(--display-signal);
+  box-shadow: 1px 0 0 rgb(0 0 0 / 0.6);
+  pointer-events: none;
+}
+
+.schnitt-klinge-linie[hidden] {
+  display: none;
+}
+
+.schnitt-klinge-linie b {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--display-signal);
+  color: var(--display);
+  font: 600 var(--t-xs) / 1.3 var(--zahl);
+  white-space: nowrap;
+}
+
+/* Der Schnitt ginge hier nicht (die Rasterstelle liegt neben dem Clip, das Stück wäre zu kurz, die Spur ist
+   eingefroren): Rot und durchbrochen — Form und Farbe, und die Standzeile nennt nach dem Klick den Grund. */
+.schnitt-klinge-linie[data-geht="false"] {
+  border-left: 1px dotted var(--schlecht);
+}
+
+.schnitt-klinge-linie[data-geht="false"] b {
+  background: var(--schlecht);
+  color: var(--taste-schrift);
+  text-decoration: line-through;
+}
+
+/* ── Der Griff an der linken Clipkante ─────────────────────────────────────────────────────────────────────────────
+ *
+ * Das Spiegelbild von `.schnitt-clip-kante` in `schnitt.css`: zwölf Pixel breit, und erst ab zwölf Pixeln von oben —
+ * die obere Ecke gehört links wie rechts der Blende („oben Ecke ist Blende, Kante darunter ist Länge“).
+ */
+.schnitt-clip-kante-links {
+  position: absolute;
+  top: 12px;
+  bottom: 0;
+  left: 0;
+  width: 12px;
+  cursor: ew-resize;
+  border-right: 1px solid rgb(255 248 235 / 0.3);
+  background: rgb(255 248 235 / 0.08);
+}
+
+.schnitt-clip:hover .schnitt-clip-kante-links,
+.schnitt-clip:focus-visible .schnitt-clip-kante-links {
+  background: rgb(255 248 235 / 0.18);
+}
+
+/* ── Das Kontextmenü am Clip ───────────────────────────────────────────────────────────────────────────────────────
+ *
+ * Ein `popover` wie das Rasterfeld; die Stelle setzt `schnitt-kontextmenue.js` unter den Zeiger. Jeder Eintrag: Bild,
+ * Wort, rechts die Taste, die dasselbe tut — 32 px hoch, damit man ihn auch mit einem unruhigen Zeiger trifft.
+ */
+.schnitt-kontext {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  min-width: 204px;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--blase);
+  color: var(--schrift);
+  box-shadow: var(--schatten-l);
+  font-size: 11.5px;
+}
+
+.schnitt-kontext-eintrag {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.schnitt-kontext-eintrag:hover,
+.schnitt-kontext-eintrag:focus-visible {
+  background: var(--taste-an);
+  box-shadow: none;
+  color: var(--taste-schrift);
+  outline: none;
+}
+
+.schnitt-kontext-eintrag:disabled {
+  color: var(--gedaempft);
+  cursor: default;
+  background: none;
+}
+
+/* Die Linie über einem Eintrag, der von den anderen getrennt gehört (Löschen). */
+.schnitt-kontext-eintrag[data-trenner="true"] {
+  margin-top: 5px;
+  position: relative;
+}
+
+.schnitt-kontext-eintrag[data-trenner="true"]::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: 6px;
+  left: 6px;
+  border-top: 1px solid var(--fuge-licht);
+}
+
+.schnitt-kontext-bild {
+  display: flex;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.schnitt-kontext-wort {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+
+.schnitt-kontext-eintrag kbd {
+  flex: none;
+  margin-left: var(--s4);
+  color: inherit;
+  font: inherit;
+  font-size: 10.5px;
+  opacity: 0.7;
+  white-space: nowrap;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/*
+ * ── Das Landeetikett und die Zug-Kopie ───────────────────────────────────────────────────────────────────────────
+ *
+ * Beim Verschieben steht die Kachel schon dort, wo sie landet; das Etikett an ihrer Ecke nennt die Stelle (dieselbe
+ * Form wie das Etikett der Klinge). Wird es eine Kopie (Strg), ist die wandernde Kachel durchbrochen umrandet.
+ */
+.schnitt-landung {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  z-index: 6;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--display-signal);
+  color: var(--display);
+  font: 600 var(--t-xs) / 1.3 var(--zahl);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.schnitt-clip[data-kopie="true"] {
+  outline: 2px dashed var(--display-signal);
+  outline-offset: -2px;
+  opacity: 0.85;
+}
+
+/* Eine Lage, die das Modell ablehnt: Die Kachel im Zug ist rot umrandet und schraffiert, das Etikett an ihrer Ecke sagt
+   „geht nicht“ — dieselbe Farbe wie das Landebild aus der Bibliothek (`.schnitt-wurf[data-frei]`). Form und Farbe: Wer
+   Rot nicht sieht, sieht die Schraffur und liest das Etikett. */
+.schnitt-clip[data-zieht="true"][data-frei="false"] {
+  outline: 3px solid var(--schlecht);
+  outline-offset: -3px;
+}
+
+/* Die Schraffur liegt über dem Inhalt (Welle, Titelleiste). Unter dem Etikett (z-index 6), ohne Zeiger. */
+.schnitt-clip[data-zieht="true"][data-frei="false"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: inherit;
+  background: repeating-linear-gradient(135deg,
+    color-mix(in srgb, var(--schlecht) 55%, transparent) 0 3px, transparent 3px 9px);
+  pointer-events: none;
+}
+
+/* Dunkel: #0d1117 auf #f85149 5,6 : 1 (Weiss nur 3,4 : 1); hell: Weiss auf #b71c26 6,6 : 1. */
+.schnitt-landung[data-frei="false"] {
+  background: var(--schlecht);
+  color: var(--display);
+}
+
+:root[data-thema="hell"] .schnitt-landung[data-frei="false"] {
+  color: var(--taste-schrift);
+}
+
+/* Der Platz des Originals, solange seine Kachel als Kopie unterwegs ist: ein Umriss in der Spurfarbe, ohne Inhalt.
+   Dieselbe Lage wie `.schnitt-clip` (oben und unten 4 px). */
+.schnitt-clip-bleibt {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  box-sizing: border-box;
+  border: 1px solid var(--rand-stark);
+  border-radius: var(--radius-s);
+  background: color-mix(in srgb, var(--clip-koerper) 45%, transparent);
+  pointer-events: none;
+}
+
+/*
+ * ── Das Landebild beim Zug aus der Bibliothek ────────────────────────────────────────────────────────────────────
+ *
+ * Der Titel steht schon im Zug als Kasten in der Zielbahn: so lang, wie der Clip wird, und an der Linie, auf die er
+ * rastet. Dieselbe Lage wie `.schnitt-clip` (oben und unten 3 px), die Spurfarbe halb durchsichtig, der Rand
+ * durchbrochen wie bei der Zug-Kopie — es ist noch kein Clip.
+ */
+.schnitt-wurf {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  z-index: 5;
+  display: flex;
+  gap: 4px;
+  align-items: flex-start;
+  box-sizing: border-box;
+  min-width: 6px;
+  padding: 2px;
+  overflow: hidden;
+  border: 1px dashed var(--display-signal);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--clip-koerper) 80%, transparent);
+  pointer-events: none;
+  box-shadow: inset 0 2px 0 var(--spur-schirm, var(--spur-farbe, var(--clip)));
+}
+
+/* Im Landebild steht das Etikett im Fluss neben dem Namen, nicht über der Ecke einer Kachel. */
+.schnitt-wurf .schnitt-landung {
+  position: static;
+  flex: none;
+}
+
+.schnitt-wurf-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 1px 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--display) 80%, transparent);
+  color: var(--taste-schrift);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.schnitt-wurf[data-frei="false"] {
+  border-color: var(--schlecht);
+  background: color-mix(in srgb, var(--schlecht) 32%, transparent);
+}
+
+/*
+ * ── Im Kantenzug bleibt das Bild stehen ──────────────────────────────────────────────────────────────────────────
+ *
+ * Welle, Detailwelle und Beat-Striche füllen sonst die Kachel; während an einer Kante gezogen wird, behalten sie die
+ * Breite und die Stelle von vor dem Zug (`haltBild` in `schnitt.js` setzt die zwei Variablen). Die Kachel schneidet
+ * ab, was übersteht (`overflow: hidden`).
+ */
+.schnitt-clip[data-kante-zug] > .schnitt-welle,
+.schnitt-clip[data-kante-zug] > .schnitt-welle-detail,
+.schnitt-clip[data-kante-zug] > .schnitt-pegelmarke,
+.schnitt-clip[data-kante-zug] > .schnitt-grid {
+  right: auto;
+  width: var(--bild-breite);
+  transform: translateX(var(--bild-versatz, 0));
+}

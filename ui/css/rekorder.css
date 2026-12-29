@@ -1,0 +1,59 @@
+/* Der Rekorder sagt, wenn nichts ankommt: Zeichen, zwei Zeilen, Taste. Derselbe Baustein steht in der Karte „Aufnahme“ und oben neben der
+   laufenden Zeit. */
+.rec-still { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--schrift); font-family: var(--schrift-platte); }
+.rec-still[hidden], .rec-still-taste[hidden] { display: none; }
+.rec-still > .sym { flex: none; color: var(--live); }
+/* Während das Mikrofon aufgeht, warnt nichts; der Platz des Zeichens bleibt, damit der Satz nicht rückt. */
+.rec-still[data-ruhig="true"] > .sym { visibility: hidden; }
+.rec-still > .rec-still-satz { flex: 1 1 auto; min-width: 0; margin: 0; }
+.rec-still-satz > * { display: block; }
+.rec-still-satz > b { font: 600 var(--t-s)/16px var(--schrift-platte); }
+.rec-still-satz > span { color: var(--gedaempft); font: 500 var(--t-xs)/16px var(--schrift-platte); }
+.rec-still-satz > span:empty { display: none; }
+.knopf.rec-still-taste { flex: none; display: inline-flex; align-items: center; gap: 6px; width: auto; min-height: 0; white-space: nowrap; }
+
+/* In der Karte steht der Satz immer ganz, an der Stelle der laufenden Zeit: „0:12 aufgenommen“ stimmt nicht, solange nichts ankommt. Oben
+   läuft sie weiter. */
+#tafel-technik:not(#nie) .technik-aufnahme > .rec-still { padding-top: 8px; border-top: 1px solid var(--fuge); }
+#tafel-technik:not(#nie) .technik-aufnahme:has(> .rec-still:not([hidden])) > .rec-status { display: none; }
+#tafel-technik:not(#nie) .technik-aufnahme .rec-still-taste { background: var(--taste-an); color: var(--taste-schrift); font-size: var(--t-s); }
+#tafel-technik:not(#nie) .technik-aufnahme .rec-still-taste:disabled { background: var(--taste); color: var(--gedaempft); }
+
+/* Im Kopf nimmt es den leeren Platz links vom Aufnahmeknopf; rechts rückt nichts. Wird es eng, kürzt sich der Satz, nie die Taste und nie die
+   laufende Zeit. */
+.topleiste > .rec-still { flex: 0 1 auto; margin: 0 10px 0 auto; }
+.topleiste > .rec-lampe { flex: none; white-space: nowrap; }
+.topleiste > .rec-still:not([hidden]) ~ #kopf-aufnahme { margin-left: 0; }
+.topleiste .rec-still-satz > * { overflow: hidden; line-height: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.topleiste .knopf.rec-still-taste { padding: 0 10px; border: 0; border-radius: 3px; background: var(--taste-an); box-shadow: none; color: var(--taste-schrift); font: 600 var(--t-s)/1 var(--schrift-platte); }
+.topleiste .knopf.rec-still-taste:hover:not(:disabled) { background: color-mix(in srgb, var(--taste-an) 84%, var(--taste-schrift)); }
+.topleiste .knopf.rec-still-taste:disabled { opacity: 1; background: var(--taste); color: var(--gedaempft); }
+/* Steht die laufende Zeit daneben, passen unter 1500 px keine zwei ganzen Zeilen: Dann bleibt, was los ist; warum, sagt die Karte. Unter
+   1320 px bleiben Zeichen und Taste, unter 1260 px von der Taste das Mikrofon; unter 1120 px weicht „Marke setzen“, denn in einer leeren
+   Aufnahme gibt es nichts zu markieren. */
+@media (max-width: 1500px) {
+  .topleiste:has(> .rec-lampe:not([hidden])) .rec-still-satz > span { display: none; }
+  .topleiste:has(> .rec-lampe:not([hidden])) .rec-still-satz > b { white-space: normal; }
+}
+@media (max-width: 1320px) {
+  .topleiste:has(> .rec-lampe:not([hidden])) > .rec-still > .rec-still-satz { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 1260px) {
+  .topleiste:has(> .rec-lampe:not([hidden])) .rec-still-taste > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 1120px) {
+  .topleiste:has(> .rec-still:not([hidden])) > #rec-marke { display: none; }
+}
+
+/* Die laufende Aufnahme selbst: Solange nichts ankommt, ist sie bernsteinfarben statt rot, im Kopf und im Studio. */
+.topleiste > .rec-lampe[data-still="true"] { border-color: var(--live); color: var(--live); }
+.rec-lampe[data-still="true"] > .rec-punkt { background: var(--live); }
+.seq-werkleiste .knopf.seq-aufnahmeknopf[aria-pressed="true"][data-still="true"],
+.seq-werkleiste .knopf.seq-aufnahmeknopf[aria-pressed="true"][data-still="true"]:hover:not(:disabled) { background: var(--live); color: var(--auf-signal); }
+/* Im Studio steht der Satz im Band; das Mikrofon steht dort vor dem Wort der Taste. */
+.seq-meldeband .knopf.seq-klangzustand-tat:has(> .sym) { display: inline-flex; align-items: center; gap: 5px; }
+/* Das kleine Menü „Welches Mikrofon?“ liegt am <body>, außerhalb der Platte: Ohne diese Zeile stünde es in der Schrift des Systems. */
+.seq-geraete-menue[aria-label="Welches Mikrofon?"] > .seq-geraete-menuepunkt { font-family: var(--schrift-platte); }
+
+/* Woraus gerade aufgenommen wird, bleibt auch in der gesperrten Leiste zu sehen. */
+.platte:not(#nie) .rec-quelle-leiste > label:has(input:checked:disabled) { background: var(--taste-an); color: var(--taste-schrift); }

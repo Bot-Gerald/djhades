@@ -1,0 +1,48 @@
+/* Die Schnitt-Wahlen sind ein eigener Bereich; Suchergebnisse wachsen am Inhalt. */
+.einst-schnitt-felder { flex-wrap: wrap; }
+.einst-schnitt-felder label { display: flex; align-items: center; gap: 6px; color: var(--gedaempft); font-size: var(--t-s); }
+/* Die Einstellungsseite versteckt reine Namenslabels. Diese Labels tragen dagegen
+   ihr echtes Feld und brauchen Text, Trefferfläche und eigenen Umbruch. */
+.einst-bedienung.einst-schnitt-felder > label:not(.schalter) {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.einst-schnitt-felder input[type="number"] { width: 7rem; max-width: 100%; }
+.einst-schnitt-felder select { width: auto; min-width: 0; max-width: min(16rem, 100%); }
+/* 28 px wie jedes Bedienelement der Seite: Das globale Kästchen misst 24 px. */
+.einst-schnitt-felder input[type="checkbox"] { flex: none; width: 28px; height: 28px; }
+.einst-zeile[data-einst-zeile="notenansicht"] .einst-bedienung { max-width: 34rem; }
+.einst-fenster[data-suche="ja"][data-treffer="0"],
+.einst-fenster[data-suche="ja"][data-treffer="1"],
+.einst-fenster[data-suche="ja"][data-treffer="2"] { height: auto; min-height: min(340px, 100%); max-height: 100%; }
+.einst-fenster[data-bereich="ansicht"] .einst-liste { gap: 8px; }
+.einst-fenster[data-bereich="ansicht"] .einst-zeile { min-height: 48px; padding: 6px 12px; }
+.einst-fenster[data-bereich="ansicht"] .einst-minibild svg { max-height: 64px; }
+@media (max-width: 760px) {
+  .einst-schnitt-felder { justify-content: flex-start; }
+  .einst-schnitt-felder label { flex-wrap: wrap; }
+}
+/* Was auf einem Weg läuft — unter Name und Untertitel der Gerätekachel. */
+/* Fliesstext, kein Flex: Ein langer Gerätename bricht an seinen Leerzeichen um. */
+.einst-kachel-aktiv { display: block; margin: 2px 0 0; min-width: 0; font-size: var(--t-s); color: var(--schrift); overflow-wrap: break-word; }
+.einst-kachel-aktiv > .einst-punkt { display: inline-block; vertical-align: middle; margin: -2px 6px 0 0; }
+.einst-kachel-aktiv-zahlen { display: block; color: var(--gedaempft); }
+.einst-kachel-aktiv[data-zustand="aus"], .einst-kachel-aktiv[data-zustand="unbekannt"] { color: var(--gedaempft); }
+.einst-kachel-aktiv-hinweis { display: block; color: var(--gedaempft); font-size: var(--t-s); }
+/* Keine eigene Warnfarbe im Satz: halb gut, halb schlecht. Die Bedeutung trägt der Hinweissatz darunter. */
+.einst-punkt[data-zustand="warnung"] { background: color-mix(in srgb, var(--gut) 50%, var(--schlecht)); }
+/* Suchwörter ohne Treffer: wo das Gesuchte wohnt, oder „Meinten Sie …?“ — unter dem Leersatz. */
+.einst-leer-hilfe { display: flex; flex-direction: column; align-items: center; gap: var(--s3, 8px); margin: 0 0 var(--s5, 16px); text-align: center; }
+.einst-leer-hilfe[hidden], .einst-leer-knopf[hidden] { display: none; }
+.einst-leer-satz { margin: 0; max-width: 34rem; color: var(--schrift); }
+.einst-leer-hilfe > .einst-leer-knopf { width: auto; max-width: 100%; min-width: 12rem; padding-inline: var(--s4, 16px); }
+.einst-kachel-aktiv-zahlen[hidden] { display: none; }
+/* Die Rückwege der benannten Anordnungen und der Gerätewahl: nur da, wenn es etwas zurückzunehmen gibt. */
+#panel-layout-rueckweg[hidden], .geraet-zurueck[hidden] { display: none; }

@@ -1,0 +1,158 @@
+# Baut die drei Systeme, schnürt alle Pakete und legt sie als Entwurf einer Veröffentlichung an. Startet nur von Hand.
+# Veröffentlicht wird nichts: Den Entwurf prüft ein Mensch und gibt ihn unter „Releases“ frei.
+name: Veröffentlichen
+run-name: Entwurf einer Veröffentlichung
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: veroeffentlichen
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_FASSUNG: 1.98.0
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  MACOSX_DEPLOYMENT_TARGET: "15.0"
+  GH_REPO: ${{ github.repository }}
+  # Die Klangbänke ändern sich selten. Sie liegen in einer eigenen Veröffentlichung, und jedes Paket holt sie von dort.
+  KLAENGE: klaenge-1
+  KLAENGE_SHA256: 763f163b758a6d5f424b1f0787c1f7b49eec149697730f15cf96bf8a43b5a4c1
+
+jobs:
+  # Was sonst erst nach dem Bau auffiele.
+  vorab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      fassung: ${{ steps.lesen.outputs.fassung }}
+      text: ${{ steps.lesen.outputs.text }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fassung, Text und Klangbänke
+        id: lesen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ab() { echo "::error::$1"; exit 1; }
+          fassung=$(sed -n '/^version = /{s/.*"\(.*\)".*/\1/p;q;}' engine/Cargo.toml)
+          neu=$(awk -v kopf="## [$fassung]" '/^## /{an = index($0, kopf) == 1; next} an' CHANGELOG.md)
+          [ -n "$neu" ] || ab "CHANGELOG.md hat keinen Abschnitt [$fassung]."
+          ! gh release view "v$fassung" > /dev/null 2>&1 || ab "v$fassung ist schon veröffentlicht. Erst die Fassung in engine/Cargo.toml erhöhen."
+          gh release view "$KLAENGE" --json assets --jq '.assets[].name' | grep -x DJ-HADES-Klangbaenke.zip > /dev/null || ab "Die Veröffentlichung $KLAENGE mit DJ-HADES-Klangbaenke.zip fehlt."
+          {
+            echo "fassung=$fassung"
+            echo "text<<ENDE_DES_TEXTES"
+            printf '%s\n' "$neu"
+            cat <<'ENDE'
+
+          ### Which file?
+
+          | Your computer | Everything included | Small, without the sound banks |
+          |---|---|---|
+          | Windows 10 or 11, 64-bit | `DJ-HADES-windows.zip` | `DJ-HADES-windows-klein.zip` |
+          | Mac with an M chip, macOS 15 or later | `DJ-HADES-mac.dmg` | `DJ-HADES-mac-klein.dmg` |
+          | Linux, x86-64 | `DJ-HADES-linux.tar.gz` | `DJ-HADES-linux-klein.tar.gz` |
+
+          `DJ-HADES-Klangbaenke.zip` holds only the sound banks, for the small version. `SHA256SUMS.txt` lists the checksums.
+          ENDE
+            echo ENDE_DES_TEXTES
+          } >> "$GITHUB_OUTPUT"
+
+  bauen:
+    needs: vorab
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [windows-2025, macos-15, ubuntu-22.04]
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Klangbänke holen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$KLAENGE" --pattern DJ-HADES-Klangbaenke.zip --dir "$RUNNER_TEMP"
+      - name: Systempakete
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2-dev pkg-config
+      - name: Rust
+        run: |
+          rustup toolchain install "$RUST_FASSUNG" --profile minimal --no-self-update
+          rustup default "$RUST_FASSUNG"
+          echo "ZIEL=$(rustc -vV | sed -n 's/^host: //p' | tr -d '\r')" >> "$GITHUB_ENV"
+      - run: cargo fetch --locked
+      # Ohne das verlangt die EXE die Laufzeit von Microsoft, die auf fremden Rechnern fehlen kann.
+      - name: Laufzeit fest einbauen
+        if: runner.os == 'Windows'
+        run: echo "RUSTFLAGS=-Ctarget-feature=+crt-static" >> "$GITHUB_ENV"
+      - name: Schlussbau
+        run: cargo build --locked --release --bin hades-engine --bin hades-mcp -j 1
+      # Erst die kleine Fassung, dann aus demselben Ordner die mit allen Klängen. Ein anderes Klangpaket weist der Packer ab.
+      - name: Pakete
+        run: node werkzeuge/paket.mjs programm --programme target/release --ziel "$ZIEL" --seite "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --baenke "$RUNNER_TEMP/DJ-HADES-Klangbaenke.zip" --summe "$KLAENGE_SHA256" --aus pakete
+      - name: App und DMG
+        if: runner.os == 'macOS'
+        run: |
+          for archiv in pakete/*.tar.gz; do
+            bash verteilung/mac/mac-bauen.sh "$archiv"
+            rm "$archiv"
+          done
+      - name: Start
+        run: |
+          for paket in pakete/DJ-HADES-*; do
+            node werkzeuge/paket-start.mjs "$paket"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pakete-${{ matrix.system }}
+          path: pakete/DJ-HADES-*
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+
+  # Der einzige Auftrag mit Schreibrecht. Er führt nichts aus der Ablage aus, er legt nur die fertigen Dateien ab.
+  entwurf:
+    needs: [vorab, bauen]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: pakete-*
+          merge-multiple: true
+          path: pakete
+      - name: Entwurf
+        working-directory: pakete
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MARKE: v${{ needs.vorab.outputs.fassung }}
+          TEXT: ${{ needs.vorab.outputs.text }}
+        run: |
+          if gh release view "$MARKE" > /dev/null 2>&1; then
+            echo "::error::Für $MARKE gibt es schon einen Entwurf. Erst dort löschen, dann nur diesen Auftrag wiederholen."
+            exit 1
+          fi
+          gh release download "$KLAENGE" --pattern DJ-HADES-Klangbaenke.zip
+          echo "$KLAENGE_SHA256  DJ-HADES-Klangbaenke.zip" | sha256sum --check
+          # Fehlt eine davon, endet der Auftrag hier.
+          dateien=(DJ-HADES-windows.zip DJ-HADES-windows-klein.zip DJ-HADES-mac.dmg DJ-HADES-mac-klein.dmg DJ-HADES-linux.tar.gz DJ-HADES-linux-klein.tar.gz DJ-HADES-Klangbaenke.zip)
+          sha256sum "${dateien[@]}" | tee SHA256SUMS.txt
+          gh release create "$MARKE" "${dateien[@]}" SHA256SUMS.txt --draft --target "$GITHUB_SHA" --title "DJ HADES ${MARKE#v}" --notes "$TEXT"

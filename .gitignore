@@ -1,0 +1,16 @@
+# Bau
+/target/
+/ausgabe/
+
+# Was das Programm anlegt, wenn es aus dem Quellordner läuft
+/daten/
+/aufnahmen/
+/engine/daten/
+/engine/aufnahmen/
+/klangbaenke/
+
+# System und Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

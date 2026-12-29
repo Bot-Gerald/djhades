@@ -1,0 +1,275 @@
+/* Ein Fenster, drei Orte: der Block links oben und die Kopfzeilen, die ihm Platz lassen.
+
+   Zeichen, Schriftzug und die Reiter Pult · Studio · Schnitt stehen einmal da, fest links oben über allen drei Orten. */
+
+:root {
+  --kopf-hoehe: 40px;
+  --ort-1: 78px; --ort-2: 88px; --ort-3: 88px;
+  /* Die Linie unter „Studio“ und „Schnitt“ gegen die unter „Pult“: (88 − 12) / (78 − 12). */
+  --ort-streckung: 1.1515;
+  --ort-links: 134px;
+  --ort-breite: calc(var(--ort-links) + var(--ort-1) + var(--ort-2) + var(--ort-3));
+}
+
+/* ── Der Block ────────────────────────────────────────────────────────── */
+.ort-block {
+  position: fixed;
+  top: 0;
+  left: 0;
+  /* Über dem Studio (80), unter seinen Fenstern, Menüs und Dialogen (ab 83); liegt der Schnitt vorn, über allen dreien. */
+  z-index: 82;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: var(--ort-breite);
+  height: var(--kopf-hoehe);
+  background: var(--platte);
+  box-shadow: 0 1px 0 var(--fuge), 0 2px 0 var(--fuge-licht);
+  font-family: var(--schrift-platte);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.ort-block > .marke-zeichen {
+  position: relative;
+  flex: none;
+  width: 21px;
+  height: 21px;
+  margin-left: 13px;
+  border-radius: 50%;
+  background: none;
+  box-shadow: 0 0 0 1.5px var(--zeichen-ring), 0 0 7px 1px var(--zeichen-schein);
+}
+.ort-block > .marke-zeichen::before {
+  content: "";
+  position: absolute;
+  inset: 1.5px;
+  background: var(--schrift);
+  mask: url("../bild/zeichen-klein.svg") center / contain no-repeat;
+}
+.ort-block > .marke-name {
+  flex: none;
+  width: 72px;
+  height: 11px;
+  margin: 0 0 0 10px;
+  overflow: hidden;
+  background: var(--schrift);
+  mask: url("../bild/schriftzug.svg") center / contain no-repeat;
+  color: transparent;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* ── Die drei Reiter ──────────────────────────────────────────────────── */
+.orte {
+  position: absolute;
+  left: var(--ort-links);
+  top: 0;
+  display: grid;
+  grid-template-columns: var(--ort-1) var(--ort-2) var(--ort-3);
+  height: 100%;
+}
+.orte > .ort {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: auto;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  /* Links steht das Zeichen, auch bevor es gezeichnet ist: Das Wort rückt nie. */
+  padding: 0 0 0 35px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--gedaempft);
+  font: 500 13px/16px var(--schrift-platte);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.orte > .ort > .sym { position: absolute; left: 14px; top: 13px; }
+.orte > .ort:hover { background: var(--taste); color: var(--schrift); }
+.orte > .ort:focus-visible { outline: var(--fokus); outline-offset: -3px; }
+:root:not([data-studio-offen], [data-schnitt-vorn], [data-schnitt]) .orte > .ort:nth-child(1),
+:root[data-studio-offen]:not([data-schnitt-vorn]) .orte > .ort:nth-child(2),
+:root:is([data-schnitt-vorn], [data-schnitt]) .orte > .ort:nth-child(3) { color: var(--schrift); }
+
+/* Eine Linie für alle drei: Sie wandert unter den gewählten Reiter, kurz und auf ihrer eigenen Ebene. */
+.orte::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  bottom: 0;
+  width: calc(var(--ort-1) - 12px);
+  height: 2px;
+  background: var(--display-signal);
+  transform-origin: 0 50%;
+  transition: transform 0.14s cubic-bezier(0.3, 0, 0.1, 1);
+  pointer-events: none;
+}
+:root[data-studio-offen] .orte::after { transform: translateX(var(--ort-1)) scaleX(var(--ort-streckung)); }
+:root:is([data-schnitt-vorn], [data-schnitt]) .orte::after { transform: translateX(calc(var(--ort-1) + var(--ort-2))) scaleX(var(--ort-streckung)); }
+:root[data-thema="hell"] .orte::after { background: var(--taste-an); }
+@media (prefers-reduced-motion: reduce) { .orte::after { transition: none; } }
+
+/* Wird es eng, geht zuerst der Schriftzug, dann gehen die Wörter der Reiter: an allen drei Orten an derselben Stelle. */
+@media (max-width: 1459.98px) {
+  :root { --ort-links: 42px; }
+  .ort-block > .marke-name { position: absolute; width: 1px; height: 1px; margin: 0; clip-path: inset(50%); }
+}
+@media (max-width: 1365.98px) {
+  :root { --ort-1: 42px; --ort-2: 42px; --ort-3: 42px; --ort-streckung: 1; }
+  .orte > .ort { padding: 0; font-size: 0; }
+  /* Ohne Wort nennt sich der Reiter beim Zeigen und beim Tastaturfokus selbst. */
+  .orte > .ort:is(:hover, :focus-visible)::after {
+    content: attr(data-wort);
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 4px;
+    padding: 4px 8px;
+    border-radius: var(--radius);
+    background: var(--erhoben-hoch);
+    box-shadow: 0 0 0 1px var(--rand-stark), var(--schatten-l);
+    color: var(--schrift);
+    font: 400 var(--t-s)/1.3 var(--schrift-platte);
+    pointer-events: none;
+  }
+}
+
+/* Der Schnitt steht in seinem eigenen Fenster: Der Reiter bleibt und trägt das Zeichen dafür. Der Satz darunter führt hin und zurück. */
+.ort-schild {
+  position: fixed;
+  top: calc(var(--kopf-hoehe) + 8px);
+  left: calc(var(--ort-links) + var(--ort-1) + var(--ort-2));
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 8px 8px 8px 14px;
+  border-radius: 4px;
+  background: var(--blase);
+  box-shadow: 0 0 0 1px var(--fuge), var(--schatten-l);
+  color: var(--schrift);
+  font: 500 13px/20px var(--schrift-platte);
+}
+.ort-schild[hidden], .ort-schild > .knopf[hidden] { display: none; }
+.ort-schild > .knopf { width: auto; }
+
+/* Das Fenster einer einzelnen Karte ist kein Ort. Im Fenster des Sequenzers stehen sie da, denn dort führt „Pult“ zur Hauptseite;
+   der Schnitt öffnet sein eigenes Fenster. */
+body[data-einzelfenster]:not([data-einzelfenster="sequenzer"]) { --ort-breite: 42px; }
+body[data-einzelfenster]:not([data-einzelfenster="sequenzer"]) :is(.orte, .ort-block > .marke-name) { display: none; }
+
+/* ── Der Schnitt im Rahmen ────────────────────────────────────────────────
+   Er liegt fest über dem ganzen Fenster, auch unter dem Block: Seine Kopfzeile lässt dort frei. Verborgen ruht er. */
+.schnitt-ort {
+  position: fixed;
+  inset: 0;
+  z-index: 81;
+  background: linear-gradient(var(--platte) var(--kopf-hoehe), var(--grund) 0);
+  visibility: hidden;
+  content-visibility: hidden;
+}
+:root[data-schnitt-vorn] .schnitt-ort { z-index: 96; visibility: visible; content-visibility: visible; }
+:root[data-schnitt-vorn] .ort-block { z-index: 97; }
+.schnitt-ort > iframe { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: 0; }
+.schnitt-ort-satz { position: absolute; inset: 40% 0 auto; margin: 0; text-align: center; color: var(--gedaempft); font: 500 13px/20px var(--schrift-platte); }
+.schnitt-ort-satz[hidden] { display: none; }
+.schnitt-ort-satz > .knopf { display: inline-block; width: auto; margin-left: 12px; }
+/* Er deckt alles zu, und darunter bleiben Pult, Studio und Kopfzeile, wie sie sind. Unsichtbar wird nur, was sonst davor stünde:
+   Gerätefenster, Menüs, Blasen. */
+:root[data-schnitt-vorn] { overflow: hidden; scrollbar-gutter: auto; }
+:root[data-schnitt-vorn] > body { overflow: hidden; }
+[data-unter-schnitt]:not(main, .topleiste) { visibility: hidden; }
+:root[data-schnitt-vorn] [popover]:popover-open:not(.hinweisblase) { visibility: hidden; }
+/* Zwei leere Stellen am Rand: Sie führen den Tabulator zwischen Block und Schnitt im Kreis. */
+.ort-wache { position: fixed; top: 0; left: 0; width: 0; height: 0; outline: none; }
+/* Unter dem Studio ruht das Pult (`seq-arbeitsplatz.css`) und mit ihm seine Kopfzeile. */
+:root[data-studio-offen] > body > .topleiste { visibility: hidden; }
+/* Im Reiter steht der Block im Hauptfenster. */
+:root[data-im-reiter] .ort-block { display: none; }
+
+/* ── Die Kopfzeile von Pult und Schnitt: eine Zeile von 40 px, links Platz für den Block ── */
+.topleiste, .schnitt-seite .topleiste {
+  box-sizing: border-box;
+  height: var(--kopf-hoehe);
+  min-height: var(--kopf-hoehe);
+  gap: 4px;
+  padding: 0 10px 0 var(--ort-breite);
+  border: 0;
+  background: var(--platte);
+  box-shadow: 0 1px 0 var(--fuge), 0 2px 0 var(--fuge-licht);
+  font-family: var(--schrift-platte);
+}
+
+/* ── Rechts: Zustand als Druck, Taten als gleich große Symbole ────────── */
+.topleiste > #kopf-aufnahme { margin-left: auto; }
+.topleiste > #kopf-aufnahme ~ .verbindung { margin-left: 0; }
+.topleiste > .verbindung {
+  min-height: 0;
+  height: 26px;
+  gap: 6px;
+  padding: 0 6px;
+  background: none;
+  box-shadow: none;
+  font: 500 11px/16px var(--schrift-platte);
+}
+.topleiste > .kopf-last {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  height: 26px;
+  min-height: 0;
+  gap: 5px;
+  margin: 0 8px 0 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--gedaempft);
+  font: 500 11px/16px var(--schrift-platte);
+  font-stretch: 80%;
+  font-variant-numeric: tabular-nums;
+}
+.topleiste > .kopf-last .kopf-last-wert { color: var(--schrift); font: inherit; }
+.topleiste > .kopf-last .kopf-last-trenner { width: 6px; background: none; }
+.topleiste > .kopf-last[data-last="hoch"] .kopf-last-wert:first-of-type { color: var(--schlecht); }
+
+.topleiste > :is(#kopf-aufnahme, #griffe-knopf, #einst-knopf, #thema-knopf, #pult-tastenhilfe-knopf),
+.topleiste > :is(#schnitt-fenster-knopf, #schnitt-einstellung-finden, #schnitt-thema-knopf, #schnitt-kuerzel-knopf),
+.topleiste .panelmenue-griff.panelmenue-griff, .topleiste .ansicht-zonen > .ansicht-knopf {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  box-shadow: none;
+  color: var(--gedaempft);
+}
+.topleiste > :is(#kopf-aufnahme, #griffe-knopf, #einst-knopf, #thema-knopf, #pult-tastenhilfe-knopf):hover,
+.topleiste > :is(#schnitt-fenster-knopf, #schnitt-einstellung-finden, #schnitt-thema-knopf, #schnitt-kuerzel-knopf):hover,
+.topleiste .panelmenue-griff.panelmenue-griff:hover, .topleiste .ansicht-zonen > .ansicht-knopf:hover { background: var(--taste-hell); color: var(--schrift); }
+.topleiste > #schnitt-fenster-knopf[hidden] { display: none; }
+.topleiste .ansicht-zonen { margin: 0 6px 0 2px; gap: 1px; background: none; box-shadow: none; overflow: visible; }
+.topleiste .ansicht-zonen > .ansicht-knopf[aria-pressed="true"] { background: none; color: var(--schrift); }
+.topleiste .ansicht-zonen > .ansicht-knopf[aria-pressed="false"] { color: color-mix(in srgb, var(--gedaempft) 45%, var(--platte)); }
+.topleiste > .stumm-marke, .topleiste .verbindung > .stumm-marke { width: 22px; height: 22px; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--live); display: inline-grid; place-items: center; }
+.topleiste .verbindung > .stumm-marke[hidden] { display: none; }
+
+/* Einstieg: ein Zeichen, die Tafel fällt nach unten auf. */
+.topleiste > .einstieg { position: relative; flex: none; margin: 0; border: 0; background: none; }
+.topleiste > .einstieg > summary { box-sizing: border-box; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border-radius: 3px; color: var(--gedaempft); list-style: none; cursor: pointer; }
+.topleiste > .einstieg > summary::-webkit-details-marker { display: none; }
+.topleiste > .einstieg > summary:hover, .topleiste > .einstieg[open] > summary { background: var(--taste-hell); color: var(--schrift); }
+.topleiste > .einstieg > .einstieg-inhalt { position: absolute; top: 33px; right: 0; z-index: 80; box-sizing: border-box; width: 380px; max-height: calc(100vh - 60px); overflow: auto; padding: 14px; border-radius: 4px; background: var(--blase); box-shadow: 0 0 0 1px var(--fuge), var(--schatten-l); }
+body[data-einzelfenster] .topleiste > .einstieg { display: none; }

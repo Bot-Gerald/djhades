@@ -1,0 +1,152 @@
+/* Der Reiter „Klänge“: links Suche, Spur und Familien, in der Mitte die Kacheln, rechts der gewählte Klang. Drei Felder auf
+   einer Platte, dazwischen je eine Fuge. */
+.kl {
+  container: kl / size;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 188px minmax(0, 1fr) 272px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--schrift);
+  font: 400 var(--t-s)/1.2 var(--schrift-platte);
+}
+.kl > section { box-sizing: border-box; min-width: 0; min-height: 0; }
+.kl > section + section { box-shadow: inset 1px 0 0 var(--fuge), inset 2px 0 0 var(--fuge-licht); }
+.kl [hidden] { display: none !important; }
+.kl button { font: inherit; color: inherit; cursor: pointer; }
+.kl button:disabled { cursor: default; }
+.kl button:focus-visible { outline: var(--fokus); outline-offset: 1px; }
+
+/* ── Links: Suche, die Spur, acht Familien ── */
+.kl-seite { display: flex; flex-direction: column; overflow: hidden auto; padding: 8px 0; scrollbar-width: none; }
+.kl-suchzeile { flex: none; display: flex; gap: 5px; margin: 0 10px 6px 12px; }
+.kl-suche { position: relative; flex: 1; min-width: 0; display: block; color: var(--gedaempft); }
+.kl .kl-ordnung { flex: none; display: grid; place-items: center; width: 24px; height: 24px; min-height: 0; padding: 0; border: 0; border-radius: var(--radius-s); background: var(--taste-hell); box-shadow: 0 0 0 1px var(--fuge); }
+.kl-ordnung > .sym { width: 16px; height: 16px; }
+.kl .kl-ordnung:hover { filter: brightness(1.12); }
+.kl .kl-ordnung[aria-pressed="true"] { background: var(--taste-an); color: var(--taste-schrift); }
+.kl-suche > .sym { position: absolute; left: 7px; top: 5px; width: 14px; height: 14px; pointer-events: none; }
+.kl input.kl-suchfeld { width: 100%; height: 24px; min-height: 24px; padding: 0 6px 0 27px; border: 0; border-radius: var(--radius-s); background: var(--mulde); box-shadow: none; color: var(--schrift); font: inherit; }
+.kl input.kl-suchfeld::placeholder { color: var(--gedaempft); }
+/* Wie man ohne Maus hierher kommt; sobald jemand tippt, ist die Kappe weg. */
+.kl-suche > kbd { position: absolute; top: 4px; right: 4px; min-width: 16px; padding: 0 4px; pointer-events: none; }
+.kl-suchfeld:focus + kbd, .kl-suchfeld:not(:placeholder-shown) + kbd { display: none; }
+.kl input.kl-suchfeld:focus-visible { outline: var(--fokus); }
+.kl-suchfeld::-webkit-search-cancel-button { filter: grayscale(1); opacity: 0.7; }
+.kl-sichten { flex: 1; display: flex; flex-direction: column; }
+.kl .kl-sicht { position: relative; flex: 0 1 30px; min-height: 23px; display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 9px; padding: 0 12px 0 13px; border: 0; border-radius: 0; background: none; text-align: left; }
+.kl-sicht > .sym { width: 18px; height: 18px; color: var(--kl-farbe-platte, var(--druck)); }
+.kl-wort { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kl-zahl { color: var(--gedaempft); font-size: var(--t-xs); font-variant-numeric: tabular-nums; }
+.kl-sicht:hover { background: var(--taste); }
+.kl-sicht[aria-pressed="true"] { background: var(--taste-hell); }
+.kl-sicht[aria-pressed="true"]::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--signal); }
+.kl-sicht[data-leer="true"] { color: var(--gedaempft); }
+.kl-sicht[data-leer="true"] > .sym { opacity: 0.45; }
+.kl .kl-sicht-spur { flex: 0 0 42px; margin-bottom: 5px; box-shadow: 0 1px 0 var(--fuge), 0 2px 0 var(--fuge-licht); }
+.kl-spurname { display: block; margin-top: 2px; overflow: hidden; color: var(--gedaempft); font-size: var(--t-xs); text-overflow: ellipsis; }
+
+/* ── Mitte: je Gerät eine Gruppe, je Klang eine Kachel ── */
+.kl-mitte { overflow: hidden auto; padding: 0 8px 12px 14px; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--bahn) transparent; overscroll-behavior: contain; }
+.kl-gruppe { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 10px; padding: 10px 0; }
+.kl-gruppe:not([hidden]) ~ .kl-gruppe { box-shadow: 0 -1px 0 var(--fuge), 0 -2px 0 var(--fuge-licht); }
+.kl-gruppenkopf { position: sticky; top: 10px; align-self: start; display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 8px; align-items: center; min-height: 36px; align-content: center; }
+.kl-gruppenbild { grid-row: 1 / span 2; display: grid; color: var(--kl-farbe-platte); }
+.kl-gruppenbild > .sym { width: 20px; height: 20px; }
+.kl-gruppenname { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.kl-gruppenzweites { color: var(--gedaempft); font-size: var(--t-xs); }
+.kl-gruppenzweites:empty { display: none; }
+.kl-gruppenname:has(+ .kl-gruppenzweites:empty) { grid-row: 1 / span 2; }
+.kl-kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px 8px; }
+.kl .kl-kachel { display: grid; grid-template-rows: 36px 14px; row-gap: 3px; min-width: 0; padding: 0; border: 0; border-radius: var(--radius-xs); background: none; text-align: left; scroll-margin: 12px; }
+/* „Diese Spur“ mit wenigen Klängen: Ihre Bilder nehmen sich den Platz, den die Liste hat. Die Stufe sagt die Liste. */
+.kl-liste:is([data-stufe="mittel"], [data-stufe="gross"]) .kl-kacheln { gap: 10px; }
+.kl .kl-liste[data-stufe="hoch"] .kl-kachel { grid-template-rows: 62px 14px; }
+.kl-liste[data-stufe="mittel"] .kl-kacheln { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
+.kl .kl-liste[data-stufe="mittel"] .kl-kachel { grid-template-rows: 78px 14px; }
+.kl-liste[data-stufe="gross"] .kl-kacheln { grid-template-columns: repeat(auto-fill, minmax(276px, 1fr)); }
+.kl .kl-liste[data-stufe="gross"] .kl-kachel { grid-template-rows: 124px 14px; }
+.kl-glas { position: relative; display: block; overflow: hidden; border-radius: var(--radius-xs); background: var(--display); }
+.kl-bild { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Ein Gerät, das noch keinen Zeichner hat, zeigt sein Zeichen statt einer leeren Fläche. */
+.kl-ersatz { position: absolute; inset: 0; display: grid; place-items: center; color: var(--kl-farbe); }
+.kl-ersatz > .sym { width: 20px; height: 20px; }
+.kl-kachelname { display: flex; align-items: center; gap: 3px; overflow: hidden; font-size: var(--t-s); line-height: 14px; white-space: nowrap; }
+.kl-kachel:hover .kl-glas { background: color-mix(in srgb, var(--kl-farbe) 12%, var(--display)); }
+.kl-kachel[aria-selected="true"] .kl-glas { outline: 2px solid var(--signal); outline-offset: 1px; }
+.kl-kachel[aria-selected="true"] .kl-kachelname { font-weight: 600; }
+.kl .kl-kachel:focus-visible { outline: none; }
+.kl-kachel:focus-visible .kl-glas { outline: 2px solid var(--signal); outline-offset: 2px; }
+.kl-aktiv { display: grid; color: var(--signal); }
+.kl-aktiv > .sym { width: 11px; height: 11px; }
+/* Eine Vorlage bringt ihre Effekte mit: das Zeichen des Reiters „Effekte“ hinter dem Namen. */
+.kl-mitfx { display: grid; color: var(--familie-effekt); }
+.kl-mitfx > .sym { width: 13px; height: 13px; }
+.kl-kachel[data-klingt] .kl-glas { background: color-mix(in srgb, var(--display-live) 15%, var(--display)); }
+.kl-lauf { position: absolute; inset: auto 0 0; height: 2px; background: var(--display-live); transform: scaleX(0); transform-origin: 0 50%; }
+.kl-leer { margin: 0; padding: 28px 0; color: var(--gedaempft); font-size: var(--t-m); text-align: center; }
+
+/* ── Rechts: der gewählte Klang und was man mit ihm tut ── */
+.kl-wahl { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px 8px 14px; overflow: hidden auto; scrollbar-width: none; }
+/* Das Bild hat eine feste Höhe, damit die Griffe darunter immer an derselben Stelle stehen, gleich, was unter ihnen zu sagen ist. */
+.kl-schirm { position: relative; flex: 0 1 clamp(60px, 26cqh, 170px); min-height: 44px; overflow: hidden; border-radius: var(--radius-xs); background: var(--display); }
+.kl-titel { flex: none; display: grid; gap: 2px; padding: 1px 0 3px; }
+.kl-name { overflow: hidden; font-size: var(--t-l); font-weight: 600; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
+.kl-herkunft { overflow: hidden; color: var(--gedaempft); font-size: var(--t-s); line-height: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.kl-hoerzeile { flex: none; display: flex; gap: 6px; }
+.kl .kl-taste { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 26px; min-height: 0; padding: 0 9px; border: 0; border-radius: var(--radius-s); background: var(--taste-hell); box-shadow: 0 0 0 1px var(--fuge); white-space: nowrap; }
+.kl-taste > .sym { width: 13px; height: 13px; }
+.kl-hoeren { flex: 1; }
+.kl .kl-vonselbst { background: none; color: var(--gedaempft); }
+.kl .kl-vonselbst[aria-pressed="true"] { color: var(--schrift); box-shadow: 0 0 0 1px var(--fuge), inset 0 -2px 0 var(--signal); }
+/* Liegt der Klang, steht an der Stelle der Taste, wo und statt welchem, und daneben der Weg zurück. Gleich hoch: Nichts springt. */
+.kl-liegt { flex: none; box-sizing: border-box; display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 38px; padding: 4px 6px 4px 10px; border-radius: var(--radius-s); box-shadow: inset 0 0 0 1px var(--fuge); }
+.kl-liegt > .sym { width: 16px; height: 16px; color: var(--signal); }
+/* Bestellt, aber noch nicht da: Bernstein, wie alles, was gerade geschieht. */
+.kl-liegt[data-kommt="true"] { box-shadow: inset 0 0 0 1px var(--live); }
+.kl-liegt[data-kommt="true"] > .sym { color: var(--live); }
+.kl-liegt .kl-tatname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kl-liegt .kl-tatsatz { white-space: normal; }
+.kl-liegt .kl-tatsatz:empty { display: none; }
+/* Passt er nicht zu dem, was die Spur spielt: der Grund, dahinter still der Griff, der es trotzdem tut. */
+.kl-wider { flex: none; display: grid; gap: 5px; padding-top: 2px; color: var(--gedaempft); font-size: var(--t-s); line-height: 14px; }
+.kl .kl-trotzdem { justify-self: start; height: 22px; background: none; color: var(--gedaempft); }
+.kl .kl-trotzdem:hover { color: var(--schrift); }
+.kl .kl-tat[data-gezeigt] { outline: var(--fokus); outline-offset: 1px; }
+.kl .kl-tat { flex: none; display: grid; grid-template-columns: 16px minmax(0, 1fr); align-items: center; gap: 10px; height: 38px; min-height: 0; padding: 0 10px; border: 0; border-radius: var(--radius-s); background: var(--taste-hell); box-shadow: 0 0 0 1px var(--fuge); text-align: left; }
+.kl-neuzeile { flex: none; display: flex; gap: 6px; }
+.kl .kl-neuzeile > .kl-tat { flex: 1; min-width: 0; }
+.kl .kl-phrase { height: 38px; background: none; color: var(--gedaempft); }
+.kl .kl-phrase[aria-pressed="true"] { color: var(--schrift); box-shadow: 0 0 0 1px var(--fuge), inset 0 -2px 0 var(--signal); }
+.kl-tatwort { min-width: 0; display: grid; gap: 1px; }
+.kl-tatname { font-weight: 600; line-height: 15px; }
+.kl-tatsatz { overflow: hidden; color: var(--gedaempft); font-size: var(--t-xs); line-height: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.kl .kl-tat[data-haupt="true"] { background: var(--taste-an); color: var(--taste-schrift); }
+.kl-tat[data-haupt="true"] .kl-tatsatz { color: color-mix(in srgb, var(--taste-schrift) 72%, transparent); }
+.kl :is(.kl-taste, .kl-tat):hover:not(:disabled) { filter: brightness(1.12); }
+.kl :is(.kl-taste, .kl-tat):disabled { background: none; opacity: 1; }
+.kl :is(.kl-taste:disabled, .kl-tat:disabled .kl-tatname, .kl-tat:disabled .sym) { color: color-mix(in srgb, var(--gedaempft) 62%, transparent); }
+.kl-satz { flex: none; margin: 0; color: var(--gedaempft); font-size: var(--t-s); line-height: 14px; }
+.kl-satz:empty { display: none; }
+.kl-satz[data-art="schlecht"] { color: var(--schlecht); }
+
+/* Die Zeile mit der Zahl der Spuren kommt aus dem Studio, wie sie ist. Eine Spur dazu macht hier „Neue Spur“. */
+.kl .seq-stimmenzahl { flex: none; display: flex; align-items: center; gap: 6px; margin: auto 0 0; padding-top: 2px; }
+.kl .seq-stimmenzahl .seq-stimmen-stand { flex: 1; margin: 0; color: var(--gedaempft); font: inherit; font-size: var(--t-s); }
+.kl .seq-stimmenzahl > :is(#seq-clip-stand, #seq-stimme-dazu) { display: none; }
+.kl .seq-stimmenzahl > #seq-stimme-weg { display: inline-flex; align-items: center; justify-content: center; width: 24px; min-width: 24px; height: 20px; min-height: 0; padding: 0; border: 0; border-radius: var(--radius-s); background: none; box-shadow: none; color: var(--gedaempft); }
+.kl .seq-stimmenzahl > #seq-stimme-weg:hover:not(:disabled) { background: var(--taste-hell); color: var(--schrift); }
+.kl .seq-stimmenzahl > #seq-stimme-weg:disabled { visibility: hidden; }
+.kl .seq-stimmenzahl > #seq-stimme-weg[aria-disabled="true"] { opacity: var(--gesperrt); }
+.kl .seq-stimmenzahl > #seq-stimme-weg > span { display: none; }
+.kl .seq-stimmenzahl > #seq-stimme-weg > .sym { width: 14px; height: 14px; }
+/* Vor der Uebernahme gehoert die Zahl dem laufenden Raster-Beat. */
+.kl .seq-stimmenzahl[data-ruht="true"] > #seq-stimme-weg { display: none; }
+.kl .seq-stimmenzahl[data-ruht="true"] > .seq-stimmen-stand::after { content: " · ruht beim Raster-Beat"; }
+
+@container kl (max-width: 1240px) { .kl-gruppe { grid-template-columns: 88px minmax(0, 1fr); } .kl-kacheln { grid-template-columns: repeat(auto-fill, minmax(106px, 1fr)); } }
+@container kl (max-height: 300px) { .kl-schirm { display: none; } }
+/* Der nächste Griff nach einer leeren neuen Spur steht, wo sonst der Schalter „Phrase“ steht, gleich hoch. */
+.kl .kl-weiter { height: 38px; }

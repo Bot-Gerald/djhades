@@ -1,0 +1,110 @@
+/*
+ * Pumpe und Würfe je Spur (`spur-wuerfe.js`): der Chip im Fuß eines Geräts, die Leiste dahinter (zu als Vorgabe) und
+ * die kleinen Griffe im Zeilenkopf. Zwei Farben: die des Geräts für die Kurve, Bernstein für einen Wurf, der gerade
+ * klingt.
+ */
+
+/* ── Der Chip im Fuß ──────────────────────────────────────────────────── */
+.wurf-chip {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  height: 20px; min-height: 0; margin: 0; padding: 0 7px; box-sizing: border-box;
+  border: 0; border-radius: 4px; background: transparent; color: var(--gedaempft);
+  font: inherit; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums;
+  cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none;
+}
+.wurf-chip path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.wurf-chip:hover, .wurf-chip[aria-expanded="true"] { background: var(--griff-hoch, var(--erhoben-hoch)); color: var(--schrift); }
+.wurf-chip[data-an="true"] { color: var(--schrift); }
+.wurf-chip[data-an="true"] svg { color: var(--geraet-farbe, var(--signal)); }
+
+/* ── Die Leiste ───────────────────────────────────────────────────────── */
+.wurf-leiste {
+  --wurf-licht: var(--geraet-farbe-display, var(--display-signal));
+  position: relative; display: flex; align-items: center; gap: 12px;
+  height: 52px; min-width: 0; margin: 0 var(--s4) 12px;
+  container: wurf / inline-size;
+}
+.wurf-leiste[hidden] { display: none; }
+.wurf-pumpe {
+  position: relative; flex: 0 1 400px; min-width: 120px; height: 52px; border-radius: var(--radius-s);
+  background: var(--display); box-shadow: var(--versenkt); overflow: hidden; cursor: ns-resize; touch-action: none; -webkit-user-select: none; user-select: none;
+}
+.wurf-pumpe[aria-disabled="true"] { cursor: default; opacity: var(--gesperrt); }
+.wurf-bild { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wurf-zahl {
+  position: absolute; right: 6px; bottom: 6px; padding: 2px 5px; border-radius: 4px; pointer-events: none;
+  background: color-mix(in srgb, var(--display) 82%, transparent); color: #eae6dd; font-size: 13px; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.wurf-formen { display: flex; flex: none; gap: 2px; padding: 2px; border-radius: var(--radius-s); background: var(--mulde, var(--grund)); box-shadow: var(--versenkt); }
+.wurf-leiste .wurf-form {
+  display: grid; place-items: center; width: 36px; height: 28px; min-height: 0; min-width: 0; padding: 0; margin: 0;
+  border: 0; border-radius: 4px; background: transparent; color: var(--gedaempft); cursor: pointer;
+}
+.wurf-form path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.wurf-leiste .wurf-form:hover:not(:disabled) { color: var(--schrift); background: var(--griff-hoch, var(--erhoben-hoch)); }
+.wurf-leiste .wurf-form[aria-pressed="true"] { background: var(--gewaehlt-flaeche, var(--erhoben-hoch)); color: var(--gewaehlt-schrift, var(--schrift)); }
+.wurf-form:disabled { opacity: var(--gesperrt); cursor: default; }
+
+/* ── Wurftasten ───────────────────────────────────────────────────────── */
+.wurf-tasten { display: flex; gap: 6px; flex: none; margin-left: auto; }
+.wurf-taste { --stand: 0; --grund: 0; --fahne: 300ms; }
+.wurf-leiste .wurf-taste, .wurf-kopf .wurf-taste {
+  position: relative; isolation: isolate; overflow: hidden; margin: 0; min-width: 0; min-height: 0;
+  border: 0; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; color: var(--schrift);
+}
+.wurf-leiste .wurf-taste {
+  display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center;
+  width: 64px; height: 52px; padding: 7px 4px 8px; border-radius: var(--radius-xs);
+  background: var(--griff-lauf, var(--erhoben)); box-shadow: var(--griff-schatten, none);
+}
+.wurf-leiste .wurf-taste:hover:not(:disabled) { background: var(--griff-lauf-hoch, var(--erhoben-hoch)); }
+.wurf-taste > svg { position: relative; z-index: 1; }
+.wurf-wort { position: relative; z-index: 1; font-size: 12px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.wurf-leiste .wurf-kuerzel {
+  position: absolute; z-index: 1; top: 5px; right: 6px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none;
+  font-family: inherit; font-size: 11px; line-height: 1; font-weight: 500; color: var(--gedaempft);
+}
+/* Klingt: sofort an, und danach so lange sichtbar, wie die Fahne klingt. */
+.wurf-glut { position: absolute; inset: 0; z-index: 0; opacity: 0; background: color-mix(in srgb, var(--jetzt, var(--live)) 24%, transparent); transition: opacity var(--fahne) linear; }
+/* Der Stand als Balken unten: gespeichert neutral, gehalten in Bernstein. */
+.wurf-stand { position: absolute; z-index: 1; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--gedaempft); transform-origin: left; transform: scaleX(var(--grund)); }
+.wurf-taste[data-an="true"] .wurf-glut { opacity: 1; transition-duration: 20ms; }
+.wurf-taste[data-an="true"] .wurf-stand { transform: scaleX(var(--stand)); background: var(--jetzt, var(--live)); }
+.wurf-leiste .wurf-taste[data-an="true"] { box-shadow: var(--griff-gedrueckt, var(--versenkt)); color: var(--schrift); opacity: 1; filter: none; }
+.wurf-leiste .wurf-taste[data-an="true"] .wurf-kuerzel { color: var(--schrift); }
+.wurf-leiste .wurf-taste[data-rast="true"], .wurf-kopf .wurf-taste[data-rast="true"] { box-shadow: inset 0 0 0 1.5px var(--jetzt, var(--live)); }
+.wurf-taste:disabled { opacity: var(--gesperrt); cursor: default; }
+.wurf-meldung { position: absolute; inset: auto 0 100%; margin: 0 0 4px; padding: 5px 9px; border-radius: var(--radius); background: var(--karte); color: var(--schrift); font-size: 12px; box-shadow: 0 4px 14px rgba(0, 0, 0, .4); z-index: 3; }
+.wurf-meldung[hidden] { display: none; }
+@container wurf (max-width: 460px) {
+  .wurf-leiste .wurf-taste { width: 50px; }
+  .wurf-leiste .wurf-form { width: 30px; }
+}
+
+/* ── Im Zeilenkopf: 22 px hoch, nur an der Zeile unter dem Zeiger, der gewählten und solange ein Wurf klingt ──────── */
+.wurf-kopf { display: none; align-items: center; gap: 1px; flex: none; height: 22px; }
+.seq-step-kanal:hover > .wurf-kopf, .seq-step-zeile[data-gewaehlt="true"] .wurf-kopf, .wurf-kopf:focus-within, .wurf-kopf:has([data-an="true"].wurf-taste, [data-wurf-an="true"], [data-zieht]) { display: inline-flex; }
+.wurf-kopf .wurf-taste { display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border-radius: 4px; background: transparent; box-shadow: none; color: var(--gedaempft); }
+.wurf-kopf .wurf-taste:hover:not(:disabled), .wurf-mini:hover { background: var(--griff-hoch, var(--erhoben-hoch)); color: var(--schrift); }
+.wurf-kopf .wurf-taste[data-an="true"] { color: var(--jetzt, var(--live)); }
+.wurf-kopf .wurf-stand { height: 2px; }
+.wurf-mini { display: grid; place-items: center; width: 28px; height: 22px; border-radius: 4px; cursor: ns-resize; touch-action: none; color: var(--gedaempft); }
+.wurf-mini path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.wurf-mini[data-an="true"] { color: var(--seq-step-farbe, var(--schrift)); }
+.wurf-mini[data-wurf-an="true"] { color: var(--jetzt, var(--live)); }
+.wurf-mini[aria-disabled="true"] { opacity: var(--gesperrt); cursor: default; }
+
+.wurf-chip:focus-visible, .wurf-leiste :focus-visible, .wurf-kopf :focus-visible { outline: 2px solid var(--signal); outline-offset: 1px; }
+
+/* ── Die Zahl beim Anfassen, wo am Griff kein Platz für sie ist ──────────────────── */
+.wurf-blase {
+  position: fixed; left: 0; top: 0; z-index: 12000; pointer-events: none;
+  display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; box-sizing: border-box; border-radius: var(--radius);
+  background: var(--blase, var(--karte)); color: var(--schrift); box-shadow: 0 4px 14px rgba(0, 0, 0, .45);
+  opacity: 0; transition: opacity .12s; font-size: 12px; white-space: nowrap;
+}
+.wurf-blase[data-da="ja"] { opacity: 1; }
+.wurf-blase > span:first-child { display: grid; color: var(--jetzt, var(--live)); }
+.wurf-blase b { font-size: 17px; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
+.wurf-blase[data-rast="true"] { box-shadow: inset 0 0 0 1.5px var(--jetzt, var(--live)), 0 4px 14px rgba(0, 0, 0, .45); }
+@media (prefers-reduced-motion: reduce) { .wurf-glut, .wurf-blase { transition: none; } }

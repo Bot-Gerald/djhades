@@ -1,0 +1,12 @@
+# Gebaut, nicht versioniert: die fertige Seite, die kleinen Klangbänke
+/fertig/
+/baenke/
+# Töne und Filme, die die Werkzeuge hier ablegen
+/ton/
+/film/
+__pycache__/
+# Name und Anschrift des Betreibers
+/angaben.json
+# Wo die fertigen Aufnahmen auf diesem Rechner liegen (`ton.mjs`)
+/meister.json
+

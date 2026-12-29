@@ -1,0 +1,276 @@
+/* ── Das Spurenraster: Koepfe als Elemente, alle Schritte als ein Bild auf Leinwand
+   Dunkles Glas; Licht steht nur, wo Klang ist. Die Masse 24 (Lineal), 42 und 44 (Pegelbalken und sein Abstand vom
+   Kopfrand) stehen auch in seq-schrittraster.js und seq-rackbild.js; ein breiter Kopf hat einen laengeren Balken
+   (--seq-pegel), den das Raster hier abliest. */
+.seq-schrittraster { --seq-step-breite:32px; --seq-step-kopf:224px; --seq-glas:color-mix(in srgb,var(--grund) 86%,#000); min-width:0; color:var(--schrift); }
+:root[data-thema="hell"] .seq-schrittraster { --seq-glas:var(--karte); }
+/* Die feste Kopfspalte des Racks, ein Wert an einer Stelle, im Studio gesetzt: seq-schrittraster.js nimmt sie als
+   Kopf, die Rolle darunter rueckt um (Kopfspalte - Klaviatur 72 px) ein. */
+.seq-arbeitsplatz { --seq-kopfspalte:284px; }
+@media (min-width:1500px) { .seq-arbeitsplatz { --seq-kopfspalte:320px; --seq-pegel:58px; } }
+@media (min-width:1900px) { .seq-arbeitsplatz { --seq-kopfspalte:344px; } }
+/* Die Zelle ueber den Spurnamen, in der Zeile des Lineals: Fuellen = Zeichen vor drei Teilern, Leeren und Grundbeat
+   als Zeichen, rechts das Menue des Musters. Ohne Kasten; alle gelten der gewaehlten Spur. */
+.seq-step-band, .seq-step-fuellen { display:flex; align-items:center; flex:none; }
+.seq-step-werkzeugbild { display:grid; place-items:center; width:22px; height:22px; margin-right:3px; color:var(--gedaempft); }
+.seq-arbeitsplatz .seq-step-ecke :is(.knopf,.seq-objektknopf) { display:inline-grid; grid-auto-flow:column; place-items:center; box-sizing:border-box; flex:none; width:auto; height:22px; min-width:26px; min-height:22px; margin:0; padding:0 5px; border:0; border-radius:2px; background:transparent; box-shadow:none; color:var(--gedaempft); font:var(--t-s)/22px var(--schrift-platte,var(--zahl)); font-variant-numeric:tabular-nums; }
+.seq-arbeitsplatz .seq-step-ecke :is(.knopf,.seq-objektknopf):is(:hover:not(:disabled),[aria-expanded="true"]) { background:var(--taste,var(--erhoben)); color:var(--schrift); }
+.seq-arbeitsplatz .seq-step-ecke .knopf[aria-pressed="true"] { background:var(--taste-an); color:var(--taste-schrift); }
+.seq-arbeitsplatz .seq-step-ecke .seq-objektknopf { gap:3px; margin-left:auto; }
+.seq-arbeitsplatz .seq-step-ecke .seq-objektknopf > span { display:none; }
+/* Die Musterkarte: links das Blaettern in der Kopfspalte, rechts das ganze Muster ueber genau der Breite der Schritte. Der
+   Ausschnitt steht in Knochen, der Kopf in Bernstein, der Startpunkt in --gut - dieselben Zeichen wie im Raster. */
+.seq-karte { display:grid; grid-template-columns:var(--seq-step-kopf) minmax(0,1fr); flex:none; height:36px; padding-right:var(--seq-rack-rollbalken,0px); background:var(--seq-glas); box-shadow:inset 0 -1px 0 var(--fuge,var(--rand)); }
+.seq-karte-kopf { display:flex; align-items:center; min-width:0; padding:0 8px; }
+.seq-karte-feld { position:relative; overflow:hidden; cursor:pointer; touch-action:none; outline:0; font:var(--t-xs) var(--schrift-platte,var(--zahl)); font-variant-numeric:tabular-nums; color:var(--gedaempft); }
+.seq-karte-feld:focus-visible { outline:var(--fokus); outline-offset:-2px; }
+.seq-karte-feld[data-zieht="true"] { cursor:grabbing; }
+.seq-karte-feld:is([data-kante="links"],[data-kante="rechts"]) { cursor:ew-resize; }
+.seq-karte-feld[data-kante="links"] .seq-karte-fenster { border-left:3px solid var(--signal); }
+.seq-karte-feld[data-kante="rechts"] .seq-karte-fenster { border-right:3px solid var(--signal); }
+.seq-karte-zahlen { position:absolute; left:0; top:0; height:12px; pointer-events:none; }
+.seq-karte-takt { position:absolute; left:0; top:0; height:35px; padding-left:3px; line-height:12px; box-shadow:inset 1px 0 0 color-mix(in srgb,var(--schrift) 14%,transparent); }
+.seq-karte-bild { position:absolute; left:0; top:12px; height:22px; display:block; pointer-events:none; }
+.seq-karte-fenster { position:absolute; left:0; top:0; bottom:1px; box-sizing:border-box; border-radius:2px; background:color-mix(in srgb,var(--signal) 13%,transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--signal) 78%,transparent); will-change:transform; }
+.seq-karte-lauf, .seq-karte-start { position:absolute; left:0; top:0; bottom:1px; width:1.5px; margin-left:-.75px; background:var(--live); pointer-events:none; }
+.seq-karte-lauf { will-change:transform; }
+.seq-karte-start { background:var(--gut); }
+.seq-step-seiten { display:flex; align-items:center; gap:4px; margin-left:auto; }
+.seq-karte-zoom { display:flex; align-items:center; gap:2px; }
+.seq-arbeitsplatz .seq-karte-kopf .seq-karte-zoom .knopf { display:grid; place-items:center; padding:0; }
+.seq-arbeitsplatz .seq-karte-kopf .knopf { width:24px; min-width:24px; height:22px; min-height:22px; padding:0 0 2px; border:0; border-radius:2px; background:transparent; box-shadow:none; color:var(--gedaempft); font-size:var(--t-l); line-height:1; }
+.seq-arbeitsplatz .seq-karte-kopf .knopf:hover:not(:disabled) { background:var(--taste,var(--erhoben)); color:var(--schrift); }
+.seq-arbeitsplatz .seq-karte-kopf .knopf:disabled { opacity:var(--gesperrt); }
+.seq-schrittraster [hidden] { display:none !important; }
+.seq-step-seitenname, .seq-step-laengenname { font:var(--t-s) var(--zahl); color:var(--gedaempft); white-space:nowrap; }
+.seq-step-laenge { display:flex; align-items:center; gap:2px; margin-left:4px; padding-left:6px; border-left:1px solid var(--rand); }
+.seq-step-laengenname { color:var(--schrift); }
+/* Das Rollfenster fuellt die Breite; seq-schrittraster.js rechnet Schritt- und Kopfbreite aus seiner Innenbreite. */
+.seq-step-viewport { overflow:auto; box-sizing:border-box; width:auto; max-width:100%; max-height:38dvh; border:0; border-radius:2px; background:var(--seq-glas); box-shadow:0 0 0 1px var(--fuge,var(--rand)); -webkit-user-select:none; user-select:none; scrollbar-width:thin; scrollbar-color:var(--bahn,var(--rand)) transparent; }
+.seq-step-tabelle { position:relative; width:calc(var(--seq-step-kopf) + var(--seq-step-spalten,16) * var(--seq-step-breite)); }
+.seq-step-lineal { display:grid; grid-template-columns:var(--seq-step-kopf) 1fr; position:sticky; top:0; height:24px; z-index:5; background:var(--seq-glas); color:var(--gedaempft); font:var(--t-s) var(--zahl); }
+/* Der Schatten sagt, dass darunter noch Zeilen liegen: Er kommt mit dem Rollen. */
+.seq-step-lineal::after { content:''; position:absolute; inset:100% 0 auto; height:6px; background:linear-gradient(var(--seq-glas),transparent); pointer-events:none; opacity:0; animation:seq-gerollt linear both; animation-timeline:scroll(nearest block); animation-range:0 6px; }
+@keyframes seq-gerollt { from { opacity:0; } to { opacity:1; } }
+.seq-step-ecke { position:sticky; left:0; z-index:1; display:flex; align-items:center; min-width:0; padding:0 8px; background:var(--seq-glas); }
+.seq-step-zeiten { display:grid; grid-auto-flow:column; grid-auto-columns:calc(var(--seq-lineal-teil,4) * var(--seq-step-breite)); align-items:center; }
+/* Beschriftet wie das Lineal der Rolle: "1" am Takt, "1.2" bis "1.4" an den Schlaegen. */
+.seq-step-zeit { box-sizing:border-box; height:24px; line-height:24px; padding-left:5px; overflow:hidden; white-space:nowrap; text-align:left; cursor:pointer; }
+.seq-step-zeit:hover { color:var(--schrift); }
+.seq-step-zeit[data-takt="true"] { color:var(--schrift); font-size:var(--t-s); font-weight:600; }
+/* Die Taktwahl: ein Schleier ueber alle Spuren, ihre Marke im Lineal, die Griffe daneben. Breite der Leiste auch in
+   seq-taktwahl.js. */
+.seq-step-zeiten { touch-action:none; }
+.seq-step-taktwahl, .seq-step-taktmarke { position:absolute; box-sizing:border-box; border:0 solid var(--schrift); border-width:0 1px; background:color-mix(in srgb,var(--schrift) 13%,transparent); pointer-events:none; }
+.seq-step-taktwahl { top:24px; bottom:var(--seq-step-fuss,0px); z-index:2; }
+.seq-step-taktmarke { top:0; height:24px; border-top-width:3px; }
+.seq-step-taktgriffe { position:absolute; top:0; display:flex; align-items:center; box-sizing:border-box; width:324px; height:24px; padding-right:2px; background:var(--taste-an); color:var(--taste-schrift); }
+.seq-step-takttext { flex:1; min-width:0; padding-left:8px; font:600 var(--t-s) var(--schrift-platte,var(--zahl)); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.seq-schrittraster .seq-step-taktgriff { display:grid; place-items:center; flex:none; width:26px; min-width:0; height:20px; min-height:0; margin:0; padding:0; border:0; border-radius:2px; background:transparent; color:inherit; cursor:pointer; }
+.seq-schrittraster .seq-step-taktgriff:hover:not([aria-disabled="true"]) { background:color-mix(in srgb,var(--taste-schrift) 20%,transparent); }
+.seq-schrittraster .seq-step-taktgriff[aria-disabled="true"] { opacity:var(--gesperrt); cursor:default; }
+.seq-schrittraster .seq-step-taktgriff:focus-visible { outline:2px solid var(--taste-schrift); outline-offset:-2px; }
+
+/* Die Buehne traegt die zwei Leinwaende; sie rollt mit den Zeilen und faengt keinen Zeiger. */
+.seq-step-buehne { position:absolute; left:0; top:24px; z-index:0; pointer-events:none; }
+.seq-step-bild, .seq-step-glut { position:absolute; left:0; top:0; display:block; }
+.seq-step-glut { mix-blend-mode:screen; }
+:root[data-thema="hell"] .seq-step-glut { mix-blend-mode:normal; }
+/* Das Rasterfeld ueber allen Reihen; die eine Zelle darin ist Fokusring und Vorlesetext. */
+.seq-step-feld { position:absolute; left:var(--seq-step-kopf); right:0; top:24px; height:24px; z-index:1; touch-action:none; cursor:crosshair; outline:none; }
+.seq-schrittraster[data-wischt="true"] .seq-step-feld { cursor:not-allowed; }
+.seq-step-zelle { position:absolute; left:0; top:0; box-sizing:border-box; width:var(--seq-step-breite); height:24px; border-radius:2px; pointer-events:none; }
+.seq-step-feld:focus-visible .seq-step-zelle { outline:2px solid var(--signal); outline-offset:-1px; }
+/* Unter dem Zeiger: die Note, die ein Klick setzen wuerde, an genau ihrer Stelle; um eine Note ein Rahmen. Der Wert steht auf
+   einem Schild ueber der Zeile, unter dem Lineal darunter, und bleibt am Rand im Raster. */
+.seq-step-schatten { position:absolute; left:0; top:0; box-sizing:border-box; width:var(--seq-step-breite); height:24px; pointer-events:none; }
+.seq-step-schatten::before { content:''; position:absolute; left:var(--l-x,1.5px); top:var(--l-y,6px); width:var(--l-b,28px); height:var(--l-h,14px); border-radius:1.5px; background:color-mix(in srgb,var(--seq-step-farbe) 45%,transparent); }
+.seq-step-schatten[data-belegt="true"]::before { inset:1px 1px 2px; width:auto; height:auto; background:none; box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--schrift) 70%,transparent); }
+.seq-step-schild { position:absolute; left:50%; bottom:calc(100% + 1px); transform:translateX(-50%); padding:0 6px; border-radius:2px; background:var(--blase); box-shadow:0 0 0 1px var(--fuge,var(--rand)),0 2px 6px rgb(0 0 0/.18); color:var(--schrift); font:600 var(--t-s)/17px var(--schrift-platte,var(--zahl)); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.seq-step-schild[data-seite="unten"] { bottom:auto; top:calc(100% + 1px); }
+.seq-step-schild[data-rand="links"] { left:1px; transform:none; }
+.seq-step-schild[data-rand="rechts"] { left:auto; right:1px; transform:none; }
+/* Der Wert an der Hand (Pegel, Anschlag, Ziel einer Kopie). */
+.seq-step-hand { position:fixed; left:0; top:0; z-index:200; display:grid; justify-items:start; padding:5px 12px 6px; border-radius:var(--radius); background:color-mix(in srgb,var(--erhoben-hoch) 94%,transparent); color:var(--schrift); box-shadow:0 8px 24px rgb(0 0 0/.45),inset 0 1px 0 color-mix(in srgb,#fff 9%,transparent); pointer-events:none; white-space:nowrap; }
+.seq-step-hand b { font:700 22px/1.1 var(--zahl); font-variant-numeric:tabular-nums; }
+.seq-step-hand span { font-size:var(--t-xs); color:var(--gedaempft); }
+
+/* Der Zeilenkopf liegt durchsichtig ueber dem Bild: Farbe, Klammer und Pegelbalken malt die Leinwand. */
+.seq-step-koerper { position:sticky; left:0; z-index:3; box-sizing:border-box; width:var(--seq-step-kopf); touch-action:none; }
+.seq-schrittraster[data-quer="true"] .seq-step-kanal { background:var(--seq-glas); }
+.seq-step-zeile { --seq-step-farbe:var(--familie-trommeln-bogen); box-sizing:border-box; height:24px; }
+.seq-step-kanal { position:relative; display:flex; align-items:center; gap:0; box-sizing:border-box; height:100%; padding:0 4px 0 8px; }
+.seq-step-zeile[data-geraet] .seq-step-kanal { padding-left:8px; }
+.seq-step-zeile[data-geraet][data-allein="false"] .seq-step-kanal { padding-left:20px; }
+.seq-schrittraster .seq-step-kanal button { box-sizing:border-box; min-width:0; min-height:0; margin:0; border:0; background:transparent; color:var(--gedaempft); cursor:pointer; }
+.seq-schrittraster .seq-step-kanal :is(.seq-step-hoeren,.seq-step-stumm,.seq-step-solo,.seq-step-piano) { display:grid; place-items:center; flex:none; width:18px; height:18px; padding:0; border-radius:2px; }
+.seq-schrittraster .seq-step-kanal .seq-step-hoeren { position:relative; width:22px; height:22px; color:var(--gedaempft); touch-action:none; }
+/* Stumm und Solo als Buchstaben, wie an jedem Pult. */
+.seq-schrittraster .seq-step-kanal :is(.seq-step-stumm,.seq-step-solo) { margin-left:2px; font:600 var(--t-xs)/18px var(--schrift-platte,var(--zahl)); }
+.seq-step-kanal :is(.seq-step-stumm,.seq-step-solo) { touch-action:none; }
+.seq-step-kanal :is(.seq-step-stumm,.seq-step-solo) > .sym { display:none; }
+.seq-step-stumm::before { content:'M'; } .seq-step-solo::before { content:'S'; }
+/* Was an dieser Spur faehrt: Die Leinwand malt die Fahrt in klein, der Knopf liegt durchsichtig darueber (FAHRT_VOR_PEGEL_PX). */
+.seq-schrittraster .seq-step-kanal .seq-step-fahrt { flex:none; width:18px; height:18px; margin-left:-4px; padding:0; border-radius:2px; }
+.seq-schrittraster .seq-step-kanal .seq-step-fahrt[data-gruppe] { margin-left:0; }
+.seq-schrittraster .seq-step-kanal .seq-step-name { flex:1; min-width:0; height:22px; padding:0 4px; border-radius:2px; color:var(--schrift); text-align:left; }
+.seq-step-instrument { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--t-m); font-weight:450; line-height:22px; }
+.seq-step-zeile[data-gewaehlt="true"] .seq-step-instrument { font-weight:600; }
+/* Eine Spur ohne Note in diesem Muster tritt zurueck; unter der Hand, im Fokus und gewaehlt steht sie voll da. */
+.seq-schrittraster .seq-step-zeile[data-leer="true"]:not([data-gewaehlt="true"],:hover,:focus-within) :is(.seq-step-instrument,.seq-gruppe-titel) { color:var(--gedaempft); }
+.seq-schrittraster .seq-step-zeile[data-leer="true"]:not([data-gewaehlt="true"],:hover,:focus-within) :is(.seq-step-hoeren > svg,.seq-gruppe-plakette,.seq-step-stumm:not([aria-pressed="true"]),.seq-step-solo:not([aria-pressed="true"])) { opacity:.72; }
+.seq-step-zeile[data-hoerbar="false"] .seq-step-hoeren { opacity:.55; }
+.seq-schrittraster .seq-step-zeile[data-hoerbar="false"] :is(.seq-step-instrument,.seq-gruppe-titel) { color:var(--gedaempft); }
+.seq-trommelbild { fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+/* Der Name hat Vorrang: Rechts von ihm stehen nur feste Spalten, nichts liegt ueber ihm. Die zwei letzten Plaetze
+   sind die Tuer der Zeile (Geraetefront, sonst Noten) und ihr Menue; ihre Zeichen kommen unter dem Zeiger, mit dem
+   Fokus und in der gewaehlten Zeile. */
+.seq-step-tueren { display:flex; align-items:center; flex:none; width:36px; margin-left:4px; }
+.seq-step-tueren .sym { opacity:0; }
+.seq-step-zeile[data-gewaehlt="true"] .seq-step-tueren .sym { opacity:.7; }
+.seq-step-zeile:is(:hover,:focus-within) .seq-step-tueren .sym { opacity:1; }
+.seq-schrittraster .seq-step-kanal button:hover:not(:disabled) { background:color-mix(in srgb,var(--schrift) 10%,transparent); color:var(--schrift); }
+/* Gedrueckt gewinnt ueber den Schwebeton: Unter dem Zeiger bleibt Stumm rot und Solo bernstein. */
+.seq-schrittraster .seq-step-kanal button.seq-step-stumm[aria-pressed="true"] { background:var(--schlecht); color:var(--auf-signal); }
+.seq-schrittraster .seq-step-kanal button.seq-step-solo[aria-pressed="true"] { background:var(--live); color:var(--auf-signal); }
+.seq-step-pegel { flex:none; align-self:stretch; width:var(--seq-pegel,42px); margin-left:6px; border-radius:2px; cursor:ew-resize; touch-action:none; }
+/* Der Klanghinweis sitzt an der Ecke des Spurbilds; Fehler (die Spur bleibt still) in --schlecht. */
+.seq-step-hinweis { position:absolute; right:-3px; bottom:-1px; display:grid; place-items:center; width:12px; height:12px; pointer-events:none; }
+.seq-step-hinweis:not([data-art="fehler"],[data-art="hinweis"]) { display:none; }
+.seq-step-hinweis[data-art="fehler"] { color:var(--schlecht); }
+.seq-step-hinweis[data-art="hinweis"] { color:var(--live); }
+
+/* Der Abspielkopf: eine feine Linie in Bernstein mit Fahne im Lineal; bewegt nur ueber transform. */
+.seq-step-lauf { position:absolute; left:var(--seq-step-kopf); top:0; bottom:var(--seq-step-fuss,0px); width:2px; margin-left:-1px; background:var(--live); pointer-events:none; z-index:2; will-change:transform; }
+/* Die Perlen der Fahrten haengen am Kopf: Er traegt sie, gemalt wird nur ihre Hoehe. Breite wie PERLEN_B in seq-rackbild.js. */
+.seq-step-perlen { position:absolute; left:-5px; width:12px; }
+/* Der Startpunkt: Fuenfeck oben im Lineal, gestrichelte Linie ueber die Zeilen, in --gut - der Abspielkopf ist eine
+   durchgezogene Linie in --live. --seq-step-start ist die Spalte auf der gezeigten Seite; die Spaltenbreite rechnet
+   das CSS. Der Knopf "Anfang" in der Ecke ist in seq-notenraster.css gestaltet (eine Regel fuer beide). */
+.seq-step-startmarke { position:absolute; left:var(--seq-step-kopf); top:0; width:9px; height:13px; margin-left:-4.5px; background:var(--gut); clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%); pointer-events:none; transform:translateX(calc(var(--seq-step-start,0) * var(--seq-step-breite))); }
+.seq-step-startlinie { position:absolute; left:var(--seq-step-kopf); top:0; bottom:var(--seq-step-fuss,0px); width:2px; background:repeating-linear-gradient(to bottom,var(--gut) 0 6px,transparent 6px 11px); pointer-events:none; z-index:2; transform:translateX(calc(var(--seq-step-start,0) * var(--seq-step-breite))); }
+.seq-schrittraster .seq-step-ecke > button.seq-start-anfang { height:18px; margin-left:4px; padding:0 5px; }
+/* "Nur, was spielt": Zeichen und Zahl. Steht "Anfang" daneben, weicht die Zahl. */
+.seq-schrittraster .seq-step-ecke > button.seq-step-nur { display:inline-flex; align-items:center; gap:3px; flex:none; height:22px; min-height:22px; margin:0 0 0 2px; padding:0 5px; border:0; border-radius:2px; background:transparent; box-shadow:none; color:var(--gedaempft); font:var(--t-s)/22px var(--schrift-platte,var(--zahl)); font-variant-numeric:tabular-nums; cursor:pointer; }
+.seq-schrittraster .seq-step-ecke > button.seq-step-nur:hover { background:var(--taste,var(--erhoben)); color:var(--schrift); }
+.seq-schrittraster .seq-step-ecke > button.seq-step-nur[aria-pressed="true"] { background:var(--taste-an); color:var(--taste-schrift); }
+.seq-step-ecke:has(> .seq-start-anfang:not([hidden])) .seq-step-nurzahl { display:none; }
+/* Eine Zeile unter dem Raster, nur solange etwas nicht geht; was von selbst vorbeigeht, hoeren nur Vorleser. */
+.seq-step-stand { flex:none; margin:0; padding:3px 12px; overflow:hidden; color:var(--gedaempft); font-size:var(--t-s); line-height:16px; text-overflow:ellipsis; white-space:nowrap; }
+.seq-step-stand:empty { padding:0; }
+.seq-step-stand[data-beilaeufig="true"] { position:absolute; width:1px; height:1px; padding:0; clip-path:inset(50%); }
+/* Unter der letzten Spur: links die naechste Spur, rechts der Anfang eines leeren Musters. */
+.seq-step-tabelle { --seq-step-fuss:30px; }
+.seq-step-tabelle:not(:has(> .seq-step-fuss:not([hidden]))) { --seq-step-fuss:0px; }
+.seq-step-fuss { display:flex; align-items:center; box-sizing:border-box; height:var(--seq-step-fuss); }
+/* Ein leeres Muster zeigt seinen Anfang immer: Bei vielen Spuren laege die Zeile sonst weit unter dem Bild. */
+.seq-step-fuss:has(> .seq-step-leer:not([hidden])) { position:sticky; bottom:0; z-index:4; background:var(--platte,var(--karte)); box-shadow:0 -1px 0 var(--fuge,var(--rand)); }
+.seq-step-fuss[hidden], .seq-step-fuss > .seq-step-leer[hidden], .seq-step-arten[hidden] { display:none; }
+.seq-step-fusskopf { position:sticky; left:0; z-index:3; display:flex; align-items:center; gap:6px; flex:none; box-sizing:border-box; width:var(--seq-step-kopf); padding:0 8px; }
+.seq-step-arten { display:inline-flex; align-items:center; }
+.seq-step-leer { display:flex; align-items:center; gap:4px; min-width:0; }
+.seq-schrittraster .seq-step-fuss button { display:inline-flex; align-items:center; gap:6px; flex:none; box-sizing:border-box; width:auto; min-width:26px; height:24px; min-height:0; margin:0; padding:0 8px; border:0; border-radius:2px; background:transparent; color:var(--gedaempft); font:inherit; font-size:var(--t-m); font-weight:600; line-height:24px; white-space:nowrap; cursor:pointer; }
+.seq-schrittraster .seq-step-fuss button.seq-step-dazu { padding:0 8px 0 3px; color:var(--schrift); }
+.seq-schrittraster .seq-step-fuss button.seq-step-art { justify-content:center; width:28px; padding:0; color:color-mix(in oklab,var(--seq-step-farbe,var(--schrift)) 78%,var(--schrift)); }
+.seq-schrittraster .seq-step-leer button { padding:0 10px 0 8px; box-shadow:inset 0 0 0 1px var(--rand); background:var(--karte); color:var(--schrift); }
+.seq-schrittraster .seq-step-leer button + button { margin-left:4px; }
+.seq-schrittraster .seq-step-fuss button:hover { background:color-mix(in srgb,var(--schrift) 10%,transparent); color:var(--schrift); }
+.seq-schrittraster .seq-step-fuss button[hidden] { display:none; }
+.seq-step-viewport:focus-visible, .seq-schrittraster button:focus-visible, .seq-step-pegel:focus-visible { outline:var(--fokus); outline-offset:-2px; }
+.seq-schrittraster button:disabled { cursor:default; }
+.seq-step-band button:disabled { opacity:var(--gesperrt); }
+.seq-arbeitsplatz .seq-schrittraster[data-virtual="true"] .seq-step-viewport { overflow:auto; }
+
+/* ── Beatgeraete im Rack: Klappe, Bild, Name, Spurzahl, Fenster und Menue; daneben malt die Leinwand den
+   Fingerabdruck des Geraets. ── */
+.seq-schrittraster .seq-step-kanal .seq-gruppe-klappe { display:inline-flex; align-items:center; gap:2px; flex:none; height:22px; padding:0 2px 0 0; border-radius:2px; color:var(--schrift); }
+.seq-gruppe-pfeil { display:grid; place-items:center; width:12px; color:var(--gedaempft); }
+.seq-gruppe-plakette { display:grid; place-items:center; width:18px; height:18px; color:var(--gedaempft); }
+.seq-gruppe-name { display:flex; align-items:center; gap:6px; flex:1; min-width:0; padding-left:4px; }
+.seq-gruppe-name > .seq-gruppe-titel { flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--t-m); font-weight:600; }
+.seq-gruppe-zahl { flex:none; color:var(--gedaempft); font:600 var(--t-xs) var(--zahl); }
+/* Das Namensfeld liegt genau auf seiner Zeile: `index.css` gibt jedem Textfeld 32 px und einen Ring, und eine bloße Klasse verliert dagegen. */
+.seq-schrittraster input.seq-gruppe-namensfeld { flex:1; width:auto; min-width:0; height:22px; min-height:0; padding:0 4px; border:0; border-radius:2px; background:var(--taste-hell); color:var(--schrift); font-size:var(--t-m); }
+.seq-schrittraster input.seq-gruppe-namensfeld:is(:focus,:focus-visible) { outline:none; box-shadow:inset 0 0 0 1px var(--signal); }
+.seq-schrittraster .seq-gruppe-name > input.seq-gruppe-namensfeld { margin-left:-4px; font-weight:600; }
+.seq-schrittraster .seq-step-kanal :is(.seq-gruppe-fenster,.seq-gruppe-menue,.seq-spur-menue) { display:grid; place-items:center; flex:none; width:18px; height:22px; padding:0; border-radius:2px; color:var(--gedaempft); }
+@media (prefers-reduced-motion:reduce) { .seq-step-kanal .sym { transition:none; } }
+
+/* ── Gestenkarte */
+/* Der Baustein der Pult-Kuerzelkarte (.kuerzel-karte, .kuerzel-kopf in index.css) als <dialog>: Der Browser gibt dem
+   Dialog Schriftfarbe und Hoechstmasse; die Karte setzt ihre eigenen. Hoeher als 80vh, damit bei 1366 x 768 alle drei
+   Spalten ohne Rollen stehen. */
+dialog.seq-gestenkarte { box-sizing:border-box; width:min(calc(100vw - 32px),960px); max-width:none; max-height:calc(100dvh - 32px); margin:auto; color:var(--schrift); }
+dialog.seq-gestenkarte::backdrop { background:color-mix(in srgb,var(--grund) 84%,transparent); }
+.seq-gestenkarte-zu { display:inline-grid; place-items:center; box-sizing:border-box; width:32px; min-width:32px; height:32px; padding:0; }
+.seq-gesten-spalten { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--s5); margin-top:var(--s3); }
+.seq-gesten-kopf { display:flex; align-items:center; gap:var(--s2); box-sizing:border-box; height:32px; margin:0 0 var(--s2); border-bottom:1px solid var(--rand-stark); font-size:var(--t-l); font-weight:700; }
+/* Die mittlere Spalte wechselt den Bereich: ein Zeichen je Bereich, der gewaehlte mit Namen und Strich (wie die Reiter des
+   Docks). Alle Listen liegen in derselben Zelle uebereinander, darum springt die Karte beim Wechseln nicht. */
+.seq-gesten-reiter { display:flex; align-items:stretch; box-sizing:border-box; height:32px; margin:0 0 var(--s2); border-bottom:1px solid var(--rand-stark); }
+.seq-gesten-knopf { display:inline-flex; align-items:center; justify-content:center; gap:var(--s2); min-width:30px; padding:0 6px; border:0; border-radius:0; background:transparent; color:var(--gedaempft); font:inherit; font-size:var(--t-l); font-weight:700; cursor:pointer; }
+.seq-gesten-knopf:hover { color:var(--schrift); }
+.seq-gesten-knopf > span { display:none; }
+.seq-gesten-knopf[aria-selected="true"] { padding:0 10px; color:var(--schrift); background:var(--taste); box-shadow:inset 0 2px 0 var(--signal); }
+.seq-gesten-knopf[aria-selected="true"] > span { display:inline; }
+.seq-gesten-knopf:focus-visible { outline:2px solid var(--signal); outline-offset:-3px; }
+.seq-gesten-stapel { display:grid; }
+.seq-gesten-fach { grid-area:1/1; visibility:hidden; }
+.seq-gesten-fach[data-vorn="true"] { visibility:visible; }
+.seq-gesten-liste { display:grid; gap:2px; margin:0; padding:0; list-style:none; }
+.seq-geste { display:grid; grid-template-columns:16px minmax(0,1fr) auto; align-items:center; column-gap:var(--s2); min-height:26px; }
+.seq-geste > .sym { color:var(--gedaempft); }
+.seq-geste-wort { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--t-m); }
+.seq-geste-wie { display:flex; align-items:center; justify-content:flex-end; gap:3px; white-space:nowrap; font-size:var(--t-s); }
+.seq-geste-maus { padding-left:2px; color:var(--schrift); }
+.seq-geste-oder { padding:0 2px; color:var(--gedaempft); }
+/* Eine Taste als Kappe; was die Maus tut, steht daneben ohne Rahmen. */
+.seq-geste kbd { box-sizing:border-box; min-width:20px; height:20px; padding:0 5px; font:600 var(--t-s)/18px var(--zahl); text-align:center; color:var(--schrift); background:var(--erhoben); border:1px solid var(--rand-stark); border-radius:var(--radius-xs); }
+@media (max-width:720px) { .seq-gesten-spalten { grid-template-columns:1fr; } }
+
+/* ── Kopf und Einstiege */
+/* Export im ersten Kopfband: dieselbe Bauart wie die Projektknoepfe (Symbol und Kurzwort, unter 1700 px nur das
+   Symbol, der Satz in aria-label und title). Der Zustand steht am Knopf: verbindet in --live, haken in --gut,
+   warnung in --schlecht - Farbe und Bild. */
+.seq-export-platz { position:relative; display:inline-flex; flex:none; }
+.seq-werkleiste .seq-export-kopf { width:auto; flex:none; min-height:32px; white-space:nowrap; }
+.seq-werkleiste .seq-export-kopf[data-zustand="verbindet"] { color:var(--live); }
+.seq-werkleiste .seq-export-kopf[data-zustand="haken"] { color:var(--gut); border-color:var(--gut); }
+.seq-werkleiste .seq-export-kopf[data-zustand="warnung"] { color:var(--schlecht); border-color:var(--schlecht); }
+@media (max-width:1699px) {
+  .seq-werkleiste .seq-export-kopf { min-width:32px; padding-inline:7px; }
+  .seq-werkleiste .seq-export-kopf > span { display:none; }
+  /* Platz fuer den Export, damit Zeile 1 bei 1366 px einzeilig bleibt (48 px): "Ausgabe" steht als Lautsprecher und
+     Auswahl ("Summe", "Deck A"); das Wort bleibt Name des Felds fuer Vorleser. Es trennt zugleich den Klangweg im Kopf
+     vom Reiter "Ausgeben" (Datei), zwei Woerter mit einem Stamm. */
+  .seq-werkleiste .seq-ausgabe > span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+}
+/* Die Ueberlage nach dem Export liegt wie "Fassungen" ueber dem Arbeitsraum und verschiebt nichts; rechtsbuendig
+   unter dem Knopf, damit sie im Fenster bleibt. Bild und Text fluchten: haken und decks in der ersten Spalte. */
+.seq-export-ueberlage { position:absolute; top:calc(100% + 6px); right:0; z-index:40; display:grid; gap:8px; box-sizing:border-box;
+  width:max-content; min-width:240px; max-width:min(560px,calc(100vw - 32px)); padding:10px 12px; background:var(--karte); color:var(--schrift);
+  border:1px solid var(--rand-stark); border-radius:var(--radius); box-shadow:var(--schatten-l); }
+.seq-export-ueberlage[hidden] { display:none; }
+.seq-export-zeile { display:flex; align-items:center; gap:8px; margin:0; font-size:var(--t-m); line-height:1.3; }
+.seq-export-ueberlage[data-art="gut"] .seq-export-zeile > .sym { flex:none; color:var(--gut); }
+.seq-export-ueberlage[data-art="warnung"] .seq-export-zeile > .sym { flex:none; color:var(--schlecht); }
+.seq-export-text { min-width:0; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.seq-export-decks { display:flex; align-items:center; gap:6px; }
+.seq-export-decksbild { flex:none; margin-right:2px; color:var(--gedaempft); }
+.seq-export-plakette[data-rueckfrage="true"] { color:var(--schlecht); border-color:var(--schlecht); }
+.seq-export-plakette[data-geladen="true"] { border-color:var(--gut); box-shadow:0 0 0 1px var(--gut); }
+/* Die Einstiege in die Objektkarte: Objektbild, Kurzwort, `mehr` gedaempft dahinter. */
+.seq-arbeitsplatz .seq-objektknopf.seq-symbolknopf { gap:4px; }
+.seq-arbeitsplatz .seq-objektknopf > .sym:last-child { color:var(--gedaempft); }
+/* Mitlaufen als Kipper (40 x 24, label.schalter aus index.css): das Bild liegt in der freien Bahnhaelfte - aus rechts
+   in --gedaempft, an links in --auf-signal. An/aus sagt die Lage des Knopfs, nie die Farbe allein. */
+.seq-mitlaufen.schalter { position:relative; display:inline-flex; gap:0; min-height:24px; }
+.seq-mitlaufen.schalter > .sym { position:absolute; top:4px; left:20px; color:var(--gedaempft); pointer-events:none;
+  transition:left var(--uebergang), color var(--uebergang); }
+.seq-mitlaufen.schalter:has(> input:checked) > .sym { left:4px; color:var(--auf-signal); }
+@media (prefers-reduced-motion:reduce) { .seq-mitlaufen.schalter > .sym { transition:none; } }
+/* Spurkontext: Bild `ansicht` und die Spurnummer. */
+.seq-navigationsleiste .seq-spurkontext { display:inline-flex; align-items:center; gap:4px; flex:none; padding-inline:8px;
+  font-family:var(--zahl); white-space:nowrap; }
+.seq-step-zelle[data-gewaehlt="true"] { outline:1.5px solid var(--schrift); outline-offset:-1px; z-index:1; }
+.seq-karte-kopf :is(.seq-karte-zoom,.knopf)[hidden] { display:none; }

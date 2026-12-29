@@ -1,0 +1,269 @@
+/* Der Reiter „Ideen“: Tonkreis · Akkorde · Arpeggio · Umwandeln auf einer Platte. Vier Felder, dazwischen je eine Fuge. */
+.nt {
+  /* Auf dem Glas. `--nt-farbe` und `--nt-farbe-platte` setzt der Reiter aus der Familie der gewählten Spur. */
+  --nt-tinte: 216, 210, 195;
+  --nt-farbe: var(--display-signal);
+  --nt-jetzt: var(--display-live);
+  --nt-display: var(--display);
+  /* Auf der Platte. */
+  --nt-farbe-platte: var(--schrift);
+  --nt-jetzt-platte: var(--live);
+  --nt-weiss: #77736a;
+  --nt-schwarz: #0c0c0b;
+  --nt-tastenrand: transparent;
+  --nt-hoch: color-mix(in srgb, var(--schrift) 8%, transparent);
+  --nt-hoeher: color-mix(in srgb, var(--schrift) 14%, transparent);
+  --nt-an: color-mix(in srgb, var(--schrift) 84%, transparent);
+  --nt-druck: Bahnschrift, "Segoe UI", sans-serif;
+  /* So breit ist im Notenbild der Rand mit den Namen; Folge, Reihe und Fuß beginnen dort. */
+  --nt-rand: 30px;
+  container: nt / size;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 264px 264px minmax(380px, 1fr) 96px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-thema="hell"] .nt { --nt-weiss: #fbfaf6; --nt-schwarz: #35322d; --nt-tastenrand: rgba(44, 42, 38, 0.42); }
+.nt > section { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; box-sizing: border-box; }
+.nt > section + section { border-left: 1px solid var(--fuge, rgba(0, 0, 0, 0.5)); box-shadow: inset 1px 0 0 var(--fuge-licht, rgba(255, 255, 255, 0.04)); }
+.nt p { margin: 0; }
+.nt [hidden] { display: none; }
+.nt-zeile { display: flex; align-items: center; gap: 6px; min-width: 0; flex: none; }
+.nt-wort { font: 400 11px/1 var(--nt-druck); color: var(--gedaempft); white-space: nowrap; }
+
+/* ── Tasten, Auswahl, Zahlenfeld: alle 22 px hoch ── */
+.nt-taste {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 22px; min-height: 22px; min-width: 24px; padding: 0 8px; box-sizing: border-box;
+  border: 0; border-radius: 3px; background: var(--nt-hoch); box-shadow: none;
+  color: var(--schrift); font: 400 12px/1 var(--nt-druck); cursor: pointer; white-space: nowrap;
+}
+.nt-taste:hover:not(:disabled) { background: var(--nt-hoeher); }
+.nt-taste:active:not(:disabled) { background: transparent; }
+.nt :is(.nt-taste, .nt-wahl):focus-visible, .nt-feld:focus-within:has(:focus-visible), .nt-malkasten:has(.nt-mal:focus-visible) { outline: var(--fokus); outline-offset: 1px; }
+.nt-taste:disabled { color: var(--gedaempft); opacity: var(--gesperrt); cursor: not-allowed; }
+.nt-taste:is([aria-pressed="true"], [aria-checked="true"]):not(:disabled) { background: var(--nt-an); color: var(--karte); }
+.nt-klein { padding: 0 5px; }
+.nt-segment { display: inline-flex; gap: 1px; flex: none; }
+.nt-segment > .nt-taste { border-radius: 0; padding: 0 5px; }
+.nt-segment > .nt-taste:first-child { border-radius: 3px 0 0 3px; }
+.nt-segment > .nt-taste:last-child { border-radius: 0 3px 3px 0; }
+/* Der allgemeine Auswahlstil zieht jedes `select` auf volle Breite und 32 px; hier ist ein Feld so breit wie sein Wort. */
+.nt select.nt-wahl {
+  flex: none; width: auto; height: 22px; min-height: 22px; min-width: 0; max-width: 100%; padding: 0 20px 0 7px; box-sizing: border-box;
+  border: 0; border-radius: 3px; background-color: var(--nt-hoch); box-shadow: none; color: var(--schrift); font: 400 12px/1 var(--nt-druck); cursor: pointer;
+  background-size: 4px 4px; background-position: right 10px center, right 6px center;
+}
+.nt select.nt-wahl:hover { background-color: var(--nt-hoeher); }
+.nt-wahl option { background: var(--karte); color: var(--schrift); }
+.nt-feld {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: 0 0 auto; min-width: 74px;
+  height: 22px; padding: 0 2px; box-sizing: border-box; overflow: hidden; touch-action: none;
+}
+.nt-feld::before, .nt-feld::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; background: color-mix(in srgb, var(--schrift) 16%, transparent); }
+.nt-feld::after { height: 2px; background: var(--nt-farbe-platte); transform: scaleX(var(--anteil, 0)); transform-origin: left; }
+.nt-feldwert { font: 500 12px/1 var(--nt-druck); font-variant-numeric: tabular-nums; color: var(--schrift); white-space: nowrap; }
+.nt-feld > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ns-resize; }
+.nt-feld[data-zu="true"] { opacity: 0.4; }
+.nt-feld[data-zu="true"] > input { cursor: default; }
+
+/* ── Tonkreis ── */
+.nt-kreis { flex: 1 1 0; min-height: 140px; width: 100%; max-height: 340px; }
+.nt-kreis-mulde { fill: var(--nt-display); }
+.nt-ton { cursor: pointer; outline: none; }
+.nt-ton-flaeche { fill: rgba(var(--nt-tinte), 0.05); }
+.nt-ton[data-lage="drin"] .nt-ton-flaeche { fill: color-mix(in srgb, var(--nt-farbe) 24%, transparent); }
+.nt-ton[data-lage="grund"] .nt-ton-flaeche { fill: var(--nt-farbe); }
+.nt-ton:hover .nt-ton-flaeche { fill: color-mix(in srgb, var(--nt-farbe) 42%, transparent); }
+.nt-ton[data-lage="grund"]:hover .nt-ton-flaeche { fill: var(--nt-farbe); }
+.nt-ton:focus-visible .nt-ton-flaeche { stroke: rgb(var(--nt-tinte)); stroke-width: 2; }
+.nt-ton-licht { fill: var(--nt-jetzt); opacity: 0; transition: opacity 0.2s ease-out; pointer-events: none; }
+.nt-ton[data-klingt="true"] .nt-ton-licht { opacity: 1; transition: none; }
+.nt-ton-wort { fill: rgba(var(--nt-tinte), 0.5); font: 400 12.5px var(--nt-druck); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.nt-ton[data-lage="drin"] .nt-ton-wort { fill: rgba(var(--nt-tinte), 0.95); }
+.nt-ton[data-lage="grund"] .nt-ton-wort, .nt-ton[data-klingt="true"] .nt-ton-wort { fill: var(--nt-display); font-weight: 600; }
+.nt-ton-balken { fill: rgba(var(--nt-tinte), 0.22); }
+.nt-ton-balken[data-drin="true"] { fill: rgba(var(--nt-tinte), 0.6); }
+.nt-kreis-form { fill: color-mix(in srgb, var(--nt-farbe) 13%, transparent); stroke: var(--nt-farbe); stroke-width: 1.4; stroke-linejoin: round; pointer-events: none; }
+.nt-kreis-ecken { fill: var(--nt-farbe); pointer-events: none; }
+.nt-kreis-mitte { fill: var(--nt-display); pointer-events: none; }
+.nt-kreis-name { fill: rgb(var(--nt-tinte)); font: 500 28px var(--nt-druck); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.nt-kreis-leiter { fill: rgba(var(--nt-tinte), 0.62); font: 400 11px var(--nt-druck); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.nt-ton-spalte .nt-zeile { justify-content: center; }
+
+/* ── Akkorde: jede Kachel zeigt ihren Griff auf der Klaviatur ── */
+.nt-kacheln { flex: 1; min-height: 0; display: grid; grid-template: repeat(4, minmax(0, 1fr)) / 1fr 1fr; gap: 1px; background: var(--fuge, rgba(0, 0, 0, 0.5)); border-radius: 3px; overflow: hidden; }
+.nt .nt-kachel { position: relative; display: grid; grid-template: auto auto / 1fr auto; align-content: center; align-items: baseline; gap: 5px 4px; height: auto; min-height: 0; padding: 4px 8px; border-radius: 0; background: var(--karte); }
+.nt .nt-kachel:hover:not(:disabled) { background: color-mix(in srgb, var(--schrift) 7%, var(--karte)); }
+.nt .nt-kachel[aria-pressed="true"]:not(:disabled) { background: color-mix(in srgb, var(--schrift) 12%, var(--karte)); color: var(--schrift); }
+.nt-kachel[aria-pressed="true"]::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--nt-farbe-platte); }
+.nt-kachelname { font: 500 15px/1 var(--nt-druck); justify-self: start; }
+.nt-kachelstufe { grid-area: 1 / 2; font: 400 10.5px/1 var(--nt-druck); color: var(--gedaempft); }
+.nt-klaviatur { grid-area: 2 / 1 / 3 / 3; width: 100%; height: 26px; display: block; }
+.nt-weiss { fill: var(--nt-weiss); stroke: var(--nt-tastenrand); stroke-width: 0.5; }
+.nt-schwarz { fill: var(--nt-schwarz); }
+.nt-klaviatur .nt-an { fill: var(--nt-farbe-platte); stroke: none; }
+.nt-klaviatur .nt-an.nt-schwarz { stroke: var(--nt-schwarz); stroke-width: 0.9; }
+.nt-kachel[data-klingt="true"] .nt-an { fill: var(--nt-jetzt-platte); }
+.nt-akkord-spalte .nt-zeile { justify-content: space-between; }
+
+/* ── Arpeggio ── */
+.nt-kopf { gap: 14px; }
+/* Die Form „Chorsatz“: Wo sonst Rate und Umfang stehen, wählt man, welche Stimmen auf dieser Spur singen. */
+.nt-chorfeld { display: flex; align-items: center; gap: 10px; flex: 0 1 auto; min-width: 0; }
+.nt-chorfeld .nt-wuerfeln { flex: 0 1 auto; justify-content: flex-start; overflow: hidden; }
+.nt .nt-stimmtaste { min-width: 26px; font-weight: 500; }
+/* „Andere Folge“ steht im Rand der Tonnamen, die Leiste beginnt mit dem Notenbild: Jeder Akkord liegt genau über seinem Takt. */
+.nt-folgezeile > .nt-klein { width: calc(var(--nt-rand) - 6px); flex: none; padding: 0; }
+.nt-folge { flex: 1; min-width: 0; display: flex; gap: 1px; }
+.nt-stelle { position: relative; flex: 1 1 0; min-width: 0; padding: 0 2px; border-radius: 0; font-weight: 500; overflow: hidden; }
+/* Ab siebzehn Takten steht ein Akkord nur dort, wo er beginnt, und darf über die Takte ragen, die er weiterklingt. */
+.nt-folge[data-dicht="true"] > .nt-stelle { justify-content: flex-start; padding: 0 0 0 3px; overflow: visible; }
+.nt-folge[data-dicht="true"] > .nt-stelle:not(:empty) { z-index: 1; }
+.nt-stelle:first-child { border-radius: 3px 0 0 3px; }
+.nt-stelle:last-child { border-radius: 0 3px 3px 0; }
+.nt-stelle[data-vermutet="true"] { font-weight: 400; color: var(--gedaempft); }
+.nt-stelle:is([aria-selected="true"], [data-mit="true"]) { background: var(--nt-hoeher); box-shadow: inset 0 -2px 0 var(--nt-farbe-platte); }
+.nt-stelle[data-klingt="true"]::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: var(--nt-jetzt-platte); }
+.nt-display { position: relative; background: var(--nt-display); border-radius: 2px; overflow: hidden; }
+.nt-bildkasten { flex: 1 1 0; min-height: 60px; }
+.nt-display > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.nt-notenbild { cursor: pointer; }
+.nt[data-gilt="false"]:not([data-stueck="true"]) .nt-notenbild { opacity: 0.8; }
+.nt-malzeile, .nt-linienzeile, .nt-dateizeile { height: 54px; }
+/* Die Form „Linie“: ihre Griffe stehen, wo sonst die Malspur steht; die Akkordfolge gilt für sie nicht. */
+.nt-linienzeile { gap: 14px; }
+.nt-linienfelder { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-left: var(--nt-rand); }
+.nt :is(.nt-schloss, .nt-wuerfeln, .nt-vorher) { gap: 5px; padding: 0 8px; }
+.nt-schlosswort { font: inherit; }
+/* Die Form „Datei“: je Spur der Datei ein Bild auf dem Glas, die gewählte in der Farbe der Zielspur, darin der Ausschnitt. */
+.nt-dateizeile { align-items: stretch; }
+.nt-dateispuren { flex: 1; min-width: 0; margin-left: var(--nt-rand); display: flex; overflow: auto hidden; scrollbar-width: thin; scrollbar-color: rgba(var(--nt-tinte), 0.35) transparent; }
+.nt .nt-dateispur { position: relative; flex: 1 1 0; min-width: 40px; height: auto; padding: 0; border-radius: 0; background: transparent; container: dateispur / inline-size; }
+.nt .nt-dateispur + .nt-dateispur { border-left: 1px solid rgba(var(--nt-tinte), 0.16); }
+.nt .nt-dateispur:hover:not(:disabled) { background: rgba(var(--nt-tinte), 0.05); }
+.nt .nt-dateispur[aria-checked="true"]:not(:disabled) { background: rgba(var(--nt-tinte), 0.05); touch-action: none; }
+.nt-dateispuren[data-laenger="true"] .nt-dateispur[aria-checked="true"] { cursor: ew-resize; }
+.nt-dateispurname { position: absolute; inset: 4px 6px auto; font: 400 10px/1 var(--nt-druck); color: rgba(var(--nt-tinte), 0.66); text-align: left; overflow: hidden; text-overflow: ellipsis; }
+.nt-dateispur[aria-checked="true"] .nt-dateispurname { color: rgb(var(--nt-tinte)); }
+.nt-dateibild { position: absolute; inset: 0; width: 100%; height: 100%; padding: 16px 0 4px; box-sizing: border-box; overflow: visible; }
+.nt-dateinoten { fill: none; stroke: rgba(var(--nt-tinte), 0.5); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.nt-dateispur[aria-checked="true"] .nt-dateinoten { stroke: color-mix(in srgb, var(--nt-farbe) 46%, transparent); }
+.nt-dateispur[aria-checked="true"] .nt-dateidrin { stroke: var(--nt-farbe); }
+.nt-dateifenster { fill: color-mix(in srgb, var(--nt-farbe) 20%, transparent); }
+/* Viele Spuren: Der Name steht schmal und in zwei Zeilen, das Bild beginnt darunter. */
+@container dateispur (max-width: 62px) {
+  .nt-dateispurname { inset-inline: 3px; font-stretch: 80%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+  .nt-dateibild { padding-top: 26px; }
+}
+.nt-dateiwahl { flex: none; width: 168px; display: flex; flex-direction: column; justify-content: space-between; }
+.nt .nt-andere-datei { justify-content: flex-start; gap: 7px; min-width: 0; }
+.nt-dateiname { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.nt-dateiwahl .nt-zeile { justify-content: space-between; gap: 10px; }
+.nt-dateiwahl .nt-feld { flex: 1; }
+.nt[data-faellt="true"] .nt-bildkasten { outline: 2px solid var(--nt-farbe); outline-offset: -2px; }
+.nt-folgezeile[data-aus="true"] { opacity: 0.35; }
+.nt-malkasten { flex: 1; min-width: 120px; height: 100%; margin-left: var(--nt-rand); }
+.nt-malkasten[data-aus="true"] { opacity: 0.35; }
+.nt-mal { cursor: crosshair; touch-action: none; outline: none; }
+.nt-malwahl { display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; height: 100%; flex: none; }
+.nt-fuss { padding-left: var(--nt-rand); gap: 8px; }
+.nt-satz { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 12px/1.2 var(--nt-druck); color: var(--gedaempft); text-align: right; }
+.nt-satz[data-art="schlecht"] { color: var(--schlecht); }
+.nt .nt-uebernehmen:not(:disabled) { background: var(--nt-jetzt-platte); color: #14100a; font-weight: 500; }
+[data-thema="hell"] .nt .nt-uebernehmen:not(:disabled) { color: #fff; }
+.nt .nt-uebernehmen:hover:not(:disabled) { background: color-mix(in srgb, var(--nt-jetzt-platte) 88%, var(--schrift)); }
+
+/* ── Schlagspur: links sechzehn Figuren, im Bild der ganze Satz */
+.nt[data-art="schlag"] { --nt-rand: 78px; grid-template-columns: 528px minmax(380px, 1fr) 96px; }
+.nt-figuren { flex: 1; min-height: 0; display: grid; grid-template: 22px repeat(4, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--fuge, rgba(0, 0, 0, 0.5)); border-radius: 3px; overflow: hidden; }
+.nt-figurkopf { display: flex; align-items: center; gap: 6px; padding: 0 8px; background: var(--karte); color: var(--gedaempft); }
+.nt-figurkopf[data-passt="true"] { box-shadow: inset 0 -2px 0 var(--nt-farbe-platte); color: var(--schrift); }
+.nt-figurkopf[data-passt="true"] .nt-wort { color: var(--schrift); }
+.nt .nt-figur { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); align-items: stretch; justify-items: start; gap: 6px; height: auto; min-width: 0; min-height: 0; padding: 7px 8px 6px; border-radius: 0; background: var(--karte); }
+.nt .nt-figur:hover:not(:disabled) { background: color-mix(in srgb, var(--schrift) 7%, var(--karte)); }
+.nt .nt-figur[aria-pressed="true"]:not(:disabled) { background: color-mix(in srgb, var(--schrift) 12%, var(--karte)); color: var(--schrift); }
+.nt-figur[aria-pressed="true"]::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--nt-farbe-platte); }
+.nt-figurname { font: 500 12px/1 var(--nt-druck); }
+.nt-schlagbild { width: 100%; height: 100%; max-height: 34px; align-self: end; display: block; }
+.nt-schlag { fill: var(--nt-farbe-platte); }
+.nt-schlagpause { fill: color-mix(in srgb, var(--schrift) 34%, transparent); }
+.nt-schlagtakt { fill: color-mix(in srgb, var(--schrift) 18%, transparent); }
+.nt-schlagkopf { display: flex; align-items: center; gap: 14px; flex: none; }
+.nt[data-art="schlag"] .nt-wandelgitter { grid-template: repeat(7, minmax(0, 1fr)) / 1fr; }
+
+/* ── Aufbau: ein Glas über die ganze Breite, je Zutat eine Zeile. Links schaltet man, im Bild stellt man
+   Die Höhen der Zeilen stehen auch in `noten-aufbau.js` (`HOCH`, `KOPF`): Köpfe und Bild teilen sich dieselbe Teilung. */
+.nt.nt[data-form="aufbau"] { --na-schlag: var(--familie-trommeln-display); --na-bass: var(--familie-bass-display); --na-keil: var(--familie-uebergang-display); grid-template-columns: minmax(0, 1fr); }
+.nt[data-form="aufbau"] > section:not(.nt-aufbau), .nt:not([data-form="aufbau"]) > .nt-aufbau { display: none; }
+.nt > section.nt-aufbau { border-left: 0; box-shadow: none; }
+.na-formplatz { display: flex; flex: none; }
+.nt .na-laenge { min-width: 26px; font-variant-numeric: tabular-nums; }
+.na-tafel { flex: 1 1 0; min-height: 0; display: flex; gap: 12px; }
+.na-rezepte { flex: none; width: 164px; display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--fuge, rgba(0, 0, 0, 0.5)); border-radius: 3px; overflow: hidden; }
+.nt .na-rezept { position: relative; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); align-items: center; justify-content: stretch; justify-items: start; gap: 6px; height: auto; min-height: 0; padding: 9px 12px 8px 14px; border-radius: 0; background: var(--karte); }
+.nt .na-rezept:hover:not(:disabled) { background: color-mix(in srgb, var(--schrift) 7%, var(--karte)); }
+.nt .na-rezept[aria-pressed="true"]:not(:disabled) { background: color-mix(in srgb, var(--schrift) 12%, var(--karte)); color: var(--schrift); }
+.na-rezept[aria-pressed="true"]::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--schrift); }
+.na-rezeptname { font: 500 var(--t-s)/1 var(--nt-druck); }
+.na-rezeptbild { width: 100%; height: 100%; max-height: 40px; display: block; fill: none; stroke-width: 2; }
+.na-r-filter { stroke: var(--nt-farbe-platte); }
+.nt-aufbau[data-fahrt="auf"] .na-r-zu, .nt-aufbau:not([data-fahrt="auf"]) .na-r-auf { display: none; }
+.na-r-schlag { stroke: var(--familie-trommeln-bogen); }
+.na-r-keil { stroke: var(--familie-uebergang-bogen); stroke-linejoin: round; }
+.na-r-da { stroke: color-mix(in srgb, var(--schrift) 46%, transparent); }
+.na-r-linie { stroke: var(--schrift); }
+.na-glas { flex: 1 1 0; min-width: 0; display: flex; }
+.na-koepfe { flex: none; width: 168px; padding-top: 17px; box-sizing: border-box; display: grid; grid-template-rows: minmax(0, 3.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1.1fr) minmax(0, 1fr); }
+.nt .na-zutat { display: grid; grid-template: auto auto / 20px minmax(0, 1fr); align-content: center; align-items: center; justify-content: stretch; gap: 3px 10px; height: auto; min-height: 0; min-width: 0; padding: 0 10px 0 12px;
+  border-radius: 0; border-top: 1px solid rgba(var(--nt-tinte), 0.13); background: transparent; color: rgba(var(--nt-tinte), 0.5); text-align: left; }
+.nt .na-zutat:hover:not(:disabled) { background: rgba(var(--nt-tinte), 0.06); }
+.nt .na-zutat[aria-pressed="true"]:not(:disabled) { background: transparent; color: rgb(var(--nt-tinte)); box-shadow: inset 3px 0 0 var(--na-farbe, rgb(var(--nt-tinte))); }
+.nt .na-zutat[aria-pressed="true"]:hover:not(:disabled) { background: rgba(var(--nt-tinte), 0.06); }
+.na-zutat > svg { grid-row: 1 / 3; }
+.na-zutat[aria-pressed="true"] > svg { color: var(--na-farbe, currentColor); }
+.na-zutat[data-zutat="filter"] { --na-farbe: var(--nt-farbe); }
+.na-zutat:is([data-zutat="kick"], [data-zutat="wirbel"]) { --na-farbe: var(--na-schlag); }
+.na-zutat[data-zutat="bass"] { --na-farbe: var(--na-bass); }
+.na-zutat[data-zutat="anlauf"] { --na-farbe: var(--na-keil); }
+.na-name { font: 500 var(--t-m)/1 var(--nt-druck); }
+.na-unter { font: 400 var(--t-xs)/1 var(--nt-druck); color: rgba(var(--nt-tinte), 0.58); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nt .na-zutat[data-grund="true"] { color: rgba(var(--nt-tinte), 0.32); }
+.nt .na-zutat[aria-disabled="true"] { cursor: default; }
+/* Ein niedriges Dock: Zuerst geht die zweite Zeile am Kopf, dann teilen sich die Zeilen den Platz (`FLACH` in `noten-aufbau.js`). */
+.nt-aufbau:is([data-hoehe="niedrig"], [data-hoehe="flach"]) .na-unter { display: none; }
+.nt .nt-aufbau:is([data-hoehe="niedrig"], [data-hoehe="flach"]) .na-zutat { row-gap: 0; }
+.nt .nt-aufbau:is([data-hoehe="niedrig"], [data-hoehe="flach"]) .na-rezept { padding-block: 5px; gap: 3px; }
+.nt-aufbau[data-hoehe="flach"] .na-koepfe { grid-template-rows: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); }
+.nt-aufbau[data-hoehe="flach"] .na-name { font-size: var(--t-xs); }
+.nt-aufbau[data-hoehe="flach"] .na-rezeptbild { display: none; }
+.nt .nt-aufbau[data-hoehe="flach"] .na-rezept { grid-template-rows: minmax(0, 1fr); }
+.nt-aufbau[data-hoehe="zu"] :is(.na-koepfe, .na-rezepte) { visibility: hidden; }
+.nt-aufbau[data-hoehe="flach"] .na-zutat > svg { width: 13px; height: 13px; }
+.na-bild { position: relative; flex: 1 1 0; min-width: 0; border-left: 1px solid rgba(var(--nt-tinte), 0.13); }
+.na-leinwand { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.nt .na-fuss { padding-left: 0; }
+
+/* ── Umwandeln: zwölf Bilder, eine Taste je Bild ── */
+.nt > .nt-wandel-spalte { padding-inline: 10px; }
+.nt-wandelziel { height: 22px; font: 400 11px/22px var(--nt-druck); color: var(--gedaempft); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nt-wandelgitter { flex: 1; min-height: 0; display: grid; grid-template: repeat(6, minmax(0, 1fr)) / 1fr 1fr; gap: 1px; background: var(--fuge, rgba(0, 0, 0, 0.5)); border-radius: 3px; overflow: hidden; }
+.nt .nt-wandel { height: auto; min-width: 0; min-height: 0; padding: 0; border-radius: 0; background: var(--karte); }
+.nt .nt-wandel:hover:not(:disabled) { background: color-mix(in srgb, var(--schrift) 8%, var(--karte)); }
+.nt .nt-wandel:disabled { opacity: 1; color: color-mix(in srgb, var(--gedaempft) 55%, transparent); }
+.nt-zeichen { display: block; flex: none; }
+/* In den Bildern sind Noten farbig wie im Lauf, was mit ihnen geschieht (Pfeil, Spiegelachse) bleibt Tinte. */
+.nt-taste:not(:disabled, [aria-checked="true"]) .nt-note { fill: var(--nt-farbe-platte); }
+
+/* Der Chorsatz bringt mehr Griffe mit als jede andere Form: Im schmalen Fenster rücken sie zusammen, das Schloss zeigt nur sein Zeichen. */
+@container nt (max-width: 1484px) {
+  .nt-kopf:has(> .nt-chorfeld:not([hidden])) { gap: 8px; }
+  .nt-kopf:has(> .nt-chorfeld:not([hidden])) .nt-formen > .nt-taste { padding: 0 3px; }
+  .nt-chorfeld { gap: 6px; }
+  .nt-chorfeld .nt-schloss .nt-schlosswort { display: none; }
+}
+@container nt (max-width: 1150px) { .nt-kopf { gap: 8px; } .nt-kopf .nt-feld { min-width: 66px; gap: 5px; } }
+@media (prefers-reduced-motion: reduce) { .nt-ton-licht { transition: none; } }

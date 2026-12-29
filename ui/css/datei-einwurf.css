@@ -1,0 +1,71 @@
+/* Dateien aus dem Explorer: die Stelle unter der Hand, und darin, was beim Loslassen geschieht. Umriss und Fläche
+   sind die des Decks, über dem ein Titel aus der Bibliothek hängt (`body.zieht .deck.deck-ziel`). */
+.datei-schild {
+  position: fixed;
+  /* Über dem Studio (80), seinen freien Gerätefenstern (83) und der Samplewahl (85), wie jedes Ziehbild. */
+  z-index: 1000;
+  display: grid;
+  /* Oben in der Mitte: Unter der Hand hängt das Ziehbild von Windows und verdeckte das Wort. */
+  place-items: start center;
+  /* Sonst läge unter der Hand immer das Schild und nie eine Fläche. */
+  pointer-events: none;
+}
+
+.datei-schild[hidden] {
+  display: none;
+}
+
+.datei-schild[data-art="ja"] {
+  outline: 3px solid var(--signal);
+  outline-offset: -3px;
+  background: color-mix(in srgb, var(--signal) 12%, transparent);
+}
+
+/* Hier geht es nicht: gestrichelt statt durchgezogen, der Unterschied hängt nicht an der Farbe (WCAG 1.4.1). */
+.datei-schild[data-art="nein"] {
+  outline: 2px dashed var(--rand-stark);
+  outline-offset: -2px;
+}
+
+.datei-schild-wort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  max-width: 460px;
+  margin-top: 14px;
+  padding: var(--s2) var(--s4);
+  border-radius: var(--radius);
+  background: var(--blase);
+  box-shadow: var(--lichtkante), var(--schatten-l);
+  color: var(--schrift);
+  font-size: var(--t-l);
+  line-height: 20px;
+}
+
+.datei-schild-wort .sym {
+  flex: none;
+}
+
+/* Was gleich geschieht, trägt die Farbe einer eingeschalteten Taste, alles andere nur eine Kante. */
+.datei-schild[data-art="ja"] .datei-schild-wort {
+  background: var(--signal);
+  color: var(--grund);
+}
+
+.datei-schild:not([data-art="ja"]) .datei-schild-wort {
+  outline: 1px solid var(--rand-stark);
+}
+
+/* Eine Rasterzeile ist kaum höher als ihr Name; darin steht das Wort neben der Hand (`datei-einwurf.js`). */
+.datei-schild[data-flach="true"] {
+  place-items: center start;
+}
+
+.datei-schild[data-flach="true"] .datei-schild-wort {
+  margin-top: 0;
+  padding: 1px var(--s3);
+  border-radius: var(--radius-s);
+  box-shadow: none;
+  font-size: var(--t-m);
+  line-height: 18px;
+}

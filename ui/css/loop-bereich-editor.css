@@ -1,0 +1,93 @@
+.deck .loop-hand.loop-hand-mit-editor {
+  display: grid;
+  grid-template-columns: 1fr 1fr minmax(0, 2fr);
+  flex: 0 0 auto;
+}
+.deck .loop-hand .loop-bereich-oeffner { min-width: 0; }
+/* Die Schleife läuft: `--live` wie Pad und Out daneben. */
+.loop-bereich-oeffner[data-loop-an="true"] { border-color: var(--live); }
+
+.loop-bereich-dialog {
+  box-sizing: border-box;
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  overflow: auto;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  padding: 16px;
+  color: var(--schrift);
+  background: var(--blase);
+  box-shadow: var(--lichtkante), var(--schatten-l);
+  font: 14px/1.45 var(--schrift-art, sans-serif);
+}
+.loop-bereich-dialog::backdrop { background: #0008; }
+.loop-bereich-dialog h2 { margin: 0 0 12px; font-size: 18px; }
+.loop-bereich-dialog p { margin: 12px 0; white-space: normal; }
+.loop-bereich-grenze { margin: 12px 0; }
+.loop-bereich-grenze > label { display: block; margin-bottom: 4px; }
+.loop-bereich-fein {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 32px auto;
+  gap: 4px;
+}
+.loop-bereich-dialog input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--rand-stark);
+  border-radius: 4px;
+  padding: 4px;
+  color: var(--schrift);
+  background: var(--grund);
+  font: inherit;
+}
+.loop-bereich-dialog button { min-width: 24px; min-height: 32px; white-space: normal; }
+.loop-bereich-aktionen { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Die globale .knopf-Regel fuellt eine Tafelspalte; hier bleiben Aktionen
+   nebeneinander erreichbar, ohne das Schliessen aus dem Dialog zu schieben. */
+.loop-bereich-aktionen > button { width: auto; flex: 0 1 auto; }
+.loop-bereich-dialog :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.loop-bereich-stand { min-height: 2.9em; }
+.loop-bereich-glaettung:empty { display: none; }
+.loop-bereich-glaettung button { display: inline-flex; gap: 6px; align-items: center; }
+.loop-bereich-glaettung button[aria-pressed="true"] { border-color: var(--signal); background: var(--grund); }
+
+/* Einmalige DOM-Schicht über der Übersicht; keine neue Leinwand/Zeichenschleife. */
+.loop-bereich-band { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.loop-bereich-band[hidden] { display: none; }
+.loop-bereich-flaeche {
+  position: absolute;
+  inset-block: 0;
+  border-inline: 2px solid var(--signal);
+  background: color-mix(in srgb, var(--signal) 18%, transparent);
+}
+.loop-bereich-band[data-zieht="true"] .loop-bereich-flaeche { border-inline-style: dashed; }
+.loop-bereich-griff {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 24px;
+  min-height: 24px;
+  transform: translateX(-50%);
+  /* Die Griffe stehen auf dem Display, das in beiden Themen dunkel bleibt:
+     Displayschrift (im hellen Thema 13,30:1) statt `--schrift` (dort nur 1,14:1). */
+  color: var(--wf-schrift);
+  font: bold 16px/1 sans-serif;
+  text-shadow: 0 0 2px var(--display);
+  cursor: ew-resize;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  pointer-events: auto;
+}
+.loop-bereich-griff:focus-visible { outline: 2px solid var(--signal); outline-offset: -2px; }
+.loop-bereich-griff[aria-disabled="true"] { pointer-events: none; }
+
+@media (max-width: 400px) {
+  .loop-bereich-fein { grid-template-columns: 32px minmax(0, 1fr) 32px; }
+  .loop-bereich-fein button:last-child { grid-column: 1 / -1; }
+}

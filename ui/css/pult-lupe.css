@@ -1,0 +1,306 @@
+/*
+ * Der Zoom im Pult.
+ *
+ * Beim Zoomen im Pult wird alles gleichmäßig größer oder kleiner; nichts baut sich um.
+ */
+
+/* ══════════════════════════════════════════════════════════════════════
+   Die Schwellen halten still
+
+   Das Profil einer Karte hängt an der Breite ihrer Kachel: An ihr messen die Container-Abfragen
+   (`@container kachel (max-width: 366rlh)`). */
+:root[data-lupe-art="raus"][data-pult-raster] {
+  line-height: calc(1px / var(--lupe-z));
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Die Drehregler behalten ihr Mass
+
+   Ein Drehregler des Kanalzugs ist so breit wie seine Spalte und nie breiter als `--groesse`
+   (`min(var(--groesse), 100%)`, `index.css` ab 367 px Kachel und `pult-gliederung.css`). */
+:root[data-lupe-art="raus"] > body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .pult .kanalzug .dreh {
+  width: min(var(--groesse), calc(100% * var(--lupe-z)));
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Die Umbrüche halten still
+
+   Eine Reihe, die von selbst umbricht (`flex-wrap`), hat keine Schwelle in der Datei — sie misst
+   an ihren Kindern. */
+@container kachel (max-width: 435.98rlh) {
+  :root[data-lupe-art="raus"] > body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+    .deck[data-zug="reihe"] > .deck-spiel .pitch .hoch-huelle {
+    flex-basis: calc(100% - 9rem / var(--lupe-z));
+    min-width: calc(6rem / var(--lupe-z));
+  }
+}
+
+:root[data-lupe-art="raus"] > body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"][data-zone-pads="aus"] .deck[data-zug="reihe"] > .deck-spiel .pitch .hoch-huelle {
+  flex-basis: calc(100% - 9rem / var(--lupe-z));
+  min-width: calc(6rem / var(--lupe-z));
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Der Deckkopf streckt sich wie die Kachel — in jeder Spalte
+
+   Der Kopf ist ein Raster: Abzeichen · Kennung · Vergleich · Restzeit (`auto minmax(0, 1fr)
+   auto auto`, `index.css`). */
+:root[data-lupe-art="raus"] > body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .deck > .deck-kopf {
+  grid-template-columns: calc(40px / var(--lupe-z)) minmax(0, 1fr) auto auto;
+  column-gap: calc(var(--s2) / var(--lupe-z) + 2 * var(--deck-luft, var(--s3)) * (1 / var(--lupe-z) - 1) / 3);
+}
+
+:root[data-lupe-art="raus"] > body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .deck > .deck-kopf .vgl-versatz {
+  width: calc(13ch / var(--lupe-z));
+}
+
+:root[data-lupe-art="raus"] > body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .deck > .deck-kopf .zeit-rest {
+  min-width: calc((7ch + 2 * var(--s1)) / var(--lupe-z));
+}
+
+:root[data-lupe-art="raus"] > body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .deck > .deck-kopf .analyse {
+  gap: calc(var(--s2) / var(--lupe-z));
+}
+
+:root[data-lupe-art="raus"] > body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .deck > .deck-kopf .analyse [data-rolle="bpm"] {
+  min-width: calc((9ch + 2 * var(--s2) + 2px) / var(--lupe-z));
+}
+
+:root[data-lupe-art="raus"] > body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .deck > .deck-kopf .analyse [data-rolle="analyse-warnung"] {
+  width: calc(16px / var(--lupe-z));
+}
+
+:root[data-lupe-art="raus"] > body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .deck > .deck-kopf .analyse [data-rolle="tonart"] {
+  width: calc(13ch / var(--lupe-z));
+}
+
+/* Die kurzen Formen des Kopfs: dieselbe Schwelle, dieselben Masse. */
+@container kachel (max-width: 420rlh) {
+  :root[data-lupe-art="raus"] > body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+    .deck > .deck-kopf .vgl-versatz {
+    width: calc(9ch / var(--lupe-z));
+  }
+
+  :root[data-lupe-art="raus"] > body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+    .deck > .deck-kopf .analyse [data-rolle="tonart"] {
+    width: calc((3ch + 2 * var(--s1) + 6px) / var(--lupe-z));
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Die Trackliste der Bibliothek streckt sich mit
+
+   Die Liste ist eine Tabelle: Jede Spalte misst an ihrem Inhalt, die letzte nimmt den Rest. */
+:root[data-lupe-art="raus"] > body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .bib-tabelle .bib-knoepfe .knopf {
+  min-width: var(--lupe-knopf, 0px);
+  margin-right: calc(var(--s1) * var(--lupe-tafel, 1));
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Über 100 %: ein gewöhnlicher Zoom
+
+   Auch hier wird nur vergrößert, nichts umgebaut. */
+:root[data-lupe-art="rein"] > body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"] {
+  width: calc(100% * var(--lupe-z));
+}
+
+:root[data-lupe-art="rein"] > body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"] .topleiste {
+  left: 0;
+  box-sizing: border-box;
+  width: calc(100% / var(--lupe-z));
+}
+
+:root[data-lupe-art="rein"] > body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"] .bib-scroll {
+  max-height: min(60rem, calc(70dvh * var(--lupe-z)));
+}
+
+:root[data-lupe-art="rein"] > body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"] .protokollliste {
+  max-height: min(34rem, calc(60dvh * var(--lupe-z)));
+}
+
+/* Der enge Deckkopf. Die Kennung bekommt eine eigene Zeile, statt zwischen vier
+   festen Spalten bis auf zwei Pixel zusammenzufallen. */
+@container kachel (max-width: 450rlh) {
+  :root .pult .deck > .deck-kopf {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: var(--s2);
+    row-gap: var(--s1);
+  }
+
+  :root .pult .deck > .deck-kopf > .deck-abzeichen {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  :root .pult .deck > .deck-kopf > .deck-kennung {
+    grid-column: 2 / 4;
+    grid-row: 1;
+  }
+
+  :root .pult .deck > .deck-kopf > .deck-vergleich {
+    grid-column: 1 / 3;
+    grid-row: 2;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--s1);
+  }
+
+  :root .pult .deck > .deck-kopf > .deck-rest {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  :root .pult .deck > .deck-kopf .analyse {
+    flex-wrap: wrap;
+    overflow: visible;
+    gap: var(--s1);
+  }
+
+  :root .pult .deck > .deck-kopf .analyse [data-rolle="bpm"] {
+    min-width: calc(9ch + 2 * var(--s1) + 2px);
+    padding-inline: var(--s1);
+  }
+
+  :root .pult .deck > .deck-kopf .analyse [data-rolle="tonart"] {
+    width: calc(3ch + 2 * var(--s1) + 6px);
+    flex: 0 0 auto;
+  }
+
+  :root .pult .deck > .deck-kopf .analyse .ton-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  :root .pult .deck > .deck-kopf .analyse [data-rolle="analyse-warnung"] {
+    width: 16px;
+  }
+
+  :root .pult .deck > .deck-kopf .vgl-versatz {
+    width: 9ch;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  :root .pult .deck > .deck-kopf .zeit-rest {
+    min-width: calc(7ch + 2 * var(--s1));
+    font-size: var(--t-l);
+  }
+
+  /* Derselbe Kopf unter der Lupe. Er behält seine drei Spalten; die vier Spalten der
+     Lupe gelten hier nicht. */
+  :root[data-lupe-art="raus"] > body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+    .pult .deck > .deck-kopf {
+    grid-template-columns: calc(40px / var(--lupe-z)) minmax(0, 1fr) auto;
+    column-gap: calc(var(--s2) / var(--lupe-z) + var(--deck-luft, var(--s3)) * (1 / var(--lupe-z) - 1));
+  }
+
+  :root[data-lupe-art="raus"] > body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+    .pult .deck > .deck-kopf .vgl-versatz {
+    width: calc(9ch / var(--lupe-z));
+  }
+
+  :root[data-lupe-art="raus"] > body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+    .pult .deck > .deck-kopf .analyse [data-rolle="tonart"] {
+    width: calc((3ch + 2 * var(--s1) + 6px) / var(--lupe-z));
+  }
+}
+
+/* Schon die ungezeichnete Sync-Tafel hält ihre Statuszeilen frei. Ihr Raster nimmt
+   auch ausgeblendete Tafeln in die gemeinsame Pad-Höhe auf. */
+.pult .deck[data-zug="eng"] .sync-lage {
+  min-height: 2lh;
+  align-content: center;
+}
+
+/* Unter 280 px hat die Karte ein eigenes Profil: alle Köpfe und Griffe dürfen
+   umbrechen, die vier Pad-Reiter teilen ihre Fläche ohne Mindestbreite. */
+@container kachel (max-width: 279.98rlh) {
+  .pult .deck .pad-reiter {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .pult .deck .pad-reiter-knopf {
+    min-width: 0;
+    padding-inline: 1px;
+    font-size: var(--t-xs);
+    letter-spacing: 0;
+  }
+
+  .pult .deck .kanalzug-kopf,
+  .pult .deck .klappen {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .pult .deck .laden {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .pult .deck .laden > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .pult .deck .knopf-band output {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Echozeit in einer engen Klappe: die Wahl bleibt lesbar neben ihrer Marke, die
+   berechnete Zeit bekommt darunter die volle Breite samt Tempoquelle. */
+@container kachel (max-width: 366rlh) {
+  .pult .deck .kanalfx-details .regler-eng[data-rolle="kfx-zeit-zeile"] {
+    grid-template-columns: auto minmax(4rem, 1fr);
+    row-gap: var(--s1);
+  }
+
+  .pult .deck .kanalfx-details [data-rolle="kfx-zeit-zeile"] .feld-marke {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .pult .deck .kanalfx-details [data-rolle="kfx-beats"] {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 4rem;
+  }
+
+  .pult .deck .kanalfx-details [data-rolle="kfx-zeit-wert"] {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    min-width: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Eine angeheftete Leiste braucht ihre Fläche im ersten Bild. Auf niedrigen
+   Fenstern schrumpfen die Fugen der breiten Deckkarte; Bedienflächen und Schrift
+   behalten ihr Maß. */
+@media (max-height: 800px) {
+  html[data-bib-dock="leiste"] .pult .deck[data-zug="reihe"] {
+    --deck-luft: var(--s1);
+    --welle-hoehe: 44px;
+    --nah-hoehe: 28px;
+  }
+
+  html[data-bib-dock="leiste"] .pult .deck[data-zug="reihe"] > .deck-spiel {
+    row-gap: var(--s1);
+  }
+}

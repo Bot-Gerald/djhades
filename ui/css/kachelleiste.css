@@ -1,0 +1,167 @@
+/*
+ * Die Blattleiste — `ui/js/kachelleiste.js`.
+ *
+ * Eine Wahl neben dem Reiterband: Sie steht nur, wenn `body[data-leiste="blatt"]`
+ * gilt, und nimmt dann den Platz des Reiterbands ein (dieselbe Rasterstelle,
+ * dasselbe Kleben unter der Kopfleiste).
+ */
+
+.kachelleiste {
+  display: none;
+}
+
+body[data-leiste="blatt"] .reiter {
+  display: none;
+}
+
+body[data-leiste="blatt"] .kachelleiste:not([hidden]) {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 28px;
+  margin: 0;
+  padding: 2px var(--s5);
+  border-top: 1px solid var(--rand);
+  border-bottom: 1px solid var(--rand);
+  position: sticky;
+  top: var(--kopf-hoehe);
+  z-index: 5;
+  background: var(--grund);
+  font-size: var(--t-xs);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+/* Die Bibliothek am Fensterboden: Dort hängt das Reiterband als Fusszeile unter
+   der Tafel. Die Blattleiste tritt an seine Stelle und hängt genauso mit — sonst
+   bliebe sie oben unter der Kopfleiste, und unten stünde ein leerer Streifen von
+   `--bib-dock-fuss`. */
+html[data-bib-dock-fuss] body[data-leiste="blatt"] .kachelleiste:not([hidden]) {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 31;
+  box-sizing: border-box;
+  height: var(--bib-dock-fuss);
+  min-height: 0;
+  padding-block: 0;
+  border-bottom: 0;
+}
+
+.kl-werkzeug,
+.kl-chips,
+.kl-ablage {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  flex: 0 0 auto;
+}
+
+.kl-chips {
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+}
+
+/* Der Strich vor der Ablage. */
+.kl-ablage {
+  padding-left: var(--s3);
+  border-left: 1px solid var(--rand);
+}
+
+.kl-ablage-titel {
+  color: var(--gedaempft);
+  font-weight: 600;
+  margin-right: var(--s1);
+  white-space: nowrap;
+}
+
+.kl-knopf,
+.kl-zeig,
+.kl-weg {
+  appearance: none;
+  font: inherit;
+  font-size: var(--t-xs);
+  line-height: 1;
+  min-height: 24px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.kl-knopf {
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--schrift);
+  padding: 0 var(--s3);
+}
+
+.kl-knopf[aria-pressed="true"] {
+  background: var(--karte);
+  /* Gewählt ist `--signal`. */
+  box-shadow: inset 0 -2px 0 var(--signal);
+  font-weight: 700;
+}
+
+.kl-chip {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  background: var(--karte);
+}
+
+.kl-zeig {
+  border: none;
+  background: none;
+  color: var(--schrift);
+  font-weight: 600;
+  padding: 0 var(--s2);
+  touch-action: none;
+}
+
+.kl-weg {
+  border: none;
+  border-left: 1px solid var(--rand);
+  background: none;
+  color: var(--gedaempft);
+  min-width: 24px;
+  padding: 0 var(--s1);
+}
+
+.kl-weg:hover,
+.kl-zeig:hover,
+.kl-knopf:hover {
+  color: var(--schrift);
+  background: var(--grund);
+}
+
+/* Die Ablage: keine Fläche, gestrichelter Umriss, gedämpfte Schrift. */
+.kl-chip.kl-abgelegt {
+  background: none;
+  border-style: dashed;
+}
+
+.kl-chip.kl-abgelegt .kl-zeig {
+  color: var(--gedaempft);
+  font-weight: 400;
+}
+
+/* Eine schwebende Kachel liegt auf dem Blatt, aber über ihm. */
+.kl-chip[data-schwebt="ja"] .kl-zeig::after {
+  content: " ⇱";
+}
+
+.kl-zeig.kl-gezogen {
+  position: relative;
+  z-index: 40;
+  background: var(--karte);
+  outline: 2px solid var(--signal);
+  cursor: grabbing;
+}
+
+.kl-knopf:focus-visible,
+.kl-zeig:focus-visible,
+.kl-weg:focus-visible {
+  outline: var(--fokus);
+  outline-offset: -2px;
+}

@@ -1,0 +1,106 @@
+{
+ "schema": "hades-startprojekte",
+ "version": 1,
+ "projekte": [
+  {
+   "kennung": "hades110",
+   "titel": "Hades110",
+   "datei": "hades110.json",
+   "fassung": 1,
+   "muster": [
+    {
+     "name": "Original",
+     "takte": 160,
+     "bpm": 110.0
+    }
+   ]
+  },
+  {
+   "kennung": "orion137",
+   "titel": "Orion137",
+   "datei": "orion137.json",
+   "fassung": 2,
+   "muster": [
+    {
+     "name": "Original",
+     "takte": 332,
+     "bpm": 137
+    }
+   ]
+  },
+  {
+   "kennung": "galaxy144",
+   "titel": "Galaxy144",
+   "datei": "galaxy144.json",
+   "fassung": 1,
+   "muster": [
+    {
+     "name": "Original",
+     "takte": 99,
+     "bpm": 144,
+     "doppelzeit": true
+    }
+   ]
+  },
+  {
+   "kennung": "spacechase",
+   "titel": "SpaceChase",
+   "datei": "spacechase.json",
+   "fassung": 1,
+   "muster": [
+    {
+     "name": "Original",
+     "takte": 128,
+     "bpm": 132.0
+    },
+    {
+     "name": "Turbo Edition",
+     "takte": 128,
+     "bpm": 156.97534
+    },
+    {
+     "name": "Sped Up",
+     "takte": 128,
+     "bpm": 156.97534
+    }
+   ]
+  },
+  {
+   "kennung": "spacerace",
+   "titel": "SpaceRace",
+   "datei": "spacerace.json",
+   "fassung": 1,
+   "muster": [
+    {
+     "name": "Original",
+     "takte": 168,
+     "bpm": 134.0
+    },
+    {
+     "name": "Turbo Edition",
+     "takte": 168,
+     "bpm": 159.4
+    }
+   ]
+  },
+  {
+   "kennung": "spacedrive",
+   "titel": "SpaceDrive",
+   "datei": "spacedrive.json",
+   "fassung": 1,
+   "muster": [
+    {
+     "name": "Original",
+     "takte": 160,
+     "bpm": 138
+    },
+    {
+     "name": "Radio Edit",
+     "takte": 104,
+     "bpm": 138
+    }
+   ],
+   "klangbank": "chor"
+  }
+ ]
+}

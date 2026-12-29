@@ -1,0 +1,90 @@
+/* „Behalten“ und Fahrtschleife. */
+
+/* ── Der Knopf in der Naht: immer am selben Platz, matt, solange es nichts zu behalten gibt ── */
+.seq-behalten-platz { flex: none; display: inline-flex; align-self: center; }
+.fa-behalten {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 22px;
+  padding: 0 8px 0 3px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: var(--taste);
+  box-shadow: inset 0 0 0 1px var(--fuge);
+  color: var(--schrift);
+  font: inherit;
+  font-size: 12px;
+  line-height: 22px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.fa-behalten:hover { background: var(--taste-hell); }
+.fa-behalten:focus-visible { outline: var(--fokus); outline-offset: 1px; }
+.fa-behalten[aria-expanded="true"] { background: var(--taste-an); color: var(--taste-schrift); }
+.fa-behalten[aria-disabled="true"] { background: transparent; box-shadow: none; color: var(--gedaempft); cursor: default; }
+/* Ohne Bewegung steht dort das Zeichen der Fahrten: Hier entsteht eine, sobald die Hand etwas bewegt. */
+.fa-behalten-leer { width: 40px; display: none; }
+.fa-behalten[aria-disabled="true"] > .fa-behalten-leer { display: grid; place-items: center; }
+.fa-behalten[aria-disabled="true"] > .fa-behalten-spur { display: none; }
+.fa-behalten-spur { width: 40px; height: 16px; border-radius: var(--radius-xs); background: var(--display); }
+@media (max-width: 1240px) { .fa-behalten > span { display: none; } .fa-behalten { padding-right: 3px; } }
+
+/* ── Die Bewegung: steht auf der Naht über dem Knopf ── */
+.fa-platte {
+  position: fixed;
+  z-index: 92;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: 24px minmax(0, 1fr);
+  gap: 6px;
+  padding: 6px;
+  border-radius: var(--radius);
+  background: var(--platte);
+  color: var(--schrift);
+  box-shadow: 0 0 0 1px var(--fuge), 0 6px 18px rgba(2, 3, 10, 0.3);
+  outline: none;
+}
+.fa-anzeige { position: relative; overflow: hidden; border-radius: var(--radius-s); background: var(--display); cursor: pointer; }
+.fa-bild, .fa-licht { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fa-licht { pointer-events: none; }
+.fa-leiste { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.fa-leiste button { height: 24px; border: 0; border-radius: var(--radius-s); font: inherit; font-size: 12px; cursor: pointer; }
+.fa-leiste button:focus-visible { outline: var(--fokus); outline-offset: 1px; }
+
+.fa-chips { display: flex; gap: 4px; min-width: 0; overflow: hidden; flex: 1 1 auto; }
+.fa-chip { display: inline-flex; align-items: center; gap: 8px; min-width: 0; padding: 0 8px; background: transparent; color: var(--gedaempft); white-space: nowrap; }
+.fa-chip[aria-pressed="true"] { background: var(--taste-an); color: var(--taste-schrift); }
+.fa-chip:disabled { padding-left: 4px; background: transparent; color: var(--schrift); cursor: default; }
+.fa-chip-name { overflow: hidden; text-overflow: ellipsis; }
+.fa-chip-wert { min-width: 7ch; font-family: var(--schrift-platte); font-variant-numeric: tabular-nums; }
+.fa-satz { flex: 1 1 auto; max-width: 60%; min-width: 0; margin: 0; overflow: hidden; color: var(--schlecht); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.fa-satz:empty { display: none; }
+.fa-satz[data-art="hinweis"] { color: var(--gedaempft); }
+.fa-laengen { flex: none; display: inline-flex; align-items: center; height: 24px; border-radius: var(--radius-s); background: var(--mulde); }
+.fa-laenge { min-width: 28px; padding: 0; background: transparent; color: var(--gedaempft); font-variant-numeric: tabular-nums; }
+.fa-laenge:hover { color: var(--schrift); }
+.fa-laenge[aria-pressed="true"] { background: var(--taste-an); color: var(--taste-schrift); }
+.fa-einheit { padding: 0 8px 0 4px; color: var(--gedaempft); font-size: 12px; }
+
+.fa-art, .fa-ja, .fa-nein { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; background: var(--taste); box-shadow: inset 0 0 0 1px var(--fuge); color: var(--schrift); white-space: nowrap; }
+.fa-art { min-width: 128px; }
+.fa-ja { font-weight: 600; }
+.fa-ja > .sym { color: var(--gut); }
+.fa-nein { width: 24px; padding: 0; background: transparent; box-shadow: none; color: var(--gedaempft); }
+.fa-art:hover, .fa-ja:hover { background: var(--taste-hell); }
+.fa-nein:hover { color: var(--schrift); }
+.fa-ja:disabled { opacity: var(--gesperrt); cursor: default; }
+
+/* ── Fahrtschleife: ein Punkt läuft um den Regler ── */
+.fa-kreis { position: absolute; inset: -4px; z-index: 3; border-radius: 50%; pointer-events: none; }
+.fa-kreis > i { position: absolute; left: 50%; top: 0; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--jetzt); }
+
+/* ── Länge und Ende einer Schleife, direkt am Regler ── */
+.fa-blase { position: fixed; z-index: 93; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; max-width: 280px; padding: 3px; border-radius: var(--radius); background: var(--blase); color: var(--schrift); font-size: 12px; box-shadow: 0 0 0 1px var(--fuge), 0 4px 12px rgba(2, 3, 10, 0.3); }
+.fa-blase button { display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--radius-s); background: transparent; color: var(--gedaempft); font: inherit; font-size: 15px; line-height: 1; cursor: pointer; }
+.fa-blase button:hover { background: var(--erhoben-hoch); color: var(--schrift); }
+.fa-blase button:focus-visible { outline: 2px solid var(--signal); outline-offset: 1px; }
+.fa-blase-laenge { min-width: 9ch; text-align: center; font-variant-numeric: tabular-nums; }
+.fa-blase-satz { flex: 1 0 100%; padding: 4px; color: var(--schlecht); font-size: 12px; text-align: center; }
+.fa-blase-satz:empty { display: none; }

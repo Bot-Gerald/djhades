@@ -1,0 +1,11 @@
+{
+ "name": "Vorname Nachname",
+ "strasse": "Straße 1",
+ "ort": "12345 Ort",
+ "land": "Deutschland",
+ "email": "adresse@example.com (Pflicht, sobald die Seite etwas einbringt oder dafür wirbt; sonst diese Zeile weglassen)",
+ "telefon": "+49 ... (freiwillig, sonst weglassen)",
+ "postfach": "Anbieter des Postfachs und sein Land, zum Beispiel Beispielmail (USA); ohne email diese Zeile weglassen",
+ "hoster": "nur, wenn der Server gemietet ist: Name und Anschrift des Anbieters, sonst diese Zeile weglassen",
+ "protokollTage": "Zahl ohne Anführungszeichen: so viele Tage hebt der Server Zugriffe auf, 0 heißt gar nicht; unbekannt: diese Zeile weglassen"
+}

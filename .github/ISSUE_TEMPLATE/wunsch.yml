@@ -1,0 +1,29 @@
+name: Idea / Wunsch
+description: Suggest something new or better. / Etwas Neues oder Besseres vorschlagen.
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You can answer in English or German. / Du kannst auf Deutsch oder Englisch antworten.
+        One idea per form, please. Not every idea can be built. / Bitte ein Wunsch je Formular. Nicht jeder Wunsch lässt sich umsetzen.
+  - type: textarea
+    id: ziel
+    attributes:
+      label: What do you want to do? / Was möchtest du tun?
+      description: Describe the goal, not the button. / Beschreibe das Ziel, nicht den Knopf.
+    validations:
+      required: true
+  - type: textarea
+    id: heute
+    attributes:
+      label: How do you do it today? / Wie machst du es heute?
+    validations:
+      required: false
+  - type: textarea
+    id: vorschlag
+    attributes:
+      label: Your suggestion / Dein Vorschlag
+    validations:
+      required: false

@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=DJ HADES
+GenericName=DJ- und Musikstudio
+GenericName[en]=DJ and music studio
+Comment=Beats bauen, Musik mischen, Klang formen
+Comment[en]=Build beats, mix music, shape sound
+Exec=hades-engine
+Icon=dj-hades
+# Die Oberfläche ist im Browser. Das Terminal zeigt, dass das Programm läuft; wer es schließt, beendet es geordnet.
+Terminal=true
+Categories=AudioVideo;Audio;Sequencer;Mixer;
+Keywords=DJ;Beat;Sequencer;Mixer;Synthesizer;

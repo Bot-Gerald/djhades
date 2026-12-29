@@ -1,0 +1,39 @@
+/* Die Besetzung: acht Tasten über der Naht des Docks. Was spielt, ist ein kleines Display wie am Gerät: dunkles Glas, die Noten in der
+   Farbe ihrer Familie, was gerade klingt hell. */
+.seq-besetzung { flex:none; display:flex; align-items:stretch; gap:4px; box-sizing:border-box; height:48px; padding:4px 12px; background:var(--platte,var(--karte)); box-shadow:0 -1px 0 var(--fuge,var(--haar)); font-family:var(--schrift-platte); }
+.seq-besetzung:is([hidden],[data-da="false"]) { display:none; }
+/* In voller Höhe gehört die Fläche dem Reiter; beim Ziehen am Dock zählt jeder Punkt Höhe. */
+.seq-arbeitsplatz:is([data-dock="ganz"],[data-dock-zug],[data-ansicht="ausgeben"],[data-ansicht="arrangement"]) .seq-besetzung { display:none; }
+.sb-reihe { display:flex; flex:1 1 auto; gap:4px; min-width:0; }
+.sb-kachel { position:relative; flex:1 1 0; min-width:0; }
+/* Zeichen und Name, darunter das Muster: Auch eine leere Taste hat diese zwei Zeilen, so springt nichts, wenn sie sich füllt. */
+.seq-arbeitsplatz .sb-taste { position:absolute; inset:0; display:grid; grid-template:14px 20px / 14px minmax(0,1fr); gap:1px 6px; box-sizing:border-box; width:100%; min-height:0; margin:0; padding:3px 8px 2px; overflow:hidden; border:0; border-radius:var(--radius-xs);
+  background:var(--taste); box-shadow:inset 0 1px 0 var(--fuge-licht),0 0 0 1px var(--fuge); color:var(--schrift); font:inherit; text-align:left; cursor:pointer; touch-action:none; -webkit-user-select:none; user-select:none; }
+.sb-taste > * { pointer-events:none; }
+.sb-taste > .sym { width:14px; height:14px; }
+.sb-name { overflow:hidden; font-size:var(--t-s); line-height:14px; text-overflow:ellipsis; white-space:nowrap; }
+.sb-noten { grid-column:1 / -1; width:100%; height:20px; }
+.sb-taste:hover { background:var(--taste-hell); }
+.sb-taste:focus-visible { outline:var(--fokus); outline-offset:-2px; }
+.sb-kachel:is([data-zustand="leer"],[data-zustand="kommt"]) > .sb-taste:not(:hover) { color:var(--gedaempft); }
+/* Klingt: das Display. */
+.sb-kachel[data-zustand="klingt"] > .sb-taste { background:var(--display); box-shadow:0 0 0 1px var(--fuge); color:var(--display-signal); }
+.sb-kachel[data-zustand="klingt"] > .sb-taste:focus-visible { outline-color:var(--display-signal); }
+/* Kommt: der hohle Strich, mit dem oben ein Muster auf seinen Einsatz wartet. */
+.sb-kachel[data-kommt]::after { content:''; position:absolute; left:0; right:0; bottom:0; height:2px; background:repeating-linear-gradient(90deg,var(--jetzt,var(--live)) 0 4px,transparent 4px 8px); }
+/* Unter der Hand: Es gilt, solange sie liegt. */
+.sb-kachel[data-griff] > .sb-taste { box-shadow:inset 0 0 0 2px var(--jetzt,var(--live)); }
+.sb-kachel[data-griff][data-zustand="klingt"] > .sb-taste { box-shadow:inset 0 0 0 2px var(--display-live); }
+/* Der nächste Vorschlag: rechts oben, matt, solange niemand hinzeigt. */
+.seq-arbeitsplatz .sb-weiter { position:absolute; top:1px; right:1px; display:grid; place-items:center; box-sizing:border-box; width:24px; min-height:0; height:17px; margin:0; padding:0; border:0; border-radius:var(--radius-xs); background:transparent; box-shadow:none; color:var(--gedaempft); cursor:pointer; }
+.sb-weiter[hidden] { display:none !important; }
+.sb-weiter:hover { background:var(--taste-hell); color:var(--schrift); }
+.sb-kachel[data-zustand="klingt"] > .sb-weiter { color:color-mix(in srgb,var(--display-signal) 52%,var(--display)); }
+.sb-kachel[data-zustand="klingt"] > .sb-weiter:hover { background:color-mix(in srgb,var(--display-signal) 16%,var(--display)); color:var(--display-signal); }
+.sb-weiter:focus-visible { outline:var(--fokus); outline-offset:-1px; }
+/* Ab fünf Elementen zugleich: wie viele es sind. Der Platz bleibt frei, damit nichts rückt. */
+.sb-zahl { flex:none; display:grid; place-items:center; width:20px; color:var(--jetzt,var(--live)); font-size:var(--t-l); font-weight:600; font-variant-numeric:tabular-nums; }
+/* Rechts der Platz für den Drop: Er füllt ihn. */
+.sb-drop { flex:none; display:grid; width:clamp(150px,14vw,220px); }
+.sb-drop:empty { display:none; }
+.sb-schalter[aria-pressed="true"] { color:var(--schrift); }

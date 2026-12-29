@@ -1,0 +1,766 @@
+/* Gerätefenster der Hades-Beatgeräte: Ebene, Rahmen, Presetleiste, Schrittfeld. Nur Token aus index.css. */
+
+.geraet-ebene {
+  /* 83: über dem Studio (80), unter der Sample-Wahl (85) und dem Effekt-Editor (88). */
+  position: fixed;
+  inset: 0;
+  z-index: 83;
+  pointer-events: none;
+  isolation: isolate;
+}
+
+.geraet-fenster {
+  --geraet-farbe: var(--signal);
+  --geraet-farbe-display: var(--display-signal);
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  /* Die Breite folgt dem Inhalt, nicht der Lage. */
+  width: max-content;
+  min-width: 360px;
+  max-width: calc(100vw - 2 * var(--s2));
+  background: var(--platte);
+  color: var(--schrift);
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 1px var(--fuge), var(--schatten-l);
+  font-size: var(--t-m);
+  line-height: 1.3;
+}
+
+.geraet-fenster button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.geraet-fenster :focus-visible {
+  outline: var(--fokus);
+  outline-offset: var(--fokus-abstand);
+}
+
+/* ── Kopf: Typenschild ────────────────────────────────────────────────── */
+/* Drei Spalten 1fr auto 1fr: links die Plakette (Griff), in der Mitte die Presetleiste auf der Fenstermitte, rechts
+   Einklappen und Schließen. Innenabstand links und rechts --s4, derselbe wie im Fuß. */
+.geraet-kopf {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--s2);
+  height: 32px;
+  padding: 0 var(--s4);
+}
+
+/* Der Griff füllt die linke Spalte: Gezogen wird überall links der Presetleiste. */
+.geraet-griff {
+  justify-self: stretch;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  border-radius: var(--radius-s);
+}
+.geraet-griff:active { cursor: grabbing; }
+.geraet-griff:focus-visible { outline: none; }
+.geraet-griff:focus-visible .geraet-plakette { outline: var(--fokus); outline-offset: 2px; }
+
+.geraet-plakette {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  height: 22px;
+  padding-left: 10px;
+}
+.geraet-plakette::before { content: ""; position: absolute; left: 0; top: 3px; bottom: 3px; width: 3px; border-radius: 1px; background: var(--geraet-farbe-bogen, var(--geraet-farbe)); }
+
+.geraet-name {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--t-m);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Klang je Muster: hinter dem Namen, wessen Klang das Fenster zeigt („Muster 3“ mit dem Symbol des eigenen Klangs,
+   „Grundklang“), gedämpft. Ein Muster, das noch keinen eigenen Klang trägt, zeigt sein Symbol gedämpft: Der erste
+   Regler legt ihn an. */
+.geraet-klangort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  flex: none;
+  margin-left: 10px;
+  font-size: var(--t-s);
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--gedaempft);
+}
+.geraet-klangort[hidden] { display: none; }
+.geraet-klangort-bild { display: inline-grid; place-items: center; flex: none; }
+.geraet-klangort[data-art="muster"][data-eigen="false"] .geraet-klangort-bild { opacity: 0.55; }
+
+/* Der Hinweis „klingt in Muster n“: Ein anderes Muster klingt, Drehen ist erst zu hören, wenn das bearbeitete klingt.
+   Rand und Symbol in der Farbe des Laufs. */
+.geraet-klingt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  min-width: 0;
+  height: 20px;
+  margin-left: var(--s2);
+  padding: 0 var(--s2) 0 var(--s1);
+  border: 1px solid var(--live);
+  border-radius: var(--radius-s);
+  background: var(--karte);
+  color: var(--schrift);
+  font-size: var(--t-s);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.geraet-klingt[hidden] { display: none; }
+.geraet-klingt-bild { display: inline-grid; place-items: center; flex: none; color: var(--live); }
+
+.geraet-presetplatz {
+  justify-self: center;
+  display: flex;
+  min-width: 0;
+}
+
+.geraet-kopfknoepfe {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+}
+
+/* Der Laufpunkt steht nur im eingeklappten Fenster (dort fehlt das Schrittfeld) und nur, wenn das Muster läuft;
+   ausgeklappt zeigt das Feld den Lauf. */
+.geraet-kopflauf {
+  display: none;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--s1);
+  border-radius: 50%;
+  background: var(--live);
+  flex: none;
+}
+.geraet-fenster[data-zu="ja"] .geraet-kopflauf { display: block; visibility: hidden; }
+.geraet-fenster[data-zu="ja"] .geraet-kopflauf[data-an="ja"] { visibility: visible; }
+
+.geraet-knopf-klein {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--gedaempft);
+  flex: none;
+}
+.geraet-knopf-klein:hover { background: var(--taste); color: var(--schrift); }
+
+/* ── Inhalt und Fuß ───────────────────────────────────────────────────── */
+.geraet-inhalt {
+  padding: var(--s3) var(--s4);
+  min-height: 0;
+  overflow: auto;
+}
+.geraet-inhalt[hidden], .geraet-fuss[hidden] { display: none; }
+/* Zubehör unter der Front (`geraet-zubehoer.js`): zugeklappt verschwindet es mit ihr. */
+.geraet-zubehoer { min-width: 0; flex: none; }
+.geraet-fenster[data-zu="ja"] .geraet-zubehoer { display: none; }
+
+.geraet-satz { margin: 0; color: var(--gedaempft); }
+
+/* Fuß: links das Muster als Plakette, rechts der Schreibstand als Symbol; die Sätze stehen für Vorleser. */
+.geraet-fuss {
+  flex: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  height: 24px;
+  padding: 0 var(--s4);
+  border-top: 1px solid var(--rand);
+  color: var(--gedaempft);
+  font-size: var(--t-s);
+  font-variant-numeric: tabular-nums;
+}
+.geraet-ort { display: flex; align-items: center; min-width: 0; flex: none; }
+/* Meldeplatz: die Meldezeile der Front als eine gedämpfte Zeile zwischen Muster und Schreibstand, gekürzt mit
+   Ellipse (der volle Satz steht im title). */
+.geraet-meldeplatz {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.geraet-meldeplatz > .gf-meldung {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+.geraet-muster {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  height: 20px;
+  padding: 0 var(--s2) 0 var(--s1);
+  border-radius: var(--radius-xs);
+  background: var(--taste);
+  color: var(--schrift);
+  font-weight: 600;
+}
+.geraet-muster[hidden] { display: none; }
+.geraet-schreibstand { display: inline-flex; align-items: center; gap: var(--s1); }
+.geraet-stand-bild { display: inline-grid; place-items: center; }
+.geraet-stand-bild:empty { display: none; }
+.geraet-schreibstand[data-schreibstand="gesichert"] { color: var(--gut); }
+.geraet-schreibstand[data-schreibstand="konflikt"],
+.geraet-schreibstand[data-schreibstand="fehler"] { color: var(--schlecht); font-weight: 600; }
+/* Nur für Vorleser: das Wort des Schreibstands (außer bei Konflikt und Fehler, dort steht es). */
+.geraet-schreibstand:not([data-schreibstand="konflikt"]):not([data-schreibstand="fehler"]) .geraet-stand-wort {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Presetleiste ─────────────────────────────────────────────────────── */
+/* Symmetrisch um die Anzeige: [neu] [‹] [Anzeige] [›] [sichern], vier gleiche Symbolknöpfe 22 × 22. */
+.presetleiste {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+}
+
+.presetleiste button {
+  height: 22px;
+  padding: 0 var(--s2);
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--gedaempft);
+  font-size: var(--t-s);
+  white-space: nowrap;
+}
+.presetleiste button:hover:not(:disabled) { background: var(--erhoben); color: var(--schrift); }
+.presetleiste button:disabled { cursor: not-allowed; opacity: var(--gesperrt); }
+.presetleiste .preset-blatt, .presetleiste .preset-reset, .presetleiste .preset-sichern, .presetleiste .preset-mehr {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  padding: 0;
+  flex: none;
+}
+
+/* Die Anzeige: feste Breite und gleicher Innenabstand links und rechts. Ein langer Name verschiebt nichts, und die
+   Mitte des Namens ist die Mitte der Leiste und damit des Fensters. */
+.presetleiste .preset-liste-knopf {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 208px;
+  padding: 0 var(--s5);
+  flex: none;
+  color: var(--schrift);
+  box-shadow: 0 0 0 1px var(--fuge);
+}
+.presetleiste .preset-liste-knopf, .presetleiste .preset-liste-knopf:hover:not(:disabled) { background: var(--display); }
+[data-thema="hell"] .presetleiste .preset-liste-knopf, [data-thema="hell"] .presetleiste .preset-liste-knopf:hover:not(:disabled) { background: var(--mulde); }
+
+.preset-name {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s1);
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: var(--t-s);
+  font-weight: 600;
+}
+.preset-name > span:first-child { overflow: hidden; text-overflow: ellipsis; }
+.preset-geaendert { color: var(--display-live); }
+.preset-geaendert[hidden] { display: inline; visibility: hidden; }
+/* Das Wahlzeichen rechts im Display: gedämpft, außerhalb des Namensfelds. */
+.preset-ab {
+  position: absolute;
+  right: var(--s2);
+  top: 50%;
+  translate: 0 -50%;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.preset-sichern-zone {
+  position: absolute;
+  inset: calc(-1 * var(--s1)) calc(-1 * var(--s1)) auto;
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  padding: var(--s1);
+  background: var(--erhoben);
+  border-radius: var(--radius-s);
+  z-index: 2;
+}
+.preset-sichern-zone[hidden] { display: none; }
+.preset-feld {
+  flex: 1 1 10ch;
+  min-width: 10ch;
+  height: 24px;
+  padding: 0 var(--s2);
+  border: 1px solid var(--rand-stark);
+  border-radius: var(--radius-s);
+  background: var(--karte);
+  color: var(--schrift);
+  font: inherit;
+  font-size: var(--t-s);
+}
+.preset-feld[aria-invalid="true"] { border-color: var(--schlecht); }
+/* Die Rückfrage steht unter dem Feld statt daneben. */
+.preset-frage {
+  position: absolute;
+  top: calc(100% + var(--s1));
+  left: 0;
+  padding: var(--s1) var(--s2);
+  background: var(--karte);
+  border: 1px solid var(--rand-stark);
+  border-radius: var(--radius-s);
+  box-shadow: var(--schatten-s);
+  font-size: var(--t-s);
+  color: var(--schrift);
+  white-space: nowrap;
+}
+.preset-frage:empty { display: none; }
+
+.preset-liste {
+  position: absolute;
+  top: calc(100% + var(--s1));
+  left: 50%;
+  translate: -50% 0;
+  width: 260px;
+  max-height: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s2);
+  background: var(--karte);
+  border: 1px solid var(--rand-stark);
+  border-radius: var(--radius);
+  box-shadow: var(--schatten-m);
+  z-index: 3;
+}
+.preset-liste[hidden] { display: none; }
+.preset-suche {
+  height: 24px;
+  padding: 0 var(--s2);
+  border: 1px solid var(--rand-stark);
+  border-radius: var(--radius-s);
+  background: var(--erhoben);
+  color: var(--schrift);
+  font: inherit;
+  font-size: var(--t-s);
+}
+.preset-eintraege { overflow: auto; display: flex; flex-direction: column; gap: var(--s1); }
+.preset-gruppenname { color: var(--gedaempft); font-size: var(--t-xs); text-transform: none; padding: 0 var(--s1); }
+.preset-leer { color: var(--gedaempft); font-size: var(--t-s); padding: var(--s1); }
+.preset-eintrag { display: flex; align-items: center; gap: var(--s1); }
+.presetleiste .preset-wahl {
+  flex: 1 1 auto;
+  text-align: left;
+  border-color: transparent;
+  background: transparent;
+}
+.presetleiste .preset-wahl:hover { background: var(--erhoben-hoch); }
+.presetleiste .preset-wahl[aria-selected="true"] { border-color: var(--signal); }
+.preset-rueckfrage { display: flex; align-items: center; gap: var(--s1); flex: 1 1 auto; font-size: var(--t-s); }
+.preset-rueckfrage > span { flex: 1 1 auto; }
+
+/* ── Fronten (Kerberos, Hypnos, Charon) ───────────────────────────────── */
+/* Eine Anordnung für alle Breiten; ab 1800 px werden Knöpfe und Schritte größer, nichts zieht um. Drei Knopfränge:
+   Standard 36 px in einer 64-px-Spalte, klein 28 in 56 (Gruppen, Pultzeile), Haupt 48 in 72 (`data-rang="haupt"`
+   an .gf-knopf). */
+.gf {
+  --gf-knopf: 36px;
+  --gf-knopf-klein: 28px;
+  --gf-knopf-haupt: 48px;
+  --gf-schritt: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+@media (min-width: 1800px) {
+  .gf { --gf-knopf: 44px; --gf-knopf-klein: 36px; --gf-knopf-haupt: 56px; --gf-schritt: 32px; }
+  .gf .schrittfeld { --spalte: minmax(34px, 1fr); }
+}
+.gf .schrittfeld .schritt:not([data-reihe="akzentZeile"]) { height: var(--gf-schritt); }
+
+.gf-knopf {
+  --gf-knopfspalte: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: var(--gf-knopfspalte);
+}
+.gf-knopf .dreh { --groesse: var(--gf-knopf); }
+.gf-knopf[data-rang="haupt"] { --gf-knopfspalte: 72px; }
+.gf-knopf[data-rang="haupt"] .dreh { --groesse: var(--gf-knopf-haupt); }
+/* Die Engine hat den Wert eines Zuges abgelehnt: gestrichelter Ring am Knopf, der Satz im Titel und in der Front
+   — nicht nur Farbe, nie still. Der nächste Zug nimmt die Marke wieder weg. */
+.gf-knopf[data-fehler] .dreh { outline: 2px dashed var(--schlecht); outline-offset: 2px; border-radius: 50%; }
+/* Eine Fahrt im Muster führt diesen Regler: ein Punkt in Signalfarbe mit Ring oben rechts an der Knopfspalte —
+   Form, nicht nur Farbe; der Titel sagt, dass die Hand Vorrang hat, solange sie greift. */
+.gf-knopf[data-fahrt] { position: relative; }
+.gf-knopf[data-fahrt]::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 0 1.5px var(--erhoben);
+  pointer-events: none;
+}
+/* Die Fahrt dieses Reglers ist im Muster aus, weil die Hand ihren Wert behalten hat: derselbe Platz als hohler Ring —
+   Form, nicht nur Farbe; der Titel sagt, dass Rückgängig sie wieder einschaltet. */
+.gf-knopf[data-fahrt="aus"]::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--signal), 0 0 0 1.5px var(--erhoben);
+}
+/* Der Ring „aus“ ist ein Knopf: Ein Klick schaltet die Fahrt wieder ein. Eine Trefferfläche von 20 px, mittig über dem
+   7-px-Ring (Mitte 3,5 px unter der Oberkante, 7,5 px vor der rechten Kante); den Ring zeichnet weiter `::before`. */
+.gf-fahrt-marke {
+  position: absolute;
+  top: -6.5px;
+  right: -2.5px;
+  z-index: 3;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.gf-fahrt-marke[hidden] { display: none; }
+.gf-fahrt-marke:hover,
+.gf-fahrt-marke:focus-visible {
+  background: color-mix(in srgb, var(--signal) 28%, transparent);
+}
+.gf-fahrt-marke:focus-visible { outline: 2px solid var(--signal); outline-offset: 0; }
+/* In der Pultzeile der Trommeln ist die Knopfspalte `display: contents` (siehe unten). Dort stehen beide als
+   Rasterelemente in der Zelle des Knopfs, oben rechts an ihm, über dem Trigger-Licht. */
+/* Anspielen beim Ziehen: der Schalter steht hinter der Presetleiste, mit Abstand. */
+.gf-anspielen { margin-left: var(--s1); }
+.gf-knopf-name {
+  margin-top: var(--s1);
+  font-size: var(--t-s);
+  color: var(--schrift);
+  white-space: nowrap;
+}
+.gf-knopfreihe {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: var(--s2);
+}
+
+/* Werkzeuge liegen flach auf der Platte; nur das gewählte ist eine helle Taste. */
+.gf-werkzeug {
+  height: 24px;
+  padding: 0 var(--s2);
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  box-shadow: none;
+  color: var(--gedaempft);
+  font-size: var(--t-s);
+  white-space: nowrap;
+}
+.gf-werkzeug:hover:not(:disabled) { background: var(--taste); color: var(--schrift); }
+.gf-werkzeug:disabled { opacity: var(--gesperrt); cursor: not-allowed; }
+.gf-werkzeug[aria-pressed="true"] { background: var(--taste-an); color: var(--taste-schrift); }
+.gf-pfeil { width: 24px; padding: 0; display: inline-grid; place-items: center; }
+
+.gf-umschalter { display: inline-flex; gap: 1px; }
+
+.gf-leiste {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  flex-wrap: nowrap;
+}
+.gf-takt { display: inline-flex; align-items: center; gap: var(--s1); }
+/* Feste Breite: „Takt 10 von 16“ verschiebt beim Blättern nichts. */
+.gf-takt-text { display: inline-block; min-width: 13ch; text-align: center; font-size: var(--t-s); font-variant-numeric: tabular-nums; }
+.gf-oktave .gf-takt-text { min-width: 9ch; }
+
+.gf-meldung {
+  margin: 0;
+  min-height: 1.3em;
+  font-size: var(--t-s);
+  color: var(--gedaempft);
+}
+
+/* Menüs (Vorlage, Füllen, Schritt): schweben im Fenster über dem Inhalt. */
+.gf-menue {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  padding: var(--s1);
+  background: var(--karte);
+  border: 1px solid var(--rand-stark);
+  border-radius: var(--radius);
+  box-shadow: var(--schatten-l);
+}
+.gf-menue[hidden] { display: none; }
+.gf-menue-eintrag {
+  height: 24px;
+  padding: 0 var(--s3);
+  text-align: left;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  font-size: var(--t-s);
+  white-space: nowrap;
+}
+.gf-menue-eintrag:hover, .gf-menue-eintrag:focus-visible { background: var(--erhoben-hoch); }
+.gf-menue-eintrag[aria-disabled="true"] { color: var(--gedaempft); cursor: not-allowed; }
+
+.gf-anspielen {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: end;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-s);
+  background: transparent;
+}
+.gf-anspielen:hover:not(:disabled) { border-color: var(--rand-stark); }
+/* Die Namensspalte der Trommelschritte trägt „Hat geschlossen“ ganz. */
+.gf-trommel .schrittfeld-nummern, .gf-trommel .schrittfeld-zeile, .gf-trommel .schrittfeld-lauf {
+  grid-template-columns: 15ch repeat(16, var(--spalte));
+}
+.gf-trommel .schrittfeld { min-width: calc(15ch + 16 * 26px + 3 * var(--s1)); }
+
+.gf-symbolknopf { width: 34px; padding: 0; display: inline-grid; place-items: center; }
+
+/* Die Knöpfe einer Rolle im Inspektor (baueInstrumentRegler): Der Inspektor ist schmaler als ein Fenster, die Reihe bricht um. */
+.gf-instrument-regler { flex-wrap: wrap; row-gap: 8px; }
+
+/* Wertanzeigen der Knöpfe: 24 px Trefferfläche statt 18, ohne dass sich Platz oder Lage ändern. Die Anzeige wächst 3
+   px nach oben und unten, die negativen Ränder geben den Platz zurück (oben 2 − 3, unten 0 − 3): Die Zeile bleibt 20
+   px hoch, die Schrift steht auf demselben Pixel, der Rand erscheint nur beim Überfahren. */
+.gf .gf-knopf .dreh-wert { height: 24px; line-height: 22px; margin-top: -1px; margin-bottom: -3px; }
+
+/* Inspektor einer Lethe-Spur: die Abschnitte des Fensters in seiner Reihenfolge, je ein Kopf mit Symbol in der
+   Abschnittsfarbe und Wort über einer 2-px-Linie, die Knöpfe klein in 56-px-Spalten. Ohne Bilder. */
+.gf-knopfreihe.gf-instrument-abschnitte { display: grid; gap: var(--s2); }
+.gf-instrument-abschnitt {
+  --feld-farbe: var(--abschnitt-quelle);
+  display: grid;
+  gap: var(--s1);
+  padding-top: var(--s1);
+  border-top: 2px solid var(--feld-farbe);
+}
+.gf-instrument-abschnitt[data-farbe="filter"] { --feld-farbe: var(--abschnitt-filter); }
+.gf-instrument-abschnitt[data-farbe="zeit"] { --feld-farbe: var(--abschnitt-zeit); }
+.gf-instrument-abschnitt[data-farbe="dynamik"] { --feld-farbe: var(--abschnitt-dynamik); }
+.gf-instrument-kopf { display: flex; align-items: center; gap: var(--s1); font-size: var(--t-s); font-weight: 600; }
+.gf-instrument-kopf > .sym { flex: 0 0 auto; color: var(--feld-farbe); }
+/* Spalt --s1: vier kleine Knöpfe je Reihe in der 282-px-Spalte (mit --s2 nur drei). */
+.gf-instrument-knoepfe { flex-wrap: wrap; gap: var(--s1); }
+.gf-instrument-knoepfe .gf-knopf { --gf-knopfspalte: 56px; --dreh-wert-breite: 100%; }
+
+/* ══ Das Instrument (Lethe, Charon, Makaria, Styx; `geraet-instrument.js`) ════════════════════════════════════════
+   Eine Platte wie an einem Studiogerät: oben die Anzeige über die ganze Breite, darunter die Regler in der Folge des
+   Klangwegs. Abschnitte trennt eine Fuge in der Platte (dunkle Linie, helle Kante), keine Karte und kein Kasten. */
+.gi-huelle > .gf, .gi-farben {
+  --gi-licht: var(--geraet-farbe-display);
+  --gi-glas: var(--display);
+  --gi-jetzt: var(--display-live);
+  --gi-mess: var(--display-signal);
+  --gi-gitter-fein: rgba(222, 216, 200, 0.055);
+  --gi-gitter: rgba(222, 216, 200, 0.13);
+  --gi-achse: #aaa59a; /* Namen und Skalen: auch vor dem Körper einer Kurve über 3: 1. */
+  --gi-ruht: #8f8b81; /* der Wert eines Knopfs, der nichts tut */
+  --gi-hell: color-mix(in srgb, var(--gi-licht) 38%, #fff);
+  --gi-gemeint: rgba(222, 216, 200, 0.075);
+  --gi-bogen: var(--geraet-farbe-bogen, var(--signal));
+  gap: var(--s3);
+}
+:root { --taste: #282825; --taste-hell: #302f2c; --taste-an: #4a4945; --taste-schrift: #f1ece0; --platte: #1c1c1a; --fuge: rgba(0, 0, 0, 0.62); --fuge-licht: rgba(255, 248, 235, 0.05); --druck: rgba(222, 216, 200, 0.34);
+  --schrift-platte: "Bahnschrift", "Segoe UI Variable Text", "Segoe UI", sans-serif; }
+:root[data-thema="hell"] { --taste: #ebe9e3; --taste-hell: #f4f2ed; --taste-an: #4a4945; --taste-schrift: #f7f4ec; --platte: #dcdad3; --fuge: rgba(40, 36, 28, 0.24); --fuge-licht: rgba(255, 255, 255, 0.62); --druck: rgba(40, 36, 28, 0.42); }
+.gf-lethe, .gf-tantalos { --geraet-farbe: var(--familie-bass); --geraet-farbe-display: var(--familie-bass-display); --geraet-farbe-bogen: var(--familie-bass-bogen); }
+.gf-klangbank { --geraet-farbe: var(--familie-instrument); --geraet-farbe-display: var(--familie-instrument-display); --geraet-farbe-bogen: var(--familie-instrument-bogen); }
+.gf-elysion, .gf-empusa { --geraet-farbe: var(--familie-synth); --geraet-farbe-display: var(--familie-synth-display); --geraet-farbe-bogen: var(--familie-synth-bogen); }
+.gf-styx { --geraet-farbe: var(--familie-uebergang); --geraet-farbe-display: var(--familie-uebergang-display); --geraet-farbe-bogen: var(--familie-uebergang-bogen); }
+.geraet-fenster:is([data-front~="gf-elysion"], [data-front~="gf-empusa"]) { --geraet-farbe: var(--familie-synth) !important; --geraet-farbe-display: var(--familie-synth-display) !important; }
+.geraet-fenster:is([data-front~="gf-lethe"], [data-front~="gf-tantalos"]) { --geraet-farbe: var(--familie-bass) !important; --geraet-farbe-display: var(--familie-bass-display) !important; }
+.geraet-fenster[data-front~="gf-styx"] { --geraet-farbe: var(--familie-uebergang) !important; --geraet-farbe-display: var(--familie-uebergang-display) !important; }
+.gi .dreh-geraet { --fuell: var(--gi-bogen) !important; }
+.geraet-fenster .gi-huelle { width: min(1420px, calc(100vw - 48px)); box-sizing: content-box; }
+.gi { display: grid; grid-template-rows: 116px auto; min-width: 0; background: var(--platte); border-radius: var(--radius-s); font-family: var(--schrift-platte); }
+
+/* ── Anzeige ──────────────────────────────────────────────────────────── */
+.gi-anzeige {
+  position: relative;
+  min-width: 0;
+  min-height: 72px;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background: var(--gi-glas);
+  box-shadow: 0 0 0 1px var(--fuge), 0 1px 0 1px var(--fuge-licht);
+  touch-action: none;
+}
+.gi-anzeige[data-greifbar="ja"] { cursor: grab; }
+.gi-anzeige[data-greift] { cursor: grabbing; }
+.gi-anzeige:focus-visible { outline-offset: -2px; }
+.gi-anzeige > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.gi-hand {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0 var(--s2);
+  height: 22px;
+  line-height: 22px;
+  border-radius: var(--radius-xs);
+  background: var(--blase);
+  box-shadow: 0 0 0 1px var(--fuge);
+  color: var(--schrift);
+  font-size: var(--t-s);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.gi-hand[hidden] { display: none; }
+
+/* Die Spielarten der echten Instrumente: Zeilen Instrumente, Spalten Spielarten, auf jeder Taste der Ton der Aufnahme. */
+.gi-spielarten {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 40%;
+  display: grid; gap: 1px; padding: 0 1px 1px 0;
+  grid-template-columns: 0 repeat(var(--sa-spalten), minmax(0, 1fr));
+  grid-template-rows: 0 repeat(var(--sa-reihen), minmax(0, 1fr));
+}
+.gi-spielarten[data-kopf="ja"] { grid-template-rows: 20px repeat(var(--sa-reihen), minmax(0, 1fr)); }
+.gi-spielarten[data-rand="ja"] { grid-template-columns: 72px repeat(var(--sa-spalten), minmax(0, 1fr)); }
+.gi-sa-kopf, .gi-sa-rand { align-self: center; font-size: var(--t-xs); line-height: 13px; white-space: nowrap; color: var(--gi-achse); }
+.gi-sa-kopf { justify-self: center; }
+.gi-sa-rand { padding-left: 10px; }
+.gi-spielarten [data-an="ja"] { color: var(--schrift); }
+.gi-spielart { position: relative; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: var(--radius-xs); background: none; box-shadow: inset 0 0 0 1px var(--gi-gitter-fein); }
+.gi-spielart > canvas { position: absolute; inset: 4px 6px; width: calc(100% - 12px); height: calc(100% - 8px); }
+.gi-spielart:hover { box-shadow: inset 0 0 0 1px var(--gi-gitter); }
+.gi-spielart[aria-pressed="true"] { background: var(--griff); box-shadow: inset 0 0 0 1px var(--gi-gitter); }
+/* Die Lesestelle in der Welle der gewählten Taste, wie eine Linie am Abspielkopf. */
+.gi-sa-jetzt { position: absolute; left: 6px; top: 3px; bottom: 3px; width: 1.5px; background: var(--gi-jetzt); visibility: hidden; pointer-events: none; will-change: transform; }
+.gi-sa-satz { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 0 var(--s2); font-size: var(--t-s); line-height: 22px; border-radius: var(--radius-xs); background: var(--blase); color: var(--schrift); pointer-events: none; }
+.gi-sa-satz[hidden] { display: none; }
+
+/* Drei Zeilen links in der Anzeige (Chor, Übergänge): das Wort am Rand, daneben Tasten mit ihrem Bild (`geraet-zeilen.js`).
+   Das Wort einer Taste steht über ihrem Bild, nie darauf. */
+.gi-zeilen {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 44%;
+  display: grid; gap: 1px; padding: 0 1px 1px 0;
+  grid-template-columns: 72px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+.gi-zeile { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1px; min-width: 0; min-height: 0; }
+.gi-zeilen .gi-spielart > canvas { inset: 19px 6px 4px; height: calc(100% - 23px); }
+.gi-wort { position: absolute; left: 7px; top: 4px; font-size: var(--t-xs); line-height: 13px; color: var(--gi-achse); pointer-events: none; }
+.gi-spielart:hover > .gi-wort, .gi-spielart[aria-pressed="true"] > .gi-wort { color: var(--schrift); }
+
+/* ── Pult ─────────────────────────────────────────────────────────────── */
+.gi .gf-knopf { position: relative; min-width: 0; display: grid; justify-items: center; }
+.gi .gf-knopf .dreh { --groesse: 28px; }
+
+/* Der Takt gibt diesen Wert vor; wer den Regler anfasst, löst ihn vom Takt. Er ist nicht gesperrt: Zurück tritt nur der
+   Dreher, Name und Zahl bleiben lesbar wie bei jedem Knopf auf seiner Vorgabe. */
+.gi .gf-knopf[data-wirkt="nein"] > .dreh { opacity: 0.42; }
+.gi .gf-knopf[data-wirkt="nein"]:hover > .dreh { opacity: 0.8; }
+.gi-modul .gf-knopf[data-wirkt="nein"]:not([data-gemeint]) > .dreh:not([data-handelt]) ~ .dreh-wert { font-weight: 400; color: var(--gi-ruht); }
+.gi .gf-knopf[data-rang="haupt"] .dreh { --groesse: 38px; }
+
+/* Eine Fahrt am Regler: ein feiner Bogen außen zeigt, wie weit sie reicht; ist sie aus, ist er blass. */
+.gi .gf-knopf[data-fahrt]::before { content: none; }
+.gi .gf-fahrt-marke { top: -9px; left: calc(50% + 8px); right: auto; }
+.gi-wander { display: none; }
+.gi .dreh[data-wander] > .gi-wander {
+  display: block;
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(from 225deg, transparent calc(var(--wander-von) * 270deg), var(--fahrt-licht) calc(var(--wander-von) * 270deg) calc(var(--wander-bis) * 270deg), transparent calc(var(--wander-bis) * 270deg));
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+          mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+}
+.gi .gf-knopf[data-fahrt="aus"] .gi-wander { opacity: 0.4; }
+
+/* ── Stufen: bis drei als Tasten, mehr als Feld mit Liste ─────────────── */
+.gi .gi-wahl { display: inline-flex; gap: 1px; padding: 0; border: 0; border-radius: var(--radius-xs); background: none; box-shadow: none; }
+.gi .gi-wahl > .gf-werkzeug { width: auto; min-width: 24px; height: 18px; padding: 0 4px; border: 0; border-radius: var(--radius-xs); background: var(--griff); box-shadow: 0 0 0 1px var(--fuge); color: var(--gedaempft); display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+/* Die fünf Stufen von „Wiedergabe“ in Kokytos stehen so breit wie vier: Sonst ragt die Reihe der Module rechts aus dem Bild. */
+/* Kokytos hat neun Module nebeneinander: Im eigenen Fenster darf er so breit sein, dass auch der Ausgang ganz dasteht. */
+.geraet-fenster:not([data-format="dock"])[data-front~="gf-kokytos"] .gi-huelle { width: min(1580px, calc(100vw - 48px)); }
+.gf-kokytos .gi-wahl:has(> :nth-child(5)) > .gf-werkzeug { min-width: 19px; padding: 0 3px; }
+.gi .gi-wahl > .gf-werkzeug .sym { width: 13px; height: 13px; }
+.gi .gi-wahl > .gf-werkzeug .gi-form { width: 20px; height: 13px; }
+.gi .gi-wahl > .gf-werkzeug:hover { color: var(--schrift); }
+.gi .gi-wahl > .gf-werkzeug[aria-pressed="true"] { background: var(--taste-an); color: var(--taste-schrift); }
+.gi-kurz { font-size: var(--t-xs); font-variant-numeric: tabular-nums; }
+.gi-auswahl-knopf { display: inline-flex; align-items: center; gap: 3px; height: 18px; padding: 0 4px 0 5px; border: 0; border-radius: var(--radius-xs); background: var(--griff); box-shadow: 0 0 0 1px var(--fuge); color: var(--gedaempft); }
+.gi-auswahl-knopf .sym { width: 13px; height: 13px; }
+.gi-auswahl-knopf > .sym { width: 9px; height: 9px; }
+.gi-auswahl-knopf:hover { color: var(--schrift); }
+.gi-auswahl-bild { display: inline-flex; align-items: center; gap: 3px; color: var(--schrift); font-size: var(--t-xs); font-variant-numeric: tabular-nums; }
+.gi-auswahl-liste { position: fixed; inset: auto; margin: 0; padding: 4px; border: 0; border-radius: var(--radius); background: var(--blase); box-shadow: 0 0 0 1px var(--fuge), var(--schatten-l); color: var(--schrift); min-width: 150px; }
+.gi-auswahl-eintrag { display: flex; align-items: center; gap: var(--s2); width: 100%; height: 26px; padding: 0 var(--s3) 0 var(--s2); border: 0; border-radius: var(--radius-xs); background: none; box-shadow: none; color: var(--schrift); font-size: var(--t-s); text-align: left; }
+.gi-auswahl-eintrag:is(:hover, :focus-visible) { background: var(--erhoben-hoch); }
+.gi-auswahl-eintrag[aria-selected="true"] { background: var(--taste-hell); box-shadow: inset 0 0 0 1px var(--signal); }
+
+/* ── Im Dock: alles auf einen Blick, nichts rollt ─────────────────────── */
+.geraet-fenster[data-format="dock"] { height: 100%; container: geraetdock / size; }
+.geraet-fenster[data-format="dock"] .geraet-inhalt { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 0 12px 4px; overflow: auto; }
+.geraet-fenster[data-format="dock"] .gi-huelle { flex: 1 1 auto; min-height: 0; width: auto; display: flex; flex-direction: column; }
+.geraet-fenster[data-format="dock"] .gi-huelle > .gf { flex: 1 1 auto; min-height: 0; }
+.geraet-fenster[data-format="dock"] .gi-huelle .gf-eigene-regler { flex: 1 1 auto; min-height: 0; display: grid; }
+.geraet-fenster[data-format="dock"] .gi:not([data-form]) { grid-template-rows: minmax(72px, 1fr) auto; }
+.geraet-fenster[data-format="dock"] .geraet-fuss { display: none; }
+@container geraetdock (max-height: 470px) {
+  .gi-huelle :is(.gf-feldplatz, .gf-werkzeugzeile) { display: none; }
+}

@@ -1,0 +1,195 @@
+.seq-pianoeditor { display:flex; flex-direction:column; flex:1; min-height:0; min-width:0; overflow:hidden; }
+.seq-pianoeditor [hidden] { display:none !important; }
+/* Dasselbe helle Papier wie im Raster. */
+:root[data-thema="hell"] .seq-pianoeditor { --grund:var(--karte); }
+.seq-freies-raster { min-height:180px; flex:1; overflow:auto; overflow-y:scroll; scrollbar-gutter:stable; position:relative; border:1px solid var(--rand-stark); background:var(--grund); -webkit-user-select:none; user-select:none; }
+.seq-arbeitsplatz .seq-notenfenster { height:auto; min-height:0; flex:1; display:flex; flex-direction:column; overflow:visible; border:0; }
+.seq-projektband { display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:8px 12px; border-bottom:1px solid var(--rand); }
+.seq-projektband select { min-width:140px; max-width:300px; flex:1; }
+.seq-projektstand { font-size:var(--t-s); color:var(--gedaempft); overflow-wrap:anywhere; }
+.seq-musterlaenge { display:flex; align-items:center; gap:6px; font-size:var(--t-s); }
+.seq-musterlaenge input { width:76px; }
+.seq-arbeitsplatz .seq-musterlaenge input { width:76px; }
+.seq-quellstand { flex-basis:100%; min-width:0; max-width:100%; overflow-wrap:anywhere; font-size:var(--t-s); color:var(--gedaempft); }
+.seq-notenflaeche { --schritt:36px; min-width:100%; }
+.seq-notenlineal { height:var(--seq-lineal); display:flex; position:sticky; top:0; background:var(--erhoben); z-index:4; color:var(--gedaempft); font-family:var(--zahl); font-size:var(--t-s); box-shadow:0 1px var(--rand-stark); }
+.seq-notenecke { position:sticky; left:0; width:var(--seq-taste); flex:none; box-sizing:border-box; background:var(--erhoben); z-index:1; border-right:1px solid var(--rand-stark); }
+.seq-notenzeit { flex:none; border-left:1px solid var(--rand); padding-left:4px; box-sizing:border-box; line-height:var(--seq-lineal); overflow:hidden; white-space:nowrap; }
+.seq-notenzeit[data-viertel="true"] { border-left-color:var(--rand-stark); }
+.seq-notenzeit[data-takt="true"] { color:var(--schrift); font-size:var(--t-m); font-weight:700; border-left:2px solid var(--schrift); }
+.seq-notenkoerper { height:var(--seq-tonraum); position:relative; }
+.seq-notentasten { position:sticky; left:0; width:var(--seq-taste); z-index:3; display:flex; flex-direction:column; background:var(--seq-taste-weiss); border-right:1px solid var(--rand-stark); box-sizing:border-box; }
+.seq-klaviertaste { flex:0 0 var(--seq-zeile); height:var(--seq-zeile); min-height:var(--seq-zeile); box-sizing:border-box; padding:0 8px 0 0; border:0; border-bottom:1px solid color-mix(in srgb,var(--seq-taste-schwarz) 30%,transparent); border-radius:0; text-align:right; font:var(--t-s) var(--zahl); color:var(--seq-taste-schwarz); background:var(--seq-taste-weiss); }
+.seq-klaviertaste[data-schwarz="true"] { width:78%; align-self:flex-start; color:var(--seq-taste-weiss); background:var(--seq-taste-schwarz); }
+.seq-klaviertaste[data-c="true"] { font-weight:750; border-bottom:2px solid var(--seq-taste-schwarz); }
+.seq-notenplane { position:absolute; left:var(--seq-taste); top:0; height:var(--seq-tonraum); border-right:2px solid var(--rand-stark); box-sizing:border-box; touch-action:none; outline:0; cursor:crosshair; background-image:repeating-linear-gradient(to right,var(--rand-stark) 0 2px,transparent 2px calc(var(--schritt)*16)),repeating-linear-gradient(to right,var(--rand-stark) 0 1px,transparent 1px calc(var(--schritt)*4)),repeating-linear-gradient(to right,var(--rand) 0 1px,transparent 1px var(--raster,var(--schritt))),repeating-linear-gradient(to right,transparent 0 calc(var(--schritt)*4),color-mix(in srgb,var(--schrift) 3%,transparent) calc(var(--schritt)*4) calc(var(--schritt)*8)); }
+.seq-freies-raster[data-werkzeug="auswaehlen"] .seq-notenplane { cursor:default; }
+.seq-freies-raster[data-werkzeug="loeschen"] .seq-notenplane, .seq-freies-raster[data-werkzeug="loeschen"] .seq-notenblock { cursor:crosshair; }
+.seq-notenzeile { position:absolute; left:0; right:0; height:var(--seq-zeile); box-sizing:border-box; border-bottom:1px solid var(--rand); pointer-events:none; }
+.seq-notenzeile[data-schwarz="true"] { background:color-mix(in srgb,var(--schrift) 5%,transparent); }
+.seq-notenzeile[data-c="true"] { border-bottom-color:var(--rand-stark); }
+.seq-notenblock { position:absolute; height:calc(var(--seq-zeile) - 3px); min-height:0; box-sizing:border-box; border:1px solid var(--signal); border-radius:3px; background:var(--signal); color:var(--auf-signal); padding:0 5px; text-align:left; font:600 var(--t-s) var(--zahl); overflow:hidden; cursor:grab; touch-action:none; opacity:calc(.65 + var(--anschlag,1) * .35); }
+.seq-notenblock[data-gewaehlt="true"] { border-color:var(--schrift); opacity:1; box-shadow:inset 0 0 0 1px var(--auf-signal); }
+/* Fremde Kanaele (nur mit dem Kipper "Andere Kanaele"): gestrichelte Kontur mit Kanalnummer, nie gefuellt, kein Klick. */
+.seq-notenblock[data-geist="false"] { z-index:1; }
+.seq-notenblock[data-geist="true"] { opacity:1; pointer-events:none; background:transparent; border:1px dashed var(--gedaempft); color:var(--gedaempft); font-weight:400; font-size:var(--t-xs); padding:0 3px; }
+.seq-notenblock[data-geist="true"] .seq-notenkante { display:none; }
+/* „Mitlaufen“ hinter dem Laufband. */
+.seq-mitlaufen { display:flex; align-items:center; gap:6px; flex:none; min-height:24px; font-size:var(--t-xs); color:var(--gedaempft); white-space:nowrap; cursor:pointer; }
+.seq-mitlaufen:hover { color:var(--schrift); }
+.seq-mitlaufen input { width:24px; height:24px; min-height:24px; flex:none; margin:0; accent-color:var(--signal); }
+/* In der Reiterzeile: mittig, in der Schrift des Projektstands daneben, mit Abstand zu ihm. */
+.seq-mitlaufen { align-self:center; margin-right:var(--s4); font-size:var(--t-s); }
+.seq-notenname { pointer-events:none; white-space:nowrap; }
+.seq-notenkante { position:absolute; right:0; top:0; bottom:0; width:10px; cursor:ew-resize; background:rgba(0,0,0,.15); border-left:1px solid rgba(0,0,0,.18); }
+.seq-notenrahmen { position:absolute; border:1px solid var(--signal); background:color-mix(in srgb,var(--signal) 15%,transparent); pointer-events:none; z-index:2; }
+.seq-notenlauf { position:absolute; top:0; bottom:0; left:0; width:2px; background:var(--live); pointer-events:none; z-index:2; }
+.seq-notenlauf-marke { position:absolute; left:var(--seq-taste); bottom:0; width:0; height:0; border-left:5px solid transparent; border-right:5px solid transparent; border-top:7px solid var(--live); margin-left:-4px; pointer-events:none; }
+.seq-noteneinfuegemarke { position:absolute; left:var(--seq-taste); bottom:0; height:7px; width:2px; background:var(--signal); pointer-events:none; }
+/* Der Startpunkt: ein Fuenfeck oben im Lineal und eine gestrichelte Linie ueber die Flaeche, in --gut. Der Abspielkopf
+   traegt sein Dreieck unten und eine durchgezogene Linie in --live, die Einfuegemarke einen kurzen Strich unten in
+   --signal: Formen und Lagen unterscheiden sie, nicht nur Farben (WCAG 1.4.1). */
+.seq-notenecke { display:flex; align-items:center; justify-content:center; }
+.seq-startmarke { position:absolute; left:var(--seq-taste); top:0; width:9px; height:13px; margin-left:-4.5px; background:var(--gut); clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%); pointer-events:none; transform:translateX(calc(var(--start,0) * var(--schritt))); }
+.seq-startlinie { position:absolute; top:0; bottom:0; left:0; width:2px; background:repeating-linear-gradient(to bottom,var(--gut) 0 6px,transparent 6px 11px); pointer-events:none; z-index:2; transform:translateX(calc(var(--start,0) * var(--schritt))); }
+.seq-notenlineal .seq-notenzeit { cursor:pointer; }
+.seq-pianoeditor button.seq-start-anfang, .seq-schrittraster button.seq-start-anfang { flex:none; min-width:0; min-height:0; height:20px; margin:0; padding:0 6px; border:1px solid var(--gut); border-radius:3px; background:var(--erhoben); color:var(--gut); font-family:inherit; font-size:var(--t-xs); font-weight:600; line-height:18px; letter-spacing:0; cursor:pointer; }
+.seq-pianoeditor button.seq-start-anfang:hover, .seq-schrittraster button.seq-start-anfang:hover { background:color-mix(in srgb,var(--gut) 18%,var(--erhoben)); }
+.seq-velocity-skala { position:absolute; right:7px; top:29px; bottom:4px; white-space:pre; display:flex; flex-direction:column; line-height:33px; text-align:right; font:var(--t-xs)/33px var(--zahl); font-weight:400; }
+.seq-velocity-viewport { min-width:0; overflow:hidden; }
+.seq-velocity-plane { position:relative; height:100%; touch-action:none; background-image:linear-gradient(to top,var(--rand) 1px,transparent 1px),repeating-linear-gradient(to right,var(--rand-stark) 0 1px,transparent 1px calc(var(--schritt)*4)); background-size:100% 25%,auto; }
+.seq-pianoeditor button.seq-velocity-balken { position:absolute; top:0; bottom:0; width:12px; min-width:0; min-height:0; padding:0; margin:0; border:0; border-radius:0; background:transparent; cursor:ns-resize; touch-action:none; }
+.seq-velocity-balken::before { content:''; position:absolute; left:4px; bottom:0; width:3px; height:calc(var(--velocity)*100%); background:var(--signal); opacity:.65; pointer-events:none; }
+.seq-velocity-balken::after { content:''; position:absolute; left:1px; bottom:calc(var(--velocity)*100% - 3px); width:9px; height:5px; border-radius:1px; background:var(--signal); pointer-events:none; }
+.seq-velocity-balken[data-gewaehlt="true"] { z-index:1; }
+.seq-velocity-balken[data-gewaehlt="true"]::before, .seq-velocity-balken[data-gewaehlt="true"]::after { opacity:1; }
+.seq-velocity-balken[data-gewaehlt="true"]::after { box-shadow:0 0 0 1px var(--schrift); }
+.seq-velocity-balken:focus-visible { outline:var(--fokus); outline-offset:0; }
+.seq-notenstand { flex:none; margin:6px 0 0; min-height:18px; font-size:var(--t-s); color:var(--gedaempft); }
+.seq-notenblock:focus-visible, .seq-freies-raster:focus-visible { outline:var(--fokus); outline-offset:1px; }
+/* Der Rollenkern: eine Leinwand fuer Lineal, Klaviatur und Noten; der Abspielkopf liegt als eigener Strich darueber
+   und bewegt sich nur per transform, das Bild wird dafuer nie neu gezeichnet. */
+.rolle:focus-visible { outline:var(--fokus); outline-offset:1px; }
+.rolle-leinwand { position:absolute; left:0; top:0; display:block; }
+.rolle-glut { position:absolute; left:0; top:0; display:block; pointer-events:none; }
+.rolle[data-schwenkt], .rolle[data-schwenkt] * { cursor:grabbing; }
+/* Der Wert an der Hand: große Zahl, kleine Erklärung, ohne Kasten im Kasten. */
+.rolle-hand { position:absolute; left:0; top:0; z-index:6; display:flex; align-items:baseline; gap:8px; padding:5px 11px 6px; border-radius:var(--radius); background:var(--blase,color-mix(in srgb,var(--erhoben) 88%,var(--schrift))); box-shadow:var(--schatten-m); color:var(--schrift); font-size:var(--t-s); white-space:nowrap; pointer-events:none; will-change:transform; }
+.rolle-hand b { font:650 20px/1.1 var(--schriftart-gross,inherit); font-variant-numeric:tabular-nums; }
+.rolle-hand span { color:var(--gedaempft); }
+.rolle-uebersicht { position:relative; overflow:hidden; cursor:pointer; touch-action:none; outline:0; }
+/* Das Maß steht hier, weil die Leinwand ihre Bildpunkte trägt. */
+.rolle-hoehenbild { position:absolute; left:0; top:0; display:block; width:100%; height:27px; image-rendering:pixelated; }
+.rolle-uebersicht[data-zieht="schieben"] .rolle-ausschnitt { cursor:grabbing; }
+.rolle-uebersicht[data-zieht="links"], .rolle-uebersicht[data-zieht="rechts"] { cursor:ew-resize; }
+/* Die Piano Roll des Studios auf dem Kern: Marken und Rahmen liegen ueber der Leinwand und bewegen sich per transform. */
+.seq-rollenflaeche { flex:1; min-height:180px; }
+.seq-rollenflaeche[data-werkzeug="zeichnen"] { cursor:crosshair; }
+.seq-rollenflaeche[data-werkzeug="auswaehlen"] { cursor:default; }
+.seq-rollenflaeche[data-zeiger="note"] { cursor:grab; }
+.seq-rollenflaeche[data-zeiger="kante"] { cursor:ew-resize; }
+.seq-rollenflaeche[data-zeiger="radieren"] { cursor:not-allowed; }
+.seq-rollenflaeche[data-zeiger="lineal"] { cursor:pointer; }
+.seq-rollenflaeche[data-zeiger="tasten"] { cursor:pointer; }
+.seq-rollenflaeche .seq-notenecke { position:absolute; left:0; top:0; width:72px; height:24px; z-index:3; }
+.seq-rollenflaeche .seq-startmarke { left:0; transform:none; z-index:2; }
+.seq-rollenflaeche .seq-startlinie { left:0; transform:none; top:24px; }
+.seq-rollenflaeche .seq-noteneinfuegemarke { left:0; top:17px; bottom:auto; z-index:2; }
+.seq-rollenflaeche .seq-notenrahmen { z-index:2; }
+.seq-velocity-bahn { position:relative; outline:0; touch-action:none; cursor:crosshair; }
+.seq-velocity-bahn:focus-visible { outline:var(--fokus); outline-offset:-2px; }
+.seq-velocity-leinwand { position:absolute; left:0; top:0; display:block; }
+/* Kontextmenue der Rolle: am Zeiger, ueber allem im Studio; Tastatur mit Pfeilen, Escape gibt den Fokus zurueck. */
+.rolle-menue { position:fixed; z-index:50; display:flex; flex-direction:column; min-width:200px; padding:5px; background:var(--erhoben); border:0; border-radius:var(--radius); box-shadow:var(--schatten-l), inset 0 1px 0 color-mix(in srgb,var(--schrift) 7%,transparent); }
+.rolle-menue button { display:flex; justify-content:space-between; gap:16px; align-items:center; min-height:30px; padding:4px 10px; border:0; border-radius:4px; background:transparent; color:var(--schrift); font:inherit; font-size:var(--t-m); text-align:left; cursor:pointer; }
+.rolle-menue button:hover:not(:disabled), .rolle-menue button:focus-visible { background:color-mix(in srgb,var(--signal) 18%,transparent); outline:0; }
+.rolle-menue button:focus-visible { box-shadow:inset 0 0 0 2px var(--signal); }
+.rolle-menue button:disabled { color:var(--gedaempft); cursor:default; }
+.rolle-menue kbd { font:var(--t-xs) var(--zahl); color:var(--gedaempft); }
+
+/* Leerzustand: ein Satz mitten in der leeren Flaeche, nur bei 0 Noten, faengt keinen Klick. */
+.seq-rollenflaeche > .seq-rolle-leer { position:absolute; left:72px; right:0; top:24px; bottom:0; margin:0; display:flex; align-items:center; justify-content:center; font-size:var(--t-s,13px); color:var(--gedaempft); pointer-events:none; z-index:1; }
+/* Anschlagbahn: Symbol statt Wort, Skala in 11 px. */
+.seq-pianoeditor .seq-velocity .seq-velocity-titel { display:flex; align-items:flex-start; color:var(--gedaempft); }
+.seq-pianoeditor .seq-velocity .seq-velocity-skala { font-size:var(--t-xs); }
+.seq-velocity[hidden], .seq-rolle-fahrten[hidden] { display:none !important; }
+
+/* ── Die Leiste der Rolle: eine Reihe flacher Tasten, 24 px. Bilder statt Wörter, Name und Taste stehen im Hinweis; was gerade
+   nichts tut, ist blass und bleibt an seinem Platz. Stand und Werte der gewählten Noten stehen in ihrer Mitte. ── */
+.seq-notenband { display:flex; align-items:center; gap:14px; flex:1 1 auto; min-width:0; }
+.seq-arbeitsplatz .seq-pianobereich .seq-notenkopf { flex-wrap:nowrap; gap:14px; min-height:28px; margin-bottom:4px; }
+.seq-arbeitsplatz .seq-notenkopf > .seq-notenband { gap:14px; }
+.seq-notenkopf > .seq-objektknopf { order:2; }
+.seq-notenband :is(.seq-notenwerkzeuge,.seq-notenaktionen) { display:flex; align-items:center; gap:1px; flex:none; }
+.seq-notenband [hidden] { display:none !important; }
+.seq-arbeitsplatz .seq-notenkopf :is(.seq-notenband button.knopf, button.seq-objektknopf) { position:relative; display:inline-flex; align-items:center; justify-content:center; gap:2px; flex:none; width:auto; min-width:26px; height:24px; min-height:24px; margin:0; padding:0 5px; border:0; border-radius:3px; background:transparent; box-shadow:none; color:var(--gedaempft); }
+.seq-arbeitsplatz .seq-notenkopf :is(.seq-notenband button.knopf, button.seq-objektknopf):hover:not(:disabled) { background:var(--taste); color:var(--schrift); }
+.seq-arbeitsplatz .seq-notenkopf .seq-notenband button.knopf[aria-pressed="true"] { background:var(--taste-an); color:var(--taste-schrift); }
+.seq-arbeitsplatz .seq-notenkopf .seq-notenband button.knopf:disabled { opacity:var(--gesperrt); background:transparent; }
+.seq-arbeitsplatz .seq-notenkopf button.seq-objektknopf > span { display:none; }
+.seq-arbeitsplatz .seq-notenkopf :is(button,select,label):focus-visible, .seq-notengeister:has(:focus-visible) { outline:var(--fokus); outline-offset:-1px; }
+.seq-notenrasterwahl { display:flex; align-items:center; gap:2px; flex:none; color:var(--gedaempft); }
+.seq-arbeitsplatz .seq-notenrasterwahl select { width:auto; height:24px; min-height:24px; padding:0 20px 0 5px; border:0; border-radius:3px; background-color:transparent; box-shadow:none; color:var(--schrift); font:var(--t-s) var(--schrift-platte); }
+.seq-arbeitsplatz .seq-notenrasterwahl select:hover { background-color:var(--taste); }
+.seq-notenfuss { display:flex; align-items:center; justify-content:flex-end; gap:14px; flex:1 1 auto; min-width:0; }
+.seq-notenfuss > .seq-notenstand { flex:0 1 auto; min-width:0; min-height:0; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:var(--t-s) var(--schrift-platte); }
+.seq-notenstand[data-art="zeile"] { color:var(--schrift); }
+.seq-notenstand[data-art="schlecht"] { color:var(--schlecht); }
+.seq-notenwerte { display:flex; align-items:center; gap:12px; flex:none; }
+.seq-notenwert { display:flex; align-items:center; gap:5px; color:var(--gedaempft); font:var(--t-xs) var(--schrift-platte); }
+.seq-arbeitsplatz .seq-notenwert input { width:48px; height:22px; min-height:22px; padding:0 4px; border:0; border-radius:3px; background:var(--taste); box-shadow:none; color:var(--schrift); font:var(--t-s) var(--schrift-platte); }
+.seq-arbeitsplatz .seq-notengeister.schalter { position:relative; display:inline-flex; align-items:center; justify-content:center; flex:none; width:26px; min-width:0; height:24px; min-height:0; margin:0; padding:0; border:0; border-radius:3px; background:transparent; box-shadow:none; color:var(--gedaempft); cursor:pointer; }
+.seq-arbeitsplatz .seq-notengeister.schalter:hover { background:var(--taste); color:var(--schrift); }
+.seq-arbeitsplatz .seq-notengeister.schalter:has(> input:checked) { background:var(--taste-an); color:var(--taste-schrift); }
+.seq-arbeitsplatz .seq-notengeister.schalter > input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.seq-arbeitsplatz .seq-notengeister.schalter > .sym { color:inherit; pointer-events:none; }
+.seq-fahrtknopf[data-hat="true"][aria-pressed="false"]::after { content:''; position:absolute; left:6px; right:6px; bottom:1px; height:2px; background:var(--fahrt-licht,var(--signal)); }
+
+/* ── Eine Platte: Spalte mit Live-Spektrum · Tasten · Fläche, darüber die Übersicht, darunter die Anschläge. Dazwischen Fugen. ── */
+.rolle { position:relative; flex:1; min-height:180px; min-width:0; overflow:hidden; box-sizing:border-box; padding:0; border:0; border-radius:0; background:var(--grund); outline:0; touch-action:none; -webkit-user-select:none; user-select:none; }
+.rolle-kopf, .rolle-uebersicht-kopf { position:absolute; left:0; top:0; bottom:0; width:2px; margin-left:-1px; background:var(--live); pointer-events:none; will-change:transform; }
+.seq-rollen-uebersicht { display:grid; grid-template-columns:72px minmax(0,1fr); flex:none; height:28px; overflow:hidden; background:var(--grund); box-shadow:inset 0 -1px 0 var(--fuge); }
+.seq-pianoeditor button.seq-tonart { min-width:0; min-height:0; height:27px; padding:0 4px; border:0; border-radius:0; background:transparent; box-shadow:none; color:var(--gedaempft); font:var(--t-s) var(--schrift-platte); white-space:nowrap; cursor:pointer; }
+.seq-pianoeditor button.seq-tonart[aria-pressed="true"] { color:var(--schrift); }
+.seq-pianoeditor button.seq-tonart[data-schloss="true"] { box-shadow:inset 0 -2px 0 var(--signal); }
+.seq-pianoeditor button.seq-tonart:hover:not(:disabled) { background:var(--taste); }
+.seq-pianoeditor button.seq-tonart:disabled { cursor:default; }
+.rolle-uebersicht:focus-visible { outline:var(--fokus); outline-offset:-2px; }
+.rolle-ausschnitt { position:absolute; left:0; top:0; bottom:1px; box-sizing:border-box; background:color-mix(in srgb,var(--schrift) 7%,transparent); box-shadow:0 0 0 9999px color-mix(in srgb,var(--grund) 46%,transparent), inset 2px 0 0 color-mix(in srgb,var(--schrift) 62%,transparent), inset -2px 0 0 color-mix(in srgb,var(--schrift) 62%,transparent); cursor:grab; will-change:transform; }
+.seq-velocity { display:grid; grid-template-columns:72px minmax(0,1fr); flex:0 0 64px; min-height:64px; margin:0; overflow:hidden; background:var(--grund); box-shadow:inset 0 1px 0 var(--fuge); }
+.seq-arbeitsplatz .seq-pianoeditor .seq-velocity .seq-velocity-titel { position:relative; display:flex; align-items:center; gap:6px; padding:0 8px; background:transparent; color:var(--gedaempft); }
+.seq-velocity-zahl { font:var(--t-m) var(--schrift-platte); font-variant-numeric:tabular-nums; color:var(--schrift); }
+.seq-rolle-spurspalte { display:none; }
+:is(#seq-seite-beat,#seq-dock-noten) .seq-pianoeditor:has(> .seq-rolle-spurspalte) { display:grid; grid-template-columns:calc(var(--seq-kopfspalte,72px) - 72px) minmax(0,1fr) var(--seq-rack-rollbalken,0px); grid-template-rows:auto minmax(0,1fr) auto auto; grid-template-areas:"spur ueber ." "spur rolle ." "spur anschlag ." "spur fahrt ."; }
+:is(#seq-seite-beat,#seq-dock-noten) .seq-pianoeditor > .seq-rolle-spurspalte { grid-area:spur; position:relative; display:block; min-width:0; overflow:hidden; background:var(--grund); box-shadow:inset 3px 0 0 var(--rolle-spurfarbe,var(--signal)), inset -1px 0 0 var(--fuge); }
+:is(#seq-seite-beat,#seq-dock-noten) .seq-pianoeditor > .seq-rollen-uebersicht { grid-area:ueber; min-width:0; }
+:is(#seq-seite-beat,#seq-dock-noten) .seq-pianoeditor > .seq-rolle-fahrten { grid-area:fahrt; min-width:0; }
+/* Mit einer Fahrt darunter behalten die Noten drei Fünftel der Höhe. */
+:is(#seq-seite-beat,#seq-dock-noten) .seq-pianoeditor:has(> .seq-rolle-fahrten:not([hidden])) { grid-template-rows:auto minmax(90px,3fr) auto minmax(96px,2fr); }
+:is(#seq-seite-beat,#seq-dock-noten) .seq-pianoeditor > .seq-rollenflaeche { grid-area:rolle; min-width:0; }
+:is(#seq-seite-beat,#seq-dock-noten) .seq-pianoeditor > .seq-velocity { grid-area:anschlag; min-width:0; }
+.seq-rolle-klang { position:absolute; left:0; top:0; display:block; pointer-events:none; }
+.seq-rolle-spurkopf { position:relative; display:flex; align-items:center; justify-content:space-between; gap:8px; height:28px; padding:0 8px 0 12px; }
+.seq-rolle-spurname { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--t-m); font-weight:600; color:var(--schrift); }
+.seq-notenanzahl { display:inline-flex; align-items:center; gap:3px; flex:none; font:var(--t-xs) var(--schrift-platte); font-variant-numeric:tabular-nums; color:var(--gedaempft); }
+
+/* ── Die Bahn „Chance“: eine Zeile Tasten, je Note eine Säule, darunter auf Glas die nächsten vier Runden. Die
+   Höhen stehen auch in rolle-chance.js. ── */
+.seq-chance { display:grid; grid-template-columns:72px minmax(0,1fr); grid-template-rows:26px 44px 54px; flex:0 0 124px; min-width:0; overflow:hidden; background:var(--grund); box-shadow:inset 0 1px 0 var(--fuge); font-family:var(--schrift-platte); }
+:is(#seq-seite-beat,#seq-dock-noten) .seq-pianoeditor > .seq-chance { grid-area:anschlag; }
+.seq-chance-leiste { grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; gap:14px; min-width:0; padding:1px 4px 1px 72px; }
+.seq-chance-wahl, .seq-chance-taten { display:flex; align-items:center; gap:1px; flex:none; }
+.seq-pianoeditor .seq-chance button.seq-chance-taste { display:inline-flex; align-items:center; justify-content:center; gap:5px; flex:none; width:auto; min-width:34px; height:24px; min-height:24px; margin:0; padding:0 7px; border:0; border-radius:3px; background:transparent; box-shadow:none; color:var(--gedaempft); font:var(--t-s) var(--schrift-platte); font-variant-numeric:tabular-nums; white-space:nowrap; cursor:pointer; }
+.seq-pianoeditor .seq-chance button.seq-chance-taste:hover:not(:disabled,[aria-pressed="true"]) { background:var(--taste); color:var(--schrift); }
+.seq-pianoeditor .seq-chance button.seq-chance-taste[aria-pressed="true"] { background:var(--taste-an); color:var(--taste-schrift); }
+.seq-pianoeditor .seq-chance button.seq-chance-taste:disabled { opacity:var(--gesperrt); cursor:default; }
+.seq-chance :is(button,.seq-chance-bahn,.seq-chance-glas):focus-visible { outline:var(--fokus); outline-offset:-2px; }
+.seq-chance-titel { display:flex; align-items:center; gap:6px; min-width:0; padding:0 8px; color:var(--gedaempft); }
+.seq-chance-titel > .seq-velocity-zahl { white-space:nowrap; }
+.seq-chance-bahn { position:relative; min-width:0; overflow:hidden; outline:0; touch-action:none; cursor:crosshair; }
+.seq-chance-nummern { display:grid; grid-template-rows:repeat(4,12px); padding:3px 8px 3px 0; text-align:right; font-size:var(--t-xs); line-height:12px; font-variant-numeric:tabular-nums; color:var(--gedaempft); }
+.seq-chance-nummern > [data-ziel="true"] { color:var(--schrift); font-weight:600; }
+.seq-chance-nummern > [data-jetzt="true"] { color:var(--live); font-weight:600; }
+.seq-chance-glas { position:relative; min-width:0; overflow:hidden; outline:0; border-radius:2px; background:var(--display); cursor:pointer; }
+.seq-chance-glas[tabindex="-1"] { cursor:default; }
+.seq-chance-kopf { position:absolute; left:0; top:0; width:1.5px; height:12px; margin-left:-.75px; background:var(--display-live); pointer-events:none; will-change:transform; }

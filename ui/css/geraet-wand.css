@@ -1,0 +1,161 @@
+/* Die Modulwand der Geräte.
+
+   Jede Reglergruppe ist ein Modul mit eigenem Display. */
+.gi[data-form] { grid-template: minmax(0, 1fr) / minmax(0, 1fr); height: 320px; min-height: 0; overflow: hidden; }
+.geraet-fenster[data-format="dock"] .gi[data-form] { grid-template-rows: minmax(0, 1fr); height: auto; }
+/* Eine Front mit mehreren Rollen hält die zuletzt gebrauchten Instrumente gebaut. Im Dock liegen sie in einer Zelle, das gezeigte deckt die
+   anderen: Verborgen behalten sie Stil und Maß wie die Gerätrahmen. */
+.geraet-fenster[data-format="dock"] :is(.tf-oben, .gf-eigene-regler) > .gi { position: relative; z-index: 1; grid-area: 1 / 1; }
+.geraet-fenster[data-format="dock"] :is(.tf-oben, .gf-eigene-regler) > .gi[hidden] { display: grid !important; content-visibility: hidden; z-index: 0; }
+/* In der Vorarbeit setzt der Browser ein Instrument einmal, ohne es zu zeigen. */
+.geraet-fenster[data-format="dock"] :is(.tf-oben, .gf-eigene-regler) > .gi[hidden][data-vorab] { content-visibility: visible; opacity: 0; }
+/* Wird es schmal, gibt zuerst das Feld links nach: Die Wand braucht ihre Spalten. */
+.gi[data-form="feld"] { grid-template-columns: minmax(270px, 32%) minmax(min-content, 1fr); }
+.gi-feld:has(+ .gi-wand[data-bau="bloecke"]) { margin-right: 7px; border-radius: 3px; box-shadow: none; }
+.gi[data-form="fahrt"], .geraet-fenster[data-format="dock"] .gi[data-form="fahrt"] { grid-template-rows: minmax(120px, 0.82fr) minmax(150px, 1fr); }
+
+/* Trommeln: Die Wand teilt sich die Höhe mit Tasten und Schritten (`geraet-trommel.css`). */
+.gi[data-form="schlag"], .geraet-fenster[data-format="dock"] .gi[data-form="schlag"] { grid-template-rows: minmax(0, 1fr); height: auto; }
+
+/* Alles auf dem Glas rechnet mit den Farben des dunklen Schirms, auch wenn die Platte hell ist. */
+.gi-feld, .gi[data-form] > .gi-anzeige {
+  --schrift: #ece7da;
+  --gedaempft: #a19d92;
+  --griff: #2c2b28;
+  --blase: #2a2926;
+  color: var(--schrift);
+}
+.gi-feld { position: relative; min-width: 0; min-height: 0; background: var(--gi-glas); border-radius: 3px 0 0 3px; box-shadow: inset -1px 0 0 var(--gi-gitter); }
+.gi-feld > :is(.gi-spielarten, .gi-zeilen) { width: 100%; }
+
+/* Jede Ebene meldet nach oben, was ihr Inhalt mindestens braucht: Köpfe mit ihren Tasten, Namen, Knöpfe. */
+.gi-wand { display: grid; grid-template-columns: minmax(min-content, 1fr); grid-auto-rows: minmax(0, 1fr); min-width: 0; min-height: 0; }
+.gi-wandreihe { display: grid; min-width: 0; min-height: 0; }
+.gi-wandreihe + .gi-wandreihe { box-shadow: inset 0 1px 0 var(--fuge), inset 0 2px 0 var(--fuge-licht); }
+
+.gi-modul {
+  --knopf: 30px;
+  --haupt: 38px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(min-content, 1fr));
+  grid-template-rows: 21px minmax(36px, 1fr) 13px 16px 40px;
+  min-width: 92px;
+  min-height: 0;
+}
+.gi-wand[data-reihen="1"] .gi-modul { --knopf: 40px; --haupt: 54px; grid-template-rows: 24px minmax(56px, 1fr) 15px 19px 58px; }
+.gi[data-form="schlag"] .gi-modul { --knopf: 32px; --haupt: 42px; grid-template-rows: 22px minmax(56px, 1fr) 14px 17px 44px; }
+.gi[data-form="schlag"] .gi-wand[data-reihen="2"] .gi-modul { --knopf: 28px; --haupt: 36px; grid-template-rows: 21px minmax(40px, 1fr) 13px 16px 38px; }
+.gi[data-form="fahrt"] .gi-modul { --knopf: 28px; --haupt: 36px; grid-template-rows: 21px minmax(40px, 1fr) 13px 16px 38px; }
+/* Die Fuge zwischen zwei Modulen: auf der Platte eine Kerbe, auf dem Glas eine Haarlinie. */
+.gi-modul + .gi-modul { background: linear-gradient(90deg, var(--fuge) 1px, var(--fuge-licht) 1px 2px, transparent 2px); }
+
+/* ── Große Felder und Blöcke: Zwischen den Zonen liegt Platte, jede hat ihr eigenes Glas ─────────────────────── */
+.gi-wand[data-bau="bloecke"] { grid-auto-rows: auto; grid-template-rows: minmax(0, 1fr); }
+.gi-block { display: grid; grid-template-columns: minmax(min-content, 1fr); grid-auto-rows: minmax(0, 1fr); min-width: 0; min-height: 0; }
+.gi-wand[data-bau="bloecke"] > * { padding-inline: 6px; }
+.gi-wand[data-bau="bloecke"] > :first-child { padding-left: 0; }
+.gi-wand[data-bau="bloecke"] > :last-child { padding-right: 0; }
+.gi-wand[data-bau="bloecke"] > * + * { background: linear-gradient(90deg, var(--fuge) 1px, var(--fuge-licht) 1px 2px, transparent 2px); }
+.gi-modul[data-gross] { --knopf: 42px; --haupt: 58px; grid-template-rows: 23px minmax(56px, 1fr) 17px 21px 64px; }
+
+/* ── Kopf: Symbol und Name, rechts die Stufen ─────────────────────────── */
+.gi-kopf { grid-area: 1 / 1 / 2 / -1; display: flex; align-items: center; gap: 5px; min-width: 0; padding: 0 5px 0 8px; white-space: nowrap; }
+.gi-kopf > .sym { flex: none; color: var(--gi-bogen); }
+.gi-name { min-width: 0; overflow: hidden; font-size: var(--t-s); font-weight: 600; line-height: 16px; white-space: nowrap; text-overflow: ellipsis; color: var(--schrift); }
+.gi-kopf > :is(.gi-wahl, .gi-auswahl) { display: flex; flex: none; margin-left: auto; }
+.gi-kopf > :is(.gi-wahl, .gi-auswahl) + :is(.gi-wahl, .gi-auswahl) { margin-left: 0; }
+
+/* ── Glas und Bild ────────────────────────────────────────────────────── */
+.gi-glas { grid-area: 2 / 1 / 5 / -1; background: var(--gi-glas); }
+.gi-modul + .gi-modul > .gi-glas { box-shadow: inset 1px 0 0 var(--gi-gitter); }
+.gi-modul:first-child > .gi-glas { border-top-left-radius: 3px; border-bottom-left-radius: 3px; }
+.gi-modul:last-child > .gi-glas { border-top-right-radius: 3px; border-bottom-right-radius: 3px; }
+.gi-feld + .gi-wand:not([data-bau]) .gi-modul:first-child > .gi-glas { border-radius: 0; }
+.gi-modul[data-gross] > .gi-glas { border-radius: 3px !important; box-shadow: none !important; }
+.gi-bild { grid-area: 2 / 1 / 3 / -1; position: relative; min-width: 0; min-height: 0; margin: 0 1px; overflow: hidden; touch-action: none; }
+.gi-bild > canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+.gi-bild > .gi-takt { inset: 6px 17px 3px 0; width: calc(100% - 17px); height: calc(100% - 9px); }
+/* Ein gemessenes Spektrum liegt auf der eingestellten Kurve. Die Stelle von jetzt bleibt obenauf. */
+.gi-modul:is([data-modul="filter"], [data-modul="klang"], [data-modul="clubfilter"]) > .gi-bild { isolation: isolate; }
+.gi-modul:is([data-modul="filter"], [data-modul="klang"], [data-modul="clubfilter"]) > .gi-bild > .gi-mess { z-index: 1; }
+.gi-modul:is([data-modul="filter"], [data-modul="klang"], [data-modul="clubfilter"]) > .gi-bild > .gi-jetzt { z-index: 2; }
+.gi-bild[data-greifbar="ja"] { cursor: grab; }
+/* Die gezeichnete Tonfahrt: Die Linie biegt sich, die Fläche ist Papier. */
+.gi-bild[data-greifbar="bogen"] { cursor: ns-resize; }
+.gi-bild[data-greifbar="stift"] { cursor: crosshair; }
+.gi-bild[data-greift]:not([data-greifbar="bogen"], [data-greifbar="stift"]) { cursor: grabbing; }
+
+/* ── Der Knopf: Name und Wert auf dem Glas, der Dreher auf der Platte ─── */
+.gi-modul > .gf-knopf { grid-row: 3 / span 3; display: grid; grid-template: subgrid / minmax(min-content, 1fr); justify-items: center; align-items: center; min-width: 46px; }
+.gi-modul > .gf-knopf[data-ruht] { display: none; }
+.gi-modul[data-gross] > .gf-knopf { min-width: 58px; }
+/* Der Pegel ist die längste Zahl der Wand („−19,6 dB“). */
+.gi-modul[data-modul="ausgang"] > .gf-knopf { min-width: 53px; }
+/* Fünf Knöpfe mit kurzen Zahlen („5,5 Hz“): Kokytos füllt seine Reihe ganz. */
+.gi-modul[data-modul="leiter"] > .gf-knopf { min-width: 42px; }
+.gi-modul > .gf-knopf[data-gemeint] { background: linear-gradient(var(--gi-gemeint), var(--gi-gemeint)); }
+.gi-modul .gf-knopf-name {
+  grid-row: 1;
+  max-width: 100%;
+  margin: 0;
+  padding-inline: 1.5px; /* Zwei Namen berühren sich nie. */
+  overflow: hidden;
+  font-size: var(--t-xs);
+  line-height: 13px;
+  white-space: nowrap;
+  color: var(--gi-achse);
+}
+.gi-modul .dreh ~ .dreh-wert, .gi-modul .dreh ~ input.dreh-wert {
+  grid-row: 2;
+  contain: size layout; /* Nur Namen bestimmen die Spalte; eine Zahl unter einer Fahrt legt nichts neu aus. */
+  width: 100%;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-family: inherit;
+  font-size: var(--t-m);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--gi-mess);
+  opacity: 1;
+}
+.gi-modul .dreh ~ input.dreh-wert { background: #000; box-shadow: inset 0 0 0 1px var(--gi-licht); }
+.gi-modul .gf-knopf[data-gemeint] :is(.gf-knopf-name, .dreh-wert) { color: var(--gi-hell); }
+.gi-modul .dreh[data-handelt] + .dreh-wert { font-weight: 700; color: var(--gi-hell); }
+.gi-modul .dreh[data-fahrt-zeigt="true"]:not([data-handelt]) + .dreh-wert { font-weight: 500; color: var(--gi-jetzt); }
+/* Gezogen im Bild: Auch diese Zahlen gehören der Hand. */
+.gi-modul:has(> .gi-bild[data-greift]) > .gf-knopf[data-gemeint] > .dreh + .dreh-wert { font-weight: 700; color: var(--gi-hell); }
+.gi-modul .gf-knopf .dreh { --groesse: var(--knopf); grid-row: 3; }
+.gi-modul .gf-knopf[data-rang="haupt"] .dreh { --groesse: var(--haupt); }
+/* Die Zahl steht schon über dem Knopf, groß genug und nie unter der Hand. */
+.gi-modul .dreh-geraet > .dreh-zugwert { display: none !important; }
+.gi-modul .gf-fahrt-marke { top: auto; right: auto; bottom: 20px; left: calc(50% + 8px); }
+.gi:not([data-form="fahrt"], [data-form="schlag"]) .gi-wand[data-reihen="1"] .gi-modul .dreh ~ .dreh-wert { height: 19px; line-height: 19px; font-size: var(--t-m); }
+.gi:not([data-form="fahrt"], [data-form="schlag"]) .gi-wand[data-reihen="1"] .gi-modul .gf-knopf-name { font-size: var(--t-s); line-height: 15px; }
+.gi-modul[data-gross] .dreh ~ .dreh-wert, .gi-modul[data-gross] .dreh ~ input.dreh-wert { height: 21px; line-height: 21px; font-size: 16px; }
+.gi-modul[data-gross="dicht"] .dreh ~ .dreh-wert, .gi-modul[data-gross="dicht"] .dreh ~ input.dreh-wert { font-size: var(--t-m); }
+.gi-modul[data-gross="dicht"] { --knopf: 40px; --haupt: 54px; }
+/* Schmaler Schirm: Die großen Felder rücken zusammen, ihre Zahlen auch. */
+@container geraetdock (max-width: 1420px) {
+  .gi-modul[data-gross] .dreh ~ .dreh-wert, .gi-modul[data-gross] .dreh ~ input.dreh-wert { font-size: var(--t-m); }
+}
+.gi-modul[data-gross] .gf-knopf-name { font-size: var(--t-s); line-height: 15px; }
+.gi-modul[data-gross] .gi-name { font-size: var(--t-m); }
+
+/* ── Was aus ist, tritt zurück: Unter dem Zeiger ist es sofort wieder ganz da, kein Maß ändert sich */
+.gi-modul .gf-knopf[data-neutral]:not([data-gemeint]) .dreh:not([data-handelt], [data-fahrt-zeigt="true"]) ~ .dreh-wert { font-weight: 400; color: var(--gi-ruht); }
+.gi-bild > canvas { transition: opacity 0.14s linear; }
+/* Nur die eingestellte Kurve tritt zurück: Was gemessen wird, klingt ja weiter, und gerade vor dem ersten Griff will man es sehen. */
+.gi-modul[data-aus]:not(:hover, :focus-within) > .gi-bild > canvas.gi-kurve { opacity: 0.32; }
+.gi-modul[data-aus]:not(:hover, :focus-within) > .gi-kopf > :is(.sym, .gi-name) { color: var(--gedaempft); }
+/* Kokytos ohne Aufnahme: Kurven und Knöpfe treten zurück; das Glas, der Satz darauf, Namen und Werte bleiben lesbar. */
+.gi-wand[data-leer] .gi-modul:not([data-modul="teil"], :hover, :focus-within) > .gi-bild > canvas { opacity: 0.32; }
+.gi-wand[data-leer] .gf-knopf:not(:hover) > .dreh { opacity: 0.42; }

@@ -1,0 +1,1556 @@
+@import url('./effekt-editor.css');
+/*
+ * Der Inspektor der Schnittseite — nur, was ausschliesslich hier gilt.
+ *
+ * Eine Spalte rechts neben der Fläche, 280 px, und zugeklappt kein Pixel.
+ */
+
+.schnitt-inspektor {
+  flex: 0 0 280px;
+  width: 280px;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--platte);
+  border-left: 0;
+  color: var(--schrift);
+  font-size: 12px;
+  box-shadow: inset 1px 0 0 var(--fuge), inset 2px 0 0 var(--fuge-licht);
+  font-family: var(--schrift-platte);
+}
+
+/* Zu heisst weg — nicht schmal. `display: none` und nicht `width: 0`: Ein Kasten ohne Breite trägt weiter seine Ränder,
+   sein Polster und seine Tabulatorstopps (dieselbe Begründung wie bei der Bibliothekssäule). */
+.schnitt-seite[data-inspektor="zu"] .schnitt-inspektor {
+  display: none;
+}
+
+/* ── Kopf: die Überschrift mit dem Farbquadrat der Spur, und der Griff zum Einklappen ─────────────── */
+
+.insp-kopf {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 30px;
+  padding: 2px 6px 0 12px;
+}
+
+.insp-titel {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  /* Ohne Versalien und Sperrung: „Clip“, „Projekt“ in normaler Schreibung, darum eine Stufe grösser. */
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--gedaempft);
+}
+
+/* Das Quadrat trägt die Farbe der Spur — dieselben acht Töne wie Kopf und Clip. Ohne Spur ist es ein stiller Rahmen. */
+.insp-farbe {
+  flex: none;
+  width: 2px;
+  height: 12px;
+  border-radius: 0;
+  background: var(--gedaempft);
+  opacity: 0.45;
+}
+
+.insp-farbe[data-farbe] {
+  opacity: 1;
+}
+
+.insp-farbe[data-farbe="0"], .insp-farbfeld[data-farbe="0"] { background: var(--spur-farbe-0); }
+.insp-farbe[data-farbe="1"], .insp-farbfeld[data-farbe="1"] { background: var(--spur-farbe-1); }
+.insp-farbe[data-farbe="2"], .insp-farbfeld[data-farbe="2"] { background: var(--spur-farbe-2); }
+.insp-farbe[data-farbe="3"], .insp-farbfeld[data-farbe="3"] { background: var(--spur-farbe-3); }
+.insp-farbe[data-farbe="4"], .insp-farbfeld[data-farbe="4"] { background: var(--spur-farbe-4); }
+.insp-farbe[data-farbe="5"], .insp-farbfeld[data-farbe="5"] { background: var(--spur-farbe-5); }
+.insp-farbe[data-farbe="6"], .insp-farbfeld[data-farbe="6"] { background: var(--spur-farbe-6); }
+.insp-farbe[data-farbe="7"], .insp-farbfeld[data-farbe="7"] { background: var(--spur-farbe-7); }
+
+.insp-zu {
+  flex: none;
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--gedaempft);
+  cursor: pointer;
+}
+
+.insp-zu:hover {
+  background: var(--taste-hell);
+  color: var(--schrift);
+}
+
+.insp-zu:focus-visible {
+  outline: var(--fokus);
+  outline-offset: var(--fokus-abstand);
+}
+
+/* ── Die Rolle: was sich nicht einpasst, rollt hier — nie die Fläche daneben ─────────────────────── */
+
+.insp-rolle {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 2px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  scrollbar-width: thin;
+}
+
+/* `[hidden]` ist nur `display: none` mit der schwächsten Spezifität: Die Klasse darunter setzt `display` und gewänne. */
+.insp-ansicht[hidden] {
+  display: none;
+}
+
+.insp-ansicht {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Die Rolle ist fuer kleine Fenster da; seltene Gruppen beginnen geschlossen. Nur die
+   echten Elemente stehen hinter den Griffen, es gibt keine zweite Konfiguration. */
+.insp-detail { min-width: 0; flex: none; border: 0; border-radius: 0; box-shadow: inset 0 1px 0 var(--fuge), inset 0 2px 0 var(--fuge-licht); }
+.insp-detail > summary { cursor: pointer; min-height: 24px; padding: 4px 0; font-size: 11.5px; color: var(--schrift); }
+.insp-detail > summary:focus-visible { outline: var(--fokus); outline-offset: -2px; }
+.insp-detail[open] > summary { border-bottom: 0; margin-bottom: 4px; }
+.insp-detail > :not(summary) { margin-left: 0; margin-right: 0; }
+.insp-detail > :last-child { margin-bottom: 8px; }
+
+/* Offen ist, was im Band offen ist. */
+.insp-werkzeugzeile {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  margin: 2px 0 0;
+  padding-top: 8px;
+  border-top: 0;
+  box-shadow: inset 0 1px 0 var(--fuge), inset 0 2px 0 var(--fuge-licht);
+}
+
+.insp-werkzeug {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 4px 0 3px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--taste);
+  box-shadow: none;
+  color: var(--schrift);
+  font: inherit;
+  font-size: 10.5px;
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+.insp-werkzeug > [data-sym] {
+  display: grid;
+  place-items: center;
+  color: var(--gedaempft);
+}
+
+.insp-werkzeug-wort {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.insp-werkzeug:hover {
+  background: var(--taste-hell);
+  }
+
+.insp-werkzeug:focus-visible {
+  outline: var(--fokus);
+  outline-offset: var(--fokus-abstand);
+}
+
+.insp-werkzeug[aria-pressed="true"] {
+  background: var(--taste-an);
+    box-shadow: none;
+  font-weight: 500;
+  color: var(--taste-schrift);
+}
+
+.insp-werkzeug[aria-pressed="true"] > [data-sym] {
+  color: inherit;
+}
+
+#insp-clip, #insp-spur { flex: none; }
+#insp-clip > *, #insp-spur > * { flex-shrink: 0; }
+
+.schnitt-clip[data-stumm="true"] { opacity: 0.55; }
+.schnitt-clip[data-stumm="true"] .schnitt-clip-name { text-decoration: line-through; }
+
+/* ── Kacheln: eine Zahl, darüber ihr Name ─────────────────── */
+
+.insp-paar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 12px;
+}
+
+.insp-kachel {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  padding: 5px 0 6px;
+  background: none;
+  box-shadow: inset 0 -1px 0 var(--rand);
+  border: 0;
+  border-radius: 0;
+}
+
+.insp-kachel:focus-within {
+    box-shadow: inset 0 -1px 0 var(--signal);
+}
+
+.insp-kachel > small {
+  display: block;
+  font-size: 10.5px;
+  color: var(--gedaempft);
+}
+
+/* Der Wert ist das Feld selbst — keine zweite Darstellung daneben. Das Feld zeichnet sich als Anzeige (ohne eigenen Rahmen),
+   den Rahmen und den Fokus trägt die Kachel (`:focus-within`). */
+.insp-wert {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s1);
+  min-width: 0;
+  font: 500 13px var(--schrift-platte);
+  color: var(--schrift);
+  font-variant-numeric: tabular-nums;
+}
+
+.insp-kachel input.insp-zahl,
+.insp-kachel input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--schrift);
+  font: 500 13px var(--schrift-platte);
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+
+.insp-kachel input.insp-zahl:focus-visible,
+.insp-kachel input[type="number"]:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.insp-kachel input[type="number"]::-webkit-outer-spin-button,
+.insp-kachel input[type="number"]::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.insp-kachel input:disabled {
+  opacity: var(--gesperrt);
+}
+
+.insp-einheit {
+  flex: none;
+  font: 400 10.5px var(--schrift-platte);
+  color: var(--gedaempft);
+}
+
+.insp-nebenwert {
+  font: 400 10.5px var(--schrift-platte);
+  color: var(--gedaempft);
+}
+
+/* ── Der Name: gross und ein echtes Textfeld ────────────────────────────────────── */
+
+/* `.schnitt-inspektor` davor: Die Regel für jedes Textfeld in `index.css` (`input[type="text"]`) hat sonst die höhere Spezifität
+   und zöge den Rahmen wieder auf. */
+.schnitt-inspektor .insp-name-feld {
+  width: 100%;
+  min-height: 26px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--schrift);
+  font-size: 14px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+.schnitt-inspektor .insp-name-feld:hover {
+  border-color: var(--rand);
+}
+
+.schnitt-inspektor .insp-name-feld:focus-visible {
+  border-color: var(--signal);
+  background: var(--erhoben);
+}
+
+/* ── Zeilen: Name, Regler, Zahl (Pegel, Tonhöhe, Einblenden, Ausblenden) ──── */
+
+.insp-zeile {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr) 5.4rem;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 24px;
+  font-size: 11.5px;
+  color: var(--gedaempft);
+}
+
+.insp-zeile > label,
+.insp-zeile > .insp-bez {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Eine Zahl mit ihrer Einheit dahinter: das Feld nimmt, was bleibt, die Einheit steht still daneben. */
+.insp-zahlfeld {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+}
+
+.insp-zahlfeld .insp-einheit {
+  min-width: 1.7em;
+}
+
+.insp-zeile input[type="number"],
+.insp-zeile input[type="text"],
+.insp-zahlfeld input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  /* `schnitt.css` gibt den Blendenfeldern `flex: 0 0 auto` mit; hier soll das Feld schrumpfen, damit die Einheit Platz hat. */
+  flex: 1 1 auto;
+  min-height: 26px;
+  padding: 2px 6px;
+  text-align: right;
+  font: 12px var(--zahl);
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+
+.insp-zeile input[type="number"]::-webkit-outer-spin-button,
+.insp-zeile input[type="number"]::-webkit-inner-spin-button,
+.insp-zahlfeld input[type="number"]::-webkit-outer-spin-button,
+.insp-zahlfeld input[type="number"]::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.insp-zeile select {
+  min-height: 26px;
+  padding-top: 2px;
+  padding-bottom: 2px;
+  font-size: var(--t-s);
+}
+
+.insp-zeile .schieber {
+  min-width: 0;
+}
+
+.insp-blenden {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+
+.insp-blenden .schnitt-blende-feld {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.insp-blenden .schnitt-blende-feld[data-leer="ja"] {
+  display: none;
+}
+
+.insp-blende-zeile {
+  display: grid;
+  grid-template-columns: 62px 74px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+  font-size: 11.5px;
+  color: var(--gedaempft);
+}
+
+.insp-blende-zeile > .insp-bez {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.insp-blende-zeile select.schnitt-blende-kurve {
+  width: 100%;
+  min-width: 0;
+  min-height: 26px;
+  padding-top: 2px;
+  padding-bottom: 2px;
+  font-size: var(--t-s);
+}
+
+/* ── Schalter: ein Wort und ein Kipper — der Zustand ist das Element, kein Satz daneben ────────────── */
+
+/* Die Kipper stehen nebeneinander, solange sie in die Spalte passen. */
+.insp-schalter-reihe {
+  display: flex;
+  flex-flow: row wrap;
+  column-gap: 14px;
+  row-gap: 2px;
+}
+
+.insp-schalter-reihe > .insp-schalter {
+  flex: 1 1 auto;
+}
+
+.insp-schalter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  min-height: 28px;
+  font-size: var(--t-s);
+  color: var(--schrift);
+  cursor: pointer;
+}
+
+.insp-schalter:has(input:disabled) {
+  color: var(--gedaempft);
+  cursor: not-allowed;
+}
+
+/* Der Kipper steht in `index.css` (`label.schalter`): eine Fassung für die ganze App. */
+
+/* ── Farbfelder: acht feste Töne, kein freier Wähler */
+
+.insp-gruppe {
+  margin: 0;
+  font-size: var(--t-s);
+  font-weight: 600;
+  color: var(--gedaempft);
+}
+
+.insp-farben {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.insp-farbe-erben {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 22px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--gedaempft);
+  cursor: pointer;
+}
+
+.insp-farbe-erben:hover:not(:disabled) { background: var(--taste-hell); color: var(--schrift); }
+.insp-farbe-erben:focus-visible { outline: var(--fokus); outline-offset: var(--fokus-abstand); }
+.insp-farbe-erben:disabled { opacity: var(--gesperrt); cursor: default; }
+
+.insp-farbfeld {
+  appearance: none;
+  width: 20px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.insp-farbfeld[aria-pressed="true"] {
+  outline: 1.5px solid var(--schrift);
+  outline-offset: 1.5px;
+}
+
+.insp-farbfeld:focus-visible {
+  outline: var(--fokus);
+  outline-offset: 2px;
+}
+
+/* In der Clip-Ansicht sind die Felder eine Anzeige: Die Farbe gehört der Spur und lässt sich dort ändern, nicht am Clip. */
+.insp-farbfeld[aria-disabled="true"] {
+  cursor: default;
+}
+
+.insp-farben-hinweis {
+  margin: 0;
+  font-size: 10.5px;
+  color: var(--gedaempft);
+}
+
+/* ── Taten: die drei Handgriffe, die man am gewählten Clip am häufigsten braucht ───────────────────── */
+
+.insp-taten {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2px;
+  margin-top: auto;
+}
+
+.insp-tat {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--taste);
+  box-shadow: none;
+  color: var(--schrift);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.insp-tat:hover {
+  background: var(--taste-hell);
+  }
+
+.insp-tat:focus-visible {
+  outline: var(--fokus);
+  outline-offset: var(--fokus-abstand);
+}
+
+.insp-tat kbd {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  font: 10px var(--schrift-platte);
+  color: var(--gedaempft);
+  background: none;
+  box-shadow: none;
+}
+
+.insp-tat[aria-disabled="true"] {
+  opacity: var(--gesperrt);
+}
+
+/* Am Clip drei Taten je Zeile; ihr Kürzel steht im Titel. */
+#insp-clip .insp-taten { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 0; }
+#insp-clip .insp-tat { gap: 5px; padding: 0 6px; }
+#insp-clip .insp-tat kbd { display: none; }
+#insp-clip > .insp-gruppe { display: none; }
+
+/* ── Das Projekt: vier Kacheln und ein Satz ─────────────────────────────────────────────────────── */
+
+.insp-zaehler {
+  margin: 0;
+  font: 11px var(--schrift-platte);
+  font-variant-numeric: tabular-nums;
+  color: var(--gedaempft);
+}
+
+.insp-satz {
+  margin: 0;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--gedaempft);
+}
+
+/*
+ * ── Die Spurliste des Projekts und das Bild der Auswahl
+ */
+
+#insp-projekt,
+#insp-clips {
+  flex: 1 1 auto;
+}
+
+/* Die Liste rollt in sich, wenn die Spuren nicht hineinpassen — die Werkzeugzeile darunter bleibt im Bild. Eine Zeile ist
+   mindestens 25 px hoch. */
+.insp-liste {
+  flex: 1 1 0;
+  box-sizing: border-box;
+  /* Drei Zeilen. */
+  min-height: 80px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-auto-rows: minmax(24px, 27px);
+  align-content: start;
+  gap: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* Eine Spalte: Stumm und Solo stehen im Spurkopf daneben und im Kanalzug der gewählten Spur — die Wahl und ihr Strich
+   bekommen die ganze Breite. */
+.insp-liste-zeile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  min-width: 0;
+}
+
+/* Der Strich trägt die Farbe seiner Spur (Zugehörigkeit), nicht `--signal` (das heisst „gewählt“). */
+.insp-liste-zeile[data-farbe="0"] { --insp-zeile-ton: var(--spur-farbe-0); }
+.insp-liste-zeile[data-farbe="1"] { --insp-zeile-ton: var(--spur-farbe-1); }
+.insp-liste-zeile[data-farbe="2"] { --insp-zeile-ton: var(--spur-farbe-2); }
+.insp-liste-zeile[data-farbe="3"] { --insp-zeile-ton: var(--spur-farbe-3); }
+.insp-liste-zeile[data-farbe="4"] { --insp-zeile-ton: var(--spur-farbe-4); }
+.insp-liste-zeile[data-farbe="5"] { --insp-zeile-ton: var(--spur-farbe-5); }
+.insp-liste-zeile[data-farbe="6"] { --insp-zeile-ton: var(--spur-farbe-6); }
+.insp-liste-zeile[data-farbe="7"] { --insp-zeile-ton: var(--spur-farbe-7); }
+
+/* Eine stumme Spur: Name durchgestrichen und gedämpft, Strich grau — wie die stumme Spur im Kopf, ohne zweiten Knopf. */
+.insp-liste-zeile[data-zustand="stumm"] { --insp-zeile-ton: var(--gedaempft); }
+.insp-liste-zeile[data-zustand="stumm"] .insp-liste-name {
+  color: var(--gedaempft);
+  text-decoration: line-through;
+}
+
+/* Eine Zeile je Spur wie ein liegender Kanalzug: Streifen, Nummer, Name, Pegelbahn, Wert. */
+.insp-liste-wahl {
+  appearance: none;
+  display: grid;
+  grid-template-columns: 2px 14px minmax(0, 1fr) minmax(0, 1.25fr) 30px;
+  align-content: center;
+  align-items: center;
+  column-gap: 7px;
+  min-width: 0;
+  height: 100%;
+  min-height: 24px;
+  padding: 1px 0 1px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--schrift);
+  font: inherit;
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 0 -1px 0 var(--rand);
+}
+
+.insp-liste-wahl:hover {
+  background: var(--taste-hell);
+  }
+
+.insp-liste-wahl:focus-visible {
+  outline: var(--fokus);
+  outline-offset: -2px;
+}
+
+.insp-liste-wahl > * { grid-row: 1; }
+
+.insp-liste-wahl > .insp-farbe {
+  height: 16px;
+}
+
+.insp-liste-nr {
+  font: 400 10.5px var(--schrift-platte);
+  color: var(--gedaempft);
+  text-align: right;
+}
+
+.insp-liste-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 400;
+}
+
+.insp-liste-zahl {
+  grid-column: 5;
+  text-align: right;
+  font: 10.5px var(--schrift-platte);
+  font-variant-numeric: tabular-nums;
+  color: var(--gedaempft);
+  white-space: nowrap;
+}
+
+/* Ein `progress`, weil es ein Bild einer Zahl ist und seine Länge ohne ein `style`-Attribut bekommt (die Seite liefert
+   `style-src 'self'`). */
+.insp-liste-strich {
+  appearance: none;
+  grid-column: 4;
+  display: block;
+  width: 100%;
+  height: 4px;
+  border: 0;
+  border-radius: 0;
+  background: var(--rand);
+  overflow: hidden;
+}
+
+.insp-liste-strich::-webkit-progress-bar {
+  background: var(--rand);
+  border-radius: 0;
+}
+
+.insp-liste-strich::-webkit-progress-value {
+  background: var(--signal);
+  border-radius: 0;
+}
+
+.insp-liste-strich::-moz-progress-bar {
+  background: var(--signal);
+  border-radius: 0;
+}
+
+/* Das Bild der Auswahl: ein Kasten wie eine Kachel, darin je Spur eine Bahn und die Taktlinien. */
+.insp-karte {
+  flex: 1 1 0;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 30px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--display);
+  box-shadow: none;
+}
+
+.insp-karte-bahn {
+  fill: var(--erhoben);
+}
+
+.insp-karte-takt {
+  stroke: var(--rand-stark);
+  stroke-width: 1;
+  opacity: 0.6;
+  vector-effect: non-scaling-stroke;
+}
+
+.insp-karte-clip {
+  fill: var(--gedaempft);
+  fill-opacity: 0.55;
+  stroke: var(--rand-stark);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.insp-karte-clip[data-farbe="0"] { fill: var(--spur-farbe-0); }
+.insp-karte-clip[data-farbe="1"] { fill: var(--spur-farbe-1); }
+.insp-karte-clip[data-farbe="2"] { fill: var(--spur-farbe-2); }
+.insp-karte-clip[data-farbe="3"] { fill: var(--spur-farbe-3); }
+.insp-karte-clip[data-farbe="4"] { fill: var(--spur-farbe-4); }
+.insp-karte-clip[data-farbe="5"] { fill: var(--spur-farbe-5); }
+.insp-karte-clip[data-farbe="6"] { fill: var(--spur-farbe-6); }
+.insp-karte-clip[data-farbe="7"] { fill: var(--spur-farbe-7); }
+
+.insp-karte-pegel {
+  stroke: var(--schrift);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Der Regler „Alle um“ ist ein Zug vom Druckpunkt (`verdrahteClips`): Der Browser soll daraus keine Geste des Bildschirms machen. */
+#insp-clips-pegel {
+  touch-action: none;
+}
+
+/* Der Griff im Band: derselbe wie der zum Deckband — das Band macht ihn zu einer Gruppe wie jede andere. */
+.schnitt-inspektor-griff {
+  flex: none;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+
+.schnitt-inspektor-griff .ansicht-knopf {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 3px;
+  color: var(--gedaempft);
+  font-size: 11.5px;
+  font-weight: 400;
+}
+
+.schnitt-inspektor-griff .ansicht-knopf:hover {
+  background: var(--taste-hell);
+  color: var(--schrift);
+}
+
+.schnitt-inspektor-griff .ansicht-knopf[aria-expanded="true"] {
+  background: var(--taste-an);
+    color: var(--taste-schrift);
+}
+
+/*
+ * ── Die Spur: ihr Kanalzug
+ *
+ * Dieselben Griffe wie im Kopf der Spur, hier mit Platz: Name, Stumm und Solo, Pegel, Panorama, die acht Farben, die Höhe,
+ * Isolator und Filter, der Modus der Automation. Stumm und Solo tragen dieselben Töne wie M und S im Kopf (`--schlecht`,
+ * `--live`) und sagen ihren Zustand zusätzlich durch Fettschrift und gefüllten Kasten (WCAG 1.4.1).
+ */
+
+.insp-ms-reihe,
+.insp-segment {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 1px;
+}
+
+.insp-ms,
+.insp-seg {
+  appearance: none;
+  min-height: 22px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--taste);
+  color: var(--gedaempft);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.insp-ms:hover,
+.insp-seg:hover {
+    color: var(--schrift);
+  background: var(--taste-hell);
+}
+
+.insp-ms:focus-visible,
+.insp-seg:focus-visible {
+  outline: var(--fokus);
+  outline-offset: var(--fokus-abstand);
+}
+
+.insp-ms[aria-pressed="true"] {
+  font-weight: 700;
+  color: var(--auf-signal);
+}
+
+.insp-ms-stumm[aria-pressed="true"] {
+  background: var(--schlecht);
+  border-color: var(--schlecht);
+}
+
+/* Name und Stumm des Clips in einer Zeile: das Feld nimmt den Rest, der Knopf nur seinen Inhalt — Symbol und Wort. */
+.insp-name-reihe {
+  display: flex;
+  /* stretch: Feld und Knopf gleich hoch, auch wo das Feld im kleinen Fenster 30 statt 32 px misst. */
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+
+.schnitt-inspektor .insp-name-reihe > .insp-name-feld {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+
+.insp-ms-clip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: auto;
+  padding: 0 8px 0 6px;
+}
+
+.insp-ms-clip > .sym {
+  flex: none;
+}
+
+.insp-ms-solo[aria-pressed="true"] {
+  background: var(--live);
+  border-color: var(--live);
+}
+
+/* Das Segment der Höhe: die gewählte Stufe ist gefüllt und fett — Form und Schrift, nicht Farbe allein. */
+.insp-seg[aria-pressed="true"] {
+  background: var(--taste-an);
+    color: var(--taste-schrift);
+  font-weight: 500;
+}
+
+.insp-pan-wert {
+  min-width: 0;
+  text-align: right;
+  font: 11.5px var(--schrift-platte);
+  font-variant-numeric: tabular-nums;
+  color: var(--schrift);
+}
+
+/* Gesperrt (eine eingefrorene Spur: Pegel und Panorama stecken im Stem) — gedämpft, mit dem Satz darunter. */
+#insp-spur .insp-zeile :disabled {
+  opacity: var(--gesperrt);
+  cursor: not-allowed;
+}
+
+/* Isolator und Filter: das Feld der Klappe aus dem Kopf der Spur — hier steht es in der Spalte statt über der Bahn zu schweben. */
+.insp-kette .schnitt-spur-eq-feld {
+  position: static;
+  width: auto;
+  z-index: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/*
+ * ── Einfrieren in der Spur-Ansicht
+ *
+ * Ein Knopf, der seinen Zustand trägt (`aria-pressed`: die Spur ist eingefroren), und rechts daneben, woraus die Spur gerade
+ * klingt. Eingefroren ist er gefüllt und fett, mit dem Kristall davor — Form und Schrift, nicht Farbe allein (WCAG 1.4.1).
+ */
+
+.insp-frost {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 32px;
+}
+
+.insp-frost-knopf {
+  appearance: none;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 26px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--taste);
+  box-shadow: none;
+  color: var(--schrift);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.insp-frost-knopf:hover {
+  background: var(--taste-hell);
+  }
+
+.insp-frost-knopf:focus-visible {
+  outline: var(--fokus);
+  outline-offset: var(--fokus-abstand);
+}
+
+.insp-frost-knopf[aria-pressed="true"] {
+  background: var(--gewaehlt-flaeche) border-box;
+  box-shadow: var(--gewaehlt-schein);
+  border-color: transparent;
+  color: var(--gewaehlt-schrift);
+  font-weight: 700;
+}
+
+.insp-frost-knopf:disabled {
+  opacity: var(--gesperrt);
+  cursor: progress;
+}
+
+.insp-frost-stand {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--gedaempft);
+}
+
+.insp-frost[data-zustand="eis"] .insp-frost-stand {
+  color: var(--schrift);
+  font-weight: 600;
+}
+
+/*
+ * ── Tonhöhe und Form in der Clip-Ansicht: zwei Gruppen
+ *
+ * Dieselben Elemente wie in der Klappe (`bauePegelKlappe` in `schnitt.js`), hier in der Sprache des Inspektors: die Überschrift
+ * wie jede Gruppe, je Zeile ein Name links und das Feld rechts, die Polarität als Kipper, die Taten als kleine Knöpfe rechts.
+ */
+
+.insp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.insp-form:empty {
+  display: none;
+}
+
+.insp-form .schnitt-pegel-gruppe {
+  flex: none;
+  min-width: 0;
+  gap: 6px;
+}
+
+.insp-feld .eq-name {
+  display: block;
+  margin: 0 0 2px;
+  font: 400 11px / 1.2 var(--schrift-platte);
+  color: var(--gedaempft);
+}
+
+/* Tonhöhe, Zeitlage und Polarität stehen als Zeilen eines Rasters: Name, Zahl, Einheit, dahinter die Wahl oder der Knopf. */
+.insp-form .eq-name { display: none; }
+.insp-form .schnitt-pegel-gruppe {
+  display: grid;
+  grid-template-columns: 62px 52px 14px minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
+  margin: 0;
+}
+
+.insp-form .schnitt-pegel-zeile {
+  display: contents;
+  font-size: 11.5px;
+  color: var(--gedaempft);
+}
+
+/* Ein Auswahlfeld steht hinter der Zahl seiner Zeile; sein Name wäre das zweite Wort für dasselbe. */
+.insp-form .schnitt-pegel-zeile:has(> select) > span:first-child { display: none; }
+
+.insp-form input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  min-height: 26px;
+  padding: 2px 6px;
+  text-align: right;
+  font: 12px var(--zahl);
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+
+.insp-form input[type="number"]::-webkit-outer-spin-button,
+.insp-form input[type="number"]::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.insp-form select {
+  grid-column: 3 / -1;
+  width: 100%;
+  min-width: 0;
+  min-height: 26px;
+  padding-top: 2px;
+  padding-bottom: 2px;
+  font-size: var(--t-s);
+}
+
+/* Die Polarität ist ein Kipper wie Tempo-Angleich und Anker darunter (`.insp-schalter`): Das Wort links, der Kipper rechts. */
+.insp-form .schnitt-pegel-zeile.insp-schalter {
+  display: flex;
+  grid-column: 1 / -1;
+  order: 1;
+  justify-content: space-between;
+  color: var(--schrift);
+}
+
+.insp-form .schnitt-pegel-zeile.insp-schalter > span:first-child {
+  color: var(--schrift);
+}
+
+.insp-form .schnitt-pegel-knoepfe,
+.insp-feld .schnitt-pegel-knoepfe,
+.insp-feld .schnitt-slices-knoepfe,
+.insp-feld .schnitt-spektrum-knoepfe,
+.insp-feld .schnitt-stems-knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.insp-form .schnitt-pegel-knoepfe {
+  grid-column: 2 / -1;
+  gap: 2px;
+}
+
+/* Ohne Auswahlfeld in der Gruppe steht der Knopf in der Zeile seiner Zahl. */
+.insp-form .schnitt-pegel-gruppe:not(:has(select)) .schnitt-pegel-knoepfe { grid-column: 4; }
+
+.insp-form .ansicht-knopf,
+.insp-feld .ansicht-knopf:not(.schnitt-band-knopf) {
+  min-height: 24px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--taste);
+  box-shadow: none;
+  color: var(--schrift);
+  font-size: 11.5px;
+}
+
+.insp-form .ansicht-knopf:hover:not(:disabled),
+.insp-feld .ansicht-knopf:not(.schnitt-band-knopf):hover:not(:disabled) {
+  background: var(--taste-hell);
+  }
+
+.insp-form :disabled {
+  opacity: var(--gesperrt);
+}
+
+/* Die Antwort auf eine Tat an Tonhöhe oder Form — dieselbe Zeile wie im Abschnitt „Pegel messen“, hier, wo gestellt wird. */
+.insp-form-stand {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--gedaempft);
+  font-variant-numeric: tabular-nums;
+}
+
+.insp-form-stand:empty {
+  display: none;
+}
+
+/*
+ * ── Die Werkzeugfelder: Abschnitt, Slices, Pegel, Spektrum, Umkehren, Stems
+ *
+ * Der gedrückte Knopf der Werkzeugfläche ist der Kopf seines Feldes; ein zweiter Kopf darunter wäre derselbe Öffner noch einmal.
+ * Der Zustand ist `open` an der Klappe im Band — das Stilblatt liest ihn mit `:has`, ein Hörer ist dafür nicht nötig: Ein
+ * Ziel, das eine Suche öffnet, ist im selben Augenblick sichtbar.
+ */
+.insp-abschnitte {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+}
+
+.insp-abschnitte > .insp-abschnitt {
+  display: none;
+}
+
+.schnitt-seite:has(#schnitt-abschnitte[open]) #insp-abschnitt-abschnitte,
+.schnitt-seite:has(#schnitt-slices[open]) #insp-abschnitt-slices,
+.schnitt-seite:has(#schnitt-pegel[open]) #insp-abschnitt-pegel,
+.schnitt-seite:has(#schnitt-spektrum[open]) #insp-abschnitt-spektrum,
+.schnitt-seite:has(#schnitt-umkehr[open]) #insp-abschnitt-umkehr,
+.schnitt-seite:has(#schnitt-stems[open]) #insp-abschnitt-stems {
+  display: block;
+}
+
+/* Der Kopf bleibt im Dokument (die Überschrift für einen Screenreader trägt das Feld selbst als `aria-label`), gezeigt wird er nicht. */
+.insp-abschnitt-titel {
+  display: none;
+}
+
+.insp-abschnitt-koerper {
+  display: none;
+  padding: 8px 0 2px;
+}
+
+/* Eine offene Klappe im Band holt den Inspektor — auch im selben Augenblick. `data-inspektor` setzt der Hörer in
+   `schnitt-inspektor.js` (ein `MutationObserver`, eine Mikroaufgabe später); wer `.open = true` setzt und gleich danach misst — die
+   Suche, ein Skript, eine Probe —, soll das Feld trotzdem sehen. */
+.schnitt-seite:has(#schnitt-abschnitte[open], #schnitt-slices[open], #schnitt-pegel[open], #schnitt-spektrum[open], #schnitt-umkehr[open], #schnitt-stems[open]) .schnitt-inspektor {
+  display: flex;
+}
+
+/* Ein offener Abschnitt braucht Höhe. Der Inspektor ist so hoch wie die Fläche neben ihm, und die kann bei einem niedrigen
+   Fenster mit offener Piano-Roll auf NULL schrumpfen. */
+.schnitt-seite:has(#schnitt-abschnitte[open], #schnitt-slices[open], #schnitt-pegel[open], #schnitt-spektrum[open], #schnitt-umkehr[open], #schnitt-stems[open]) .schnitt-koerper {
+  min-height: 240px;
+}
+
+.schnitt-seite:has(#schnitt-abschnitte[open]) #insp-abschnitt-abschnitte > .insp-abschnitt-koerper,
+.schnitt-seite:has(#schnitt-slices[open]) #insp-abschnitt-slices > .insp-abschnitt-koerper,
+.schnitt-seite:has(#schnitt-pegel[open]) #insp-abschnitt-pegel > .insp-abschnitt-koerper,
+.schnitt-seite:has(#schnitt-spektrum[open]) #insp-abschnitt-spektrum > .insp-abschnitt-koerper,
+.schnitt-seite:has(#schnitt-umkehr[open]) #insp-abschnitt-umkehr > .insp-abschnitt-koerper,
+.schnitt-seite:has(#schnitt-stems[open]) #insp-abschnitt-stems > .insp-abschnitt-koerper {
+  display: block;
+}
+
+/* Das umgehängte Feld: keine schwebende Karte, sondern eine Spalte im Fluss. Was `schnitt.css` den Feldern der Klappen
+   mitgibt (`position: absolute`, `flex-wrap`, Breite 46 rem, Rahmen, Schatten), gilt hier nicht. */
+.insp-feld {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 12px;
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+/* Jedes Kind des Feldes ist eine Zeile der Spalte. */
+.insp-feld > *,
+.insp-feld .schnitt-slices-gruppe,
+.insp-feld .schnitt-pegel-gruppe,
+.insp-feld .schnitt-spektrum-gruppe,
+.insp-feld .schnitt-stems-gruppe,
+.insp-feld .schnitt-slices-stand,
+.insp-feld .schnitt-pegel-stand,
+.insp-feld .schnitt-spektrum-hilfe,
+.insp-feld .schnitt-spektrum-stand,
+.insp-feld .schnitt-stems-hilfe,
+.insp-feld .schnitt-stems-stand,
+.insp-feld .schnitt-abschnitt-ziel {
+  flex: none;
+  min-width: 0;
+  width: auto;
+  max-width: none;
+}
+
+.insp-feld .schnitt-slices-gruppe,
+.insp-feld .schnitt-pegel-gruppe,
+.insp-feld .schnitt-spektrum-gruppe,
+.insp-feld .schnitt-stems-gruppe {
+  gap: 6px;
+}
+
+/* Die Zeilen der Gruppen: der Name in einer festen Spalte, das Feld nimmt den Rest — und bricht um, statt aus der Spalte zu laufen. */
+.insp-feld .schnitt-slices-zeile,
+.insp-feld .schnitt-pegel-zeile,
+.insp-feld .schnitt-spektrum-zeile,
+.insp-feld .schnitt-stems-zeile {
+  flex-wrap: wrap;
+  min-height: 28px;
+  margin: 0;
+  font-size: var(--t-s);
+}
+
+.insp-feld select {
+  flex: 1 1 6rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Die Auswahl der Stems (Verfahren, Modell) trägt lange Namen („Harmonisch / perkussiv (ohne Modell)“): Neben ihrem Wort wäre sie
+   abgeschnitten — sie steht darunter, über die ganze Breite. */
+.insp-feld .schnitt-stems-zeile select {
+  flex: 1 1 100%;
+}
+
+/* Ein Zahlenfeld nimmt in der Spalte, was die Zeile hergibt. Die Einheit bleibt still dahinter. */
+.insp-feld input[type="number"] {
+  flex: 1 1 4rem;
+  width: auto;
+  min-width: 0;
+  font-size: 12px;
+}
+
+/* Ein Haken ist im Inspektor ein Kipper (die Regeln stehen oben bei `.insp-schalter`). */
+.insp-feld label:has(> input[type="checkbox"]:first-child) {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  color: var(--schrift);
+  cursor: pointer;
+}
+
+.insp-feld input[type="range"] {
+  flex: 1 1 5rem;
+  min-width: 0;
+}
+
+/* Die Zeile „Auswahl auf Sampler-Stimmen“ im Abschnitt Slices ist ein Öffner: 24 px hoch, mit dem gemeinsamen Fokusring. */
+.insp-feld .schnitt-pad-transfer > summary {
+  min-height: 24px;
+  line-height: 24px;
+  cursor: pointer;
+}
+
+.insp-feld .schnitt-pad-transfer > summary:focus-visible {
+  outline: var(--fokus);
+  outline-offset: var(--fokus-abstand);
+}
+
+/* Die Hilfe eines Werkzeugs (Spektrum, Stems): ein leiser Kasten mit einer Kante, kein Fliesstext zwischen den Reglern. Sie bleibt
+   sichtbar, wo das Werkzeug benutzt wird — wer erst nach dem Anwenden liest, hat schon eine Datei geschrieben. */
+.insp-feld .schnitt-spektrum-hilfe,
+.insp-feld .schnitt-stems-hilfe {
+  margin: 0;
+  padding: 7px 9px;
+  border-left: 2px solid var(--rand-stark);
+  border-radius: 0 4px 4px 0;
+  background: var(--karte);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--gedaempft);
+}
+
+.insp-feld .schnitt-slices-stand,
+.insp-feld .schnitt-pegel-stand,
+.insp-feld .schnitt-spektrum-stand,
+.insp-feld .schnitt-stems-stand {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.insp-feld .schnitt-abschnitt-ziel {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.35;
+  white-space: normal;
+  color: var(--gedaempft);
+}
+
+.schnitt-abschnitte-feld.insp-feld {
+  gap: 6px;
+}
+
+.schnitt-abschnitte-feld.insp-feld > .schnitt-band-knopf {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  width: 100%;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: var(--griff-lauf) border-box;
+  box-shadow: var(--griff-schatten);
+  color: var(--schrift);
+  font-size: var(--t-s);
+}
+
+.schnitt-abschnitte-feld.insp-feld > .schnitt-band-knopf:hover:not(:disabled) {
+  background: var(--erhoben-hoch);
+  border-color: var(--rand-stark);
+}
+
+.schnitt-abschnitte-feld.insp-feld > .schnitt-band-knopf .insp-wort {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Nach den Grundregeln: Die kompakte Höhe gilt auch für Kacheln, Namen und Taten. */
+@media (max-height: 900px) {
+  .insp-rolle { gap: 8px; padding-bottom: 8px; }
+  .insp-ansicht { gap: 6px; }
+  .insp-kachel { padding: 4px 0; }
+  .schnitt-inspektor .insp-name-feld { min-height: 28px; font-size: 14px; }
+  .insp-detail > summary { padding-top: 3px; padding-bottom: 3px; }
+  .insp-tat { min-height: 28px; }
+  .schnitt-inspektor .schnitt-fx-tuer { padding: 6px 0 0; }
+  .schnitt-inspektor .schnitt-fx-tuer-hinweis { grid-column: 1 / -1; overflow-wrap: anywhere; }
+}
+
+/*
+ * ── Tempo und Tonart der Quelle
+ *
+ * Drei Zeilen — Quelltempo, Tonart, „Läuft mit“ — und darunter die Hinweise. Die Zahl steht vorn und fett, ihr Stand (gemessen,
+ * von Hand, aus dem Raster …) dahinter und gedämpft: Der Stand ist das, was man wissen will, bevor man der Zahl traut, aber er
+ * ist nicht die Zahl.
+ */
+.insp-qm[hidden] { display: none; }
+
+.insp-qm {
+  margin: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.insp-qm-zeile {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.insp-qm-zeile > dt {
+  font-size: var(--t-s);
+  color: var(--gedaempft);
+}
+
+.insp-qm-zeile > dd {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-flow: row wrap;
+  align-items: baseline;
+  column-gap: 6px;
+}
+
+.insp-qm-zeile b {
+  font: 600 12px var(--zahl);
+  font-variant-numeric: tabular-nums;
+  color: var(--schrift);
+}
+
+.insp-qm-stand {
+  font-size: var(--t-xs);
+  line-height: 1.35;
+  color: var(--gedaempft);
+}
+
+.insp-qm-warnungen {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+
+.insp-qm-warnungen:empty {
+  display: none;
+}
+
+.insp-qm-warnung {
+  margin: 0;
+  padding: 4px 8px;
+  border-left: 3px solid var(--live);
+  border-radius: 0 3px 3px 0;
+  background: var(--erhoben);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--schrift);
+}
+
+/* ── Umkehren: Wahltasten, zwei Zahlen, eine Taste */
+
+/* `[hidden]` verliert gegen jede eigene `display`-Regel. */
+.insp-segment[hidden],
+.insp-umkehr-zahl[hidden],
+.insp-umkehr-balken[hidden],
+.insp-umkehr-taten > [hidden] { display: none; }
+
+#schnitt-umkehr-feld { gap: 6px; }
+
+.insp-umkehr-zahlen {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 14px;
+}
+
+.insp-umkehr-zahl {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+  min-height: 26px;
+  font: 400 11.5px / 26px var(--schrift-platte);
+  color: var(--gedaempft);
+}
+
+.insp-umkehr-zahl > .insp-bez { flex: 1 1 auto; min-width: 0; }
+.insp-umkehr-zahl > .insp-einheit { width: 14px; }
+
+.insp-feld .insp-umkehr-zahl > input[type="number"] {
+  flex: 0 0 46px;
+  height: 22px;
+  min-height: 0;
+  padding: 0 4px;
+  text-align: right;
+  font: 12px var(--zahl);
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+
+.insp-umkehr-zahl > input::-webkit-outer-spin-button,
+.insp-umkehr-zahl > input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+
+.insp-feld .insp-umkehr-taten { flex-wrap: nowrap; gap: 2px; margin-top: 2px; }
+.insp-feld .insp-umkehr-taten > .ansicht-knopf { flex: 1 1 0; min-height: 28px; }
+.insp-feld .insp-umkehr-taten > #schnitt-umkehr-uebernehmen {
+  flex-grow: 1.6;
+  background: var(--taste-an);
+  color: var(--taste-schrift);
+  font-weight: 500;
+}
+
+.insp-umkehr-balken {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 2px;
+  border: 0;
+  background: var(--rand);
+}
+
+.insp-umkehr-balken::-webkit-progress-bar { background: var(--rand); }
+.insp-umkehr-balken::-webkit-progress-value { background: var(--live); }
+.insp-umkehr-balken::-moz-progress-bar { background: var(--live); }
+
+/* Alles am Clip trägt denselben gedruckten Namen; hell ist nur, was man liest oder stellt. */
+#insp-clip .insp-schalter,
+#insp-clip .insp-form .schnitt-pegel-zeile.insp-schalter > span:first-child { font-size: 11.5px; color: var(--gedaempft); }
+#insp-clip .insp-schalter { min-height: 26px; }
+#insp-clip select { height: 24px; min-height: 0; padding-top: 0; padding-bottom: 0; font-size: 11px; }
+#insp-clip input[type="number"] { min-height: 0; }
+#insp-clip .insp-blende-zeile input[type="number"],
+#insp-clip .insp-form input[type="number"] { height: 24px; }
+#insp-clip .schnitt-band-blende,
+#insp-clip .schnitt-blende-feld { padding: 0; margin: 0; }
+
+/* Die Spur: dieselbe Platte. Ihre Regler sagen selbst, was sie sind; Überschriften darüber wären das zweite Wort. */
+#insp-spur > .insp-gruppe { display: none; }
+#insp-spur .insp-kette { padding: 6px 0; box-shadow: inset 0 1px 0 var(--fuge), inset 0 2px 0 var(--fuge-licht), 0 1px 0 var(--fuge), 0 2px 0 var(--fuge-licht); }
+#insp-spur .insp-kette .seq-zug-band { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr) auto; align-items: center; gap: var(--s2); }
+#insp-spur .insp-kette .seq-zug-schild { min-width: 0; font: 400 11.5px / 1.2 var(--schrift-platte); color: var(--gedaempft); text-align: left; }
+#insp-spur .insp-kette .seq-zug-kill { height: 20px; min-height: 0; padding: 0 7px; border: 0; border-radius: 3px; background: var(--taste); box-shadow: none; color: var(--gedaempft); font: 400 11px / 1 var(--schrift-platte); }
+#insp-spur .insp-kette .seq-zug-kill:hover { background: var(--taste-hell); color: var(--schrift); }
+#insp-spur .insp-kette .seq-zug-kill[aria-pressed="true"] { background: var(--taste-an); color: var(--taste-schrift); }
+#insp-spur select { height: 24px; min-height: 0; padding-top: 0; padding-bottom: 0; font-size: 11px; }
+#insp-spur .insp-zeile-auto { grid-template-columns: auto minmax(0, 1fr); margin-top: 4px; }

@@ -1,0 +1,40 @@
+[workspace]
+members = ["engine"]
+resolver = "3"
+
+# ──────────────────────────────────────────────────────────────────────
+#  Build-Profile: In einem Workspace gelten Profile ausschließlich aus der Wurzel
+#  — ein [profile]-Block in engine/Cargo.toml wird ignoriert.
+# ──────────────────────────────────────────────────────────────────────
+
+# Auch der eigene Code wird im Debug optimiert. Der Audio-Callback selbst trägt
+# das (0,5 % Auslastung), die Offline-Analyse aber merklich nicht.
+[profile.dev]
+opt-level = 1
+
+# Abhängigkeiten auch im Debug-Build optimieren. Ohne das ist DSP-Code im Debug
+# 10-100x langsamer, reißt das 2,9-ms-Budget und knackt hörbar — obwohl der Code
+# richtig ist.
+[profile.dev.package."*"]
+opt-level = 2
+
+# Die Tests brauchen keine vollständigen Debuggersymbole: Der Bau bleibt damit unter 8 GB Speicher.
+# Ein Debuggerlauf schaltet sie gezielt wieder ein.
+[profile.test]
+debug = 0
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+
+# Der Probenbau: dieselbe Optimierungsstufe wie Release, aber ohne Gesamtprogramm-LTO und auf mehrere Einheiten
+# verteilt. Rechenzeiten im Callback nur gegen einen Bau desselben Profils vergleichen.
+[profile.probe]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = true
+
+# Hinweis: Hier steht bewusst kein panic = "abort". Der Audio-Callback wird
+# stattdessen panikfrei gebaut und von einem Wachhund-Zähler überwacht.

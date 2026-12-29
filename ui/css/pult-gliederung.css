@@ -1,0 +1,2172 @@
+/* Die Gliederung des Pults.
+
+   Elemente werden umgehängt, nicht neu gebaut: IDs, Klassen und `data-*` bleiben. */
+
+/* ══════════════════════════════════════════════════════════════════════
+
+   Was Einrichtung ist, liegt hinter der Griffzeile am Fuss der Karte; was man beim Spielen
+   braucht, steht oben und bleibt offen; der Summenpegel steht als Säule daneben. */
+
+/* ── 1 · Links alles Offene, rechts der Summenpegel ───────────────────────
+   In der schmalen Kachel nimmt die Spalte die ganze Breite, und der Pegel bricht als Block
+   darunter um (`flex-wrap` aus `index.css`). */
+.master-links {
+  flex: 1 1 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.master-links > * {
+  margin: 0;
+}
+
+/* Die Fuge zwischen Master-Kette und Effekt-Slot: dieselbe Linie wie `.master > hr`. */
+.master-links > hr {
+  border: 0;
+  border-top: 1px solid var(--rand);
+}
+
+/* Der Block-Fall: Der Pegel steht in seiner eigenen Zeile, mittig. */
+.master-aus > .summenpegel {
+  margin-inline: auto;
+}
+
+/* ── 2 · Die Säule ────────────────────────────────────────────────────────
+   Der Summenpegel steht rechts über die ganze Höhe der Zeile. */
+@container kachel (min-width: 200rlh) {
+  .master > .master-aus {
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+
+  .master-aus > .master-links {
+    flex: 1 1 0;
+  }
+
+  .master-aus > .summenpegel {
+    margin-inline: 0;
+  }
+
+  .master-aus .summenpegel-reihe {
+    gap: var(--s1);
+  }
+
+  .master-aus .pegel-skala {
+    width: 1.9rem;
+  }
+}
+
+@container kachel (min-width: 200rlh) and (max-width: 299.98rlh) {
+  .master-sektion .eq {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s2) var(--s1);
+  }
+
+  /* Die Bahn des Messfeldes ist neben der Säule nur noch 80 px lang (1600). Die Linie bei −12
+     bleibt, ihr Wort fällt. */
+  .master-messfeld > .mm-skala > .mm-marke:nth-child(3) {
+    display: none;
+  }
+}
+
+/* Unter 240 px (1366 × 768) ist die Bahn 40 px lang: Es bleiben „−48“ und die Null. */
+@container kachel (min-width: 200rlh) and (max-width: 239.98rlh) {
+  .master-messfeld > .mm-skala > .mm-marke:nth-child(2) {
+    display: none;
+  }
+
+  /* Ab sieben Decks bleibt der Pegel hier ein Block. */
+  .pult:is([data-viele-decks], #pult-viele-decks-nie) > .master > .master-aus {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .pult:is([data-viele-decks], #pult-viele-decks-nie) .master-aus > .master-links {
+    flex: 1 1 100%;
+  }
+
+  .pult:is([data-viele-decks], #pult-viele-decks-nie) .master-aus > .summenpegel {
+    margin-inline: auto;
+  }
+}
+
+/* ── 3 · Die Griffzeile ───────────────────────────────────────────────────
+   Fünf Knöpfe: Ausgang · Prüfen · Signalweg · Pult · Tempo. `.klappen` (index.css) macht die Zeile
+   zum Bezugsrahmen der Tafeln. */
+.master-griffzeile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+
+.master-griffzeile > .master-griff,
+.master-griffzeile > details {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* `static`: Die Tafel bezieht sich auf die ganze Zeile, nicht auf ihren Griff (ein Fünftel der
+   Karte wäre unlesbar) — dieselbe Regel wie `.klappen > details` im Deck. */
+.master-griffzeile > details {
+  position: static;
+}
+
+/* Knopf und `summary` sehen gleich aus. Die zweite Zeile des Selektors überstimmt das
+   Kompaktprofil, das `.master-griff` in der engen Kachel setzt. */
+.master .master-griffzeile .master-griff,
+.pult:is([data-viele-decks], #pult-viele-decks-nie) .master .master-griffzeile .master-griff {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s1);
+  min-width: 0;
+  min-height: 28px;
+  margin: 0;
+  padding: 0 var(--s2);
+  appearance: none;
+  list-style: none;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius-s);
+  background: var(--erhoben);
+  color: var(--gedaempft);
+  font: inherit;
+  font-size: var(--t-xs);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+  transition: background var(--uebergang), color var(--uebergang), border-color var(--uebergang);
+}
+
+.master-griffzeile > details > summary.master-griff::-webkit-details-marker {
+  display: none;
+}
+
+/* Das Dreieck der Textklappe (`.fx-details > summary::before`) entfällt: Der Knopf trägt ein Bild. */
+.master-griffzeile > details > summary.master-griff::before {
+  content: none;
+}
+
+.master-griffzeile .mg-bild {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+/* `line-height` am Wort und nicht am Knopf. */
+.master-griffzeile .mg-wort {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.4;
+}
+
+.master .master-griffzeile .master-griff:hover,
+.pult:is([data-viele-decks], #pult-viele-decks-nie) .master .master-griffzeile .master-griff:hover {
+  color: var(--schrift);
+  border-color: var(--rand-stark);
+}
+
+/* Offen ist ein Zustand: hellere Fläche, helle Schrift und eine blaue Kante — nie Farbe allein
+   (WCAG 1.4.1). Blau heisst in der Formsprache „gewählt“. */
+.master .master-griffzeile .master-griff[aria-expanded="true"],
+.master .master-griffzeile > details[open] > summary.master-griff,
+.pult:is([data-viele-decks], #pult-viele-decks-nie) .master .master-griffzeile .master-griff[aria-expanded="true"],
+.pult:is([data-viele-decks], #pult-viele-decks-nie) .master .master-griffzeile > details[open] > summary.master-griff {
+  background: var(--erhoben-hoch);
+  color: var(--schrift);
+  border-color: var(--signal);
+  box-shadow: inset 0 -2px 0 var(--signal);
+}
+
+.master .master-griffzeile .master-griff:focus-visible,
+.pult:is([data-viele-decks], #pult-viele-decks-nie) .master .master-griffzeile .master-griff:focus-visible {
+  outline: var(--fokus);
+  outline-offset: -2px;
+}
+
+/* Der Zustand am Knopf „Tempo“: die Zahl, wenn die Kopplung läuft, sonst „aus“ — als Zustand,
+   nicht als Satz. Gelb heisst „läuft“. */
+.master-griffzeile .mg-zustand {
+  font-family: var(--zahl);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  color: var(--gedaempft);
+}
+
+.master-griffzeile .mg-zustand:not([data-aus="true"]) {
+  color: var(--live);
+}
+
+@container kachel (max-width: 200rlh) {
+  .master-griffzeile .mg-wort {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .master .master-griffzeile .master-griff,
+  .pult:is([data-viele-decks], #pult-viele-decks-nie) .master .master-griffzeile .master-griff {
+    padding: 0 var(--s1);
+  }
+}
+
+/* ── 4 · Die Tafeln schweben über der Griffzeile ──────────────────────────
+   Nach oben: Die Zeile sitzt am Fuss der Karte; nach unten läge die Tafel ausserhalb, über der
+   nächsten Deckreihe. Sie trägt nichts zur Kartenhöhe bei, also bewegt kein Griff eine fremde
+   Kachel. */
+.master .master-griffzeile > .master-klappe#master-ausgang-klappe,
+.master-griffzeile > details[open] > .klappe-tafel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: auto;
+  bottom: calc(100% + var(--s1));
+  z-index: 6;
+  box-sizing: border-box;
+  padding: var(--s3);
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  background: var(--karte);
+  box-shadow: var(--schatten-m);
+  max-height: min(70vh, 36rem);
+  overflow-y: auto;
+}
+
+/* Zugeklappt ist die Tafel nicht im Layout — `display: none` wie bei „Ausgang“ darunter, nicht
+   bloss der versteckte Inhalt eines `<details>`. Der Browser hält den zugeklappten Inhalt in
+   `::details-content` (`content-visibility: hidden`) weiter als Kasten: Im Fluss erbte er die Breite
+   seines Griffes — ein Fünftel der Zeile. */
+.master-griffzeile > details:not([open]) > .klappe-tafel {
+  display: none;
+}
+
+/* „Ausgang“ ist die Klappe des Kompaktprofils — sie gilt bei jeder Deckzahl. Ohne diese
+   Regel wäre die Hülle `display: contents` und ihr Inhalt stünde offen. */
+.master .master-griffzeile > .master-klappe#master-ausgang-klappe {
+  display: block;
+}
+
+.master .master-griffzeile > .master-klappe#master-ausgang-klappe[data-offen="false"] {
+  display: none;
+}
+
+/* Die schwebende Tafel gibt seitliches Polster ab; Feldschrift und Pfeilraum
+   bleiben gleich. Statuszeilen dürfen innerhalb ihrer Tafel umbrechen. */
+@container kachel (max-width: 200rlh) {
+  .master .master-griffzeile > .master-klappe#master-ausgang-klappe {
+    padding-inline: var(--s1);
+  }
+}
+
+@container kachel (max-width: 260rlh) {
+  .master .master-griffzeile .master-qualitaet output {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Die Karte der offenen Tafel liegt über ihren Nachbarn: In der mittleren Pultreihe (ab sieben
+   Decks) reicht eine hohe Tafel in die Reihe darüber. */
+.pult > .master:has(> .master-griffzeile > details[open]),
+.pult > .master:has(> .master-griffzeile > #master-ausgang-klappe[data-offen="true"]) {
+  z-index: 6;
+}
+
+/* ── 5 · Was in „Ausgang“ liegt ───────────────────────────────────────────
+   In der Tafel stehen sie in derselben zweispaltigen Ordnung wie Ausgangsklang, Drive und
+   Qualität. */
+.master-ausgang > #master-limiter {
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  padding-left: var(--s2);
+  font-size: var(--t-m);
+}
+
+.master-ausgang > #master-limiter-latenz {
+  grid-column: 2;
+  min-width: 0;
+  text-align: left;
+}
+
+/* Im schmalen Master bekommt die Wahl die ganze Tafelbreite; die Erklaerung steht
+   ebenfalls ganz darunter. Pfeilraum und Originaltext bleiben erhalten. */
+@container kachel (max-width: 366rlh) {
+  .master-ausgang > .master-limiter-marke,
+  .master-ausgang > #master-limiter,
+  .master-ausgang > #master-limiter-latenz {
+    grid-column: 1 / -1;
+  }
+}
+
+.master-klappe > .booth-block {
+  margin-top: var(--s1);
+  padding-top: var(--s2);
+  border-top: 1px solid var(--rand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .master .master-griffzeile .master-griff {
+    transition: none;
+  }
+}
+
+/* ── 6 · Reicht der Master mit seinem Fuss unter die Fensterkante, wird er eng ───────────────
+   Deck und Mixer enden an der Fensterkante, der Master nicht: Seine Höhe ist sein Inhalt, und der misst bei zwei
+   Decks 802,2 px gegen 691,3 des Decks (1600 × 900) und 853,3 gegen 681,5 (1366 × 768). */
+body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .pult[data-master-eng] > .master:not(.blatt-genommen),
+body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .pult[data-master-eng] > .master:not(.blatt-genommen) .master-links,
+body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .pult[data-master-eng] > .master:not(.blatt-genommen) .master-sektion {
+  gap: var(--s1);
+}
+
+body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .pult[data-master-eng] > .master:not(.blatt-genommen) .master-messfeld {
+  row-gap: 1px;
+  padding: 0 0 var(--s1);
+  line-height: 11px;
+}
+
+body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .pult[data-master-eng] > .master:not(.blatt-genommen) .master-messfeld > .mm-leer,
+body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .pult[data-master-eng] > .master:not(.blatt-genommen) .master-messfeld > .mm-skala,
+body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .pult[data-master-eng] > .master:not(.blatt-genommen) .master-messfeld > .mm-einheit {
+  display: none;
+}
+
+body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .pult[data-master-eng] > .master:not(.blatt-genommen) .master-messfeld > .mm-gitter {
+  grid-row: 1 / 4;
+}
+
+body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .pult[data-master-eng] > .master:not(.blatt-genommen) .master-messfeld .mm-zeile {
+  min-height: 11px;
+}
+
+body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .pult[data-master-eng] > .master:not(.blatt-genommen) .master-messfeld .mm-bahn {
+  height: 8px;
+}
+
+body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .pult[data-master-eng] > .master:not(.blatt-genommen) .master-messfeld .mm-strecke {
+  height: 6px;
+}
+
+body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .pult[data-master-eng] > .master:not(.blatt-genommen) .master-messfeld .mm-spanne {
+  top: 2px;
+}
+
+body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .pult[data-master-eng] > .master:not(.blatt-genommen) .master-griffzeile .mg-wort {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .pult[data-master-eng] > .master:not(.blatt-genommen) .master-griffzeile .master-griff {
+  padding: 0 var(--s1);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+
+   - „reihe“ (die Vorlage): das Tempo am Transport, die Bänder in einer Reihe, der Fader
+     daneben über die ganze Höhe der Reihe.
+   - „eng“: das Kompaktprofil für sechzehn Decks. */
+
+/* ── 1 · Das Tempo steht am Transport ─────────────────────────────────────
+   `.deck-spiel` umschliesst Transport, Pads und Tempo. In „eng“ ist sie kein Kasten. */
+.deck-spiel {
+  display: contents;
+}
+
+/* Die Grundform: Transport, Pads und das Tempo untereinander. Die Fuge ist die der Karte
+   (`--deck-luft`). */
+.deck[data-zug="reihe"] > .deck-spiel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--deck-luft, var(--s3)) var(--s2);
+  flex: 0 0 auto;
+}
+
+.deck[data-zug="reihe"] > .deck-spiel > .transport,
+.deck[data-zug="reihe"] > .deck-spiel > .pads {
+  min-width: 0;
+}
+
+/* Das Tempo als Band. Dieselbe Gruppe, gekippt: in der ersten Zeile Marke, Bereich und der
+   Fader waagerecht (rechts ist schneller — dieselbe Richtung wie das Vorzeichen der Zahl), in der
+   zweiten die Zahl, das klingende Tempo und die drei Knöpfe. */
+.deck[data-zug="reihe"] > .deck-spiel > .pitch {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s2);
+  min-width: 0;
+  padding-left: 0;
+  border-left: 0;
+}
+
+.deck[data-zug="reihe"] > .deck-spiel .pitch-koerper,
+.deck[data-zug="reihe"] > .deck-spiel .pitch-anzeige {
+  display: contents;
+}
+
+/* Der Fader nimmt den Rest der ersten Zeile: Seine Basis ist so gross, dass neben Marke, Bereich
+   und ihm nichts Weiteres Platz hat — die Zahl beginnt immer die zweite Zeile, bei jeder Breite. */
+.deck[data-zug="reihe"] > .deck-spiel .pitch .hoch-huelle {
+  flex: 1 1 calc(100% - 9rem);
+  width: auto;
+  min-width: 6rem;
+  height: 24px;
+}
+
+.deck[data-zug="reihe"] > .deck-spiel .pitch .hoch-huelle > .schieber {
+  position: static;
+  width: 100%;
+  margin: 0;
+  transform: none;
+}
+
+/* Die Skala (`index.css`, `.pitch .hoch-huelle::before`) ist senkrecht gerechnet; am liegenden
+   Fader des Bandes steht sie nicht. In der Säule kommt sie zurück (unten). */
+.deck[data-zug="reihe"] > .deck-spiel .pitch .hoch-huelle::before {
+  display: none;
+}
+
+/* Die Kappe des Tempofaders ist die aller Fader des Pults (`pult-platte.css`). */
+/* Die Zahl wechselt zwischen „+0,0 %“ und „−12,5 %“; sieben Zeichen halten die Knöpfe daneben an
+   ihrem Ort (die Mindestbreite von 5,2 rem aus `index.css` gilt der Spalte, die es hier nicht gibt). */
+.deck[data-zug="reihe"] > .deck-spiel .pitch-prozent {
+  min-width: 7ch;
+}
+
+/* Das klingende Tempo hält seinen Platz frei, auch solange es nicht dasteht. Es erscheint erst,
+   wenn der Regler von der Null weg ist (`hidden`, `index.js`). */
+.deck[data-zug="reihe"] > .deck-spiel .pitch-bpm {
+  min-width: 9ch;
+}
+
+.deck[data-zug="reihe"] > .deck-spiel .pitch-bpm[hidden] {
+  display: block !important;
+  visibility: hidden;
+}
+
+/* Die Säule. Rechts neben Transport und Pads, über beide Zeilen — in der Raster-Kachel ab
+   436 px, solange die Pads da sind. */
+/* Unter 436 rlh nur Symbole: Cue, Key-Lock, Gesamt und die Bausteine mit `.wort` zeigen ihr
+   Wort nur, solange die Kachel es fasst; ihr Name steht im `aria-label`. */
+@container kachel (max-width: 435.98rlh) {
+  .deck .wort {
+    display: none;
+  }
+}
+
+@container kachel (min-width: 436rlh) {
+  body:not([data-zone-pads="aus"]) .deck[data-zug="reihe"] > .deck-spiel {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+  }
+
+  body:not([data-zone-pads="aus"]) .deck[data-zug="reihe"] > .deck-spiel > .transport {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  body:not([data-zone-pads="aus"]) .deck[data-zug="reihe"] > .deck-spiel > .pads {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+  }
+
+  /* Ihr Strich links trennt sie von den Pads; `--s2` statt `--s3` davor, weil die Fuge der Hülle
+     schon davor liegt. */
+  body:not([data-zone-pads="aus"]) .deck[data-zug="reihe"] > .deck-spiel > .pitch {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: var(--s1);
+    min-height: 0;
+    padding-left: var(--s2);
+    border-left: 1px solid var(--rand);
+  }
+
+  body:not([data-zone-pads="aus"]) .deck[data-zug="reihe"] > .deck-spiel .pitch-koerper {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    align-items: stretch;
+  }
+
+  /* Die Spalte neben dem Fader: Zahl, klingendes Tempo, drei Knöpfe. Die Knöpfe füllen die Spalte;
+     ihre Breite legt die längste Ablesung fest (die neun Zeichen des klingenden Tempos). */
+  body:not([data-zone-pads="aus"]) .deck[data-zug="reihe"] > .deck-spiel .pitch-anzeige {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    align-items: stretch;
+  }
+
+  /* Der Fader ist so lang, wie die Säule hoch ist. Der gedrehte Schieber braucht seine Länge
+     als Zahl (`index.css`, `.hoch-huelle`). */
+  body:not([data-zone-pads="aus"]) .deck[data-zug="reihe"] > .deck-spiel .pitch .hoch-huelle {
+    container-type: size;
+    flex: none;
+    width: 26px;
+    min-width: 0;
+    height: auto;
+    min-height: 96px;
+  }
+
+  /* Wieder gekippt — die Werte der Grundregel `.hoch-huelle > .schieber`, mit der Länge der Hülle
+     statt der festen Zahl. */
+  body:not([data-zone-pads="aus"]) .deck[data-zug="reihe"] > .deck-spiel .pitch .hoch-huelle > .schieber {
+    position: absolute;
+    width: 100cqh;
+    margin: -12px 0 0 -50cqh;
+    transform: rotate(-90deg);
+  }
+
+      body:not([data-zone-pads="aus"]) .deck[data-zug="reihe"] > .deck-spiel .pitch-prozent {
+    min-width: 0;
+  }
+
+  /* Die Skala steht links am senkrechten Fader; die Hülle rückt um ihre Breite ein. */
+  body:not([data-zone-pads="aus"]) .deck[data-zug="reihe"] > .deck-spiel .pitch .hoch-huelle {
+    margin-left: 10px;
+  }
+
+  body:not([data-zone-pads="aus"]) .deck[data-zug="reihe"] > .deck-spiel .pitch .hoch-huelle::before {
+    display: block;
+  }
+
+  /* In der Spalte hält das klingende Tempo auch seine Zeile frei: Sonst wäre die Säule gepitcht
+     eine Zeile höher als in Ruhe, und sobald sie die Zeile bindet, spränge die Karte. */
+  body:not([data-zone-pads="aus"]) .deck[data-zug="reihe"] > .deck-spiel .pitch-bpm[hidden] {
+    min-height: 1lh;
+  }
+}
+
+/* ── 2 · Die Bänder in einer Reihe, der Kanalfader daneben ────────────────
+   Ohne das Tempo haben Bänder und Ausgang nebeneinander Platz.
+
+   `nowrap`: Der Ausgang steht immer neben den Bändern. */
+.deck[data-zug="reihe"] .kanalzug {
+  /* Der Bezugsrahmen der Zahlen des Ausgangs (unten). Ändert für sich genommen nichts am Layout. */
+  position: relative;
+  /* So breit ist der Ausgang: Strich, Polster, Pegelpaar (12), Fuge (8), Fader (26) — 55 px. Die
+     Spalte der Zahlen darüber ist mindestens so breit wie ihre längste Ablesung („−60,0 dB“ in
+     der kleinen Zahlenschrift misst 53 px). */
+  --aus-breit: calc(var(--s2) + 47px);
+  --werte-breit: max(var(--aus-breit), 3.75rem);
+}
+
+.deck[data-zug="reihe"] .kanalzug-mitte {
+  flex-wrap: nowrap;
+  align-items: stretch;
+  column-gap: var(--s2);
+}
+
+/* Die Grundform bricht von selbst um (`auto-fit`, kein Band unter 52 px) — sie gilt, wo es keinen
+   Container `kachel` gibt: im schwebenden Panel und im eigenen Fenster. In der Raster-Kachel
+   setzen die Stufen unten die Spaltenzahl fest. */
+.deck[data-zug="reihe"] .kanalzug-mitte > .eq {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 440rlh;
+  display: grid;
+  grid-template-columns: var(--zug-raster, repeat(auto-fit, minmax(52px, 1fr)));
+  align-content: start;
+  gap: var(--s2) var(--s1);
+  position: static;
+}
+
+/* Der Knopf nimmt seine Spalte und nie mehr als `--groesse` — dieselbe Regel, die in `index.css`
+   ab 367 px gilt, hier bei jeder Breite: Die Stufen unten halten jede Spalte über 52 px. */
+.deck[data-zug="reihe"] .kanalzug .dreh {
+  width: min(var(--groesse), 100%);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+/* Die Typwahl des Filters rückt ihren Pfeil an den Rand — bei jeder Breite. `index.css` tut das erst
+   ab 367 px Kachel (dort steht die Rechnung: „Sweep“ misst 33 px, mit 2 px links und 18 px Pfeilraum
+   sind es 53). */
+.deck[data-zug="reihe"] .kanalzug-mitte .filter-typ {
+  --pfeil-raum: 18px;
+  padding-left: 2px;
+  background-position:
+    right 9px center,
+    right 4px center;
+}
+
+/* Die Klappe „Filter · Send“ des Kompaktprofils gibt es in dieser Gliederung nicht: Filter und
+   Send stehen als Bänder in der Reihe, bei jeder Breite. */
+.deck[data-zug="reihe"] .kanalzug .eq-mehr,
+.deck[data-zug="reihe"] .kanalzug .eq-mehr[data-offen="false"] {
+  display: contents;
+}
+
+.deck[data-zug="reihe"] .kanalzug .eq-mehr-griff {
+  display: none;
+}
+
+/* Die Stufen sind gerechnet: Neben dem Ausgang (55 px) und der Fuge (8 px) bleiben den Bändern
+   bei einer Kachel von K px
+
+       K − 105 px   über 420 px   (Karte 2 × 12, Kanalzug 2 × 1 + 2 × 8)
+       K −  97 px   bis 420 px    (Karte 2 × 8 — die Stufe „schmal“ aus `index.css`)
+       K −  89 px   bis 366 px    (Kanalzug 2 × 4 — das Kompaktprofil) */
+@container kachel (min-width: 440rlh) {
+  .deck[data-zug="reihe"] .kanalzug {
+    --zug-raster: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@container kachel (min-width: 320rlh) and (max-width: 439.98rlh) {
+  .deck[data-zug="reihe"] .kanalzug {
+    --zug-raster: repeat(4, minmax(0, 1fr));
+  }
+
+  /* Zwei Reihen: Der Knopf bleibt bei 52 px. Ab 367 px Kachel hebt `index.css` ihn auf 64 px — für
+     sechs in einer Reihe; in zwei Reihen kostete das die Karte 24 px. */
+  .deck[data-zug="reihe"] .kanalzug .dreh {
+    --groesse: 52px;
+  }
+}
+
+@container kachel (min-width: 256rlh) and (max-width: 319.98rlh) {
+  .deck[data-zug="reihe"] .kanalzug {
+    --zug-raster: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container kachel (max-width: 255.98rlh) {
+  .deck[data-zug="reihe"] .kanalzug {
+    --zug-raster: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Der Ausgang: Pegel und Fader über die ganze Höhe der Bänder — und sonst nichts. `margin-left:
+   auto` hält ihn am rechten Rand, auch dort, wo die Bänderreihe ihre Höchstbreite erreicht hat. */
+.deck[data-zug="reihe"] .kanalzug-mitte > .kanalzug-aus {
+  flex-direction: row;
+  align-items: stretch;
+  width: auto;
+  margin-left: auto;
+  padding-left: var(--s2);
+}
+
+.deck[data-zug="reihe"] .kanalzug-aus-koerper {
+  flex: 0 0 auto;
+}
+
+.deck[data-zug="reihe"] .kanalzug-aus .pegel-paar {
+  min-height: 0;
+}
+
+/* Der Kanalfader ist so lang, wie die Bänderreihe hoch ist — dieselbe Mechanik wie bei der
+   Tempo-Säule: Die Hülle ist ein Grössen-Container, der Schieber liest ihre Höhe als `100cqh`. */
+.deck[data-zug="reihe"] .kanalzug-aus .hoch-huelle-gain {
+  container-type: size;
+  height: auto;
+  min-height: 120px;
+}
+
+.deck[data-zug="reihe"] .kanalzug-aus .hoch-huelle-gain > .schieber {
+  width: 100cqh;
+  margin-left: -50cqh;
+}
+
+/* Die Zahlen des Ausgangs stehen in der Kopfzeile, genau über Pegel und Fader.
+
+   Unter dem Fader kosteten sie ihn 54 px Weg. */
+.deck[data-zug="reihe"] .kanalzug-aus-werte {
+  position: absolute;
+  top: var(--zug-luft, var(--s2));
+  right: var(--zug-luft, var(--s2));
+  width: var(--werte-breit);
+  height: 28px;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0;
+  line-height: 1.15;
+}
+
+.deck[data-zug="reihe"] .kanalzug-aus-werte > .pegel-zahl,
+.deck[data-zug="reihe"] .kanalzug-aus-werte > [data-rolle="gain-wert"] {
+  min-width: 0;
+}
+
+.deck[data-zug="reihe"] .kanalzug-aus-werte > .clip {
+  position: absolute;
+  top: 0;
+  right: calc(100% + var(--s2));
+  height: 100%;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* Rechts frei: die Spalte der Zahlen, ihre Fuge und die Lampe (2,5 rem trägt „CLIP“ in der
+   Schrift der Zahlen samt Fuge). 28 px Mindesthöhe, damit der Zweizeiler auch dann Platz hat, wenn
+   im Kopf einmal nur die 24 px hohe Crossfader-Seite stünde. */
+.deck[data-zug="reihe"] .kanalzug-kopf {
+  min-height: 28px;
+  padding-right: calc(var(--werte-breit) + 2.5rem + var(--s2));
+}
+
+/* ── 3 · Einrichtung aus dem Spielbereich ─────────────────────────────────
+   Im Kopf bleiben PFL und A · – · B.
+
+   `.kennlinie-kopf` ist der Platz dafür am Anfang der Tafel. */
+.kennlinie-kopf {
+  display: none;
+}
+
+.deck[data-zug="reihe"] .kennlinie-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  padding-bottom: var(--s2);
+  border-bottom: 1px solid var(--rand);
+}
+
+/* Der Regelbereich unter jedem Band („+6 / −∞“) ist aus dem Bild: Er sagt, was Boost und Cut in
+   derselben Klappe mit Wort und Zahl sagen (derselbe Schritt in der engen Kachel). Für die
+   Vorlesung beschreibt er sein Band weiter — `aria-describedby` am Regler zeigt auf ihn
+   (`index.js`), und eine Beschreibung gilt auch von einem Element ohne Kasten. */
+.deck[data-zug="reihe"] .kanalzug-mitte .knopf-band > .eq-bereich {
+  display: none;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+
+   Die Regel: Die Welle nimmt den Überschuss, aber die Deckkarte wächst dabei nie über die
+   Unterkante des Fensters hinaus. Reicht das Fenster nicht einmal für den Inhalt des Decks, endet die
+   Karte an ihrem Inhalt. */
+
+/* Jede Deckkarte im Raster endet frühestens an ihrem Inhalt — auch die enge. */
+body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .pult > :not(.blatt-genommen):not([style*="position: fixed"]) > .deck {
+  min-height: min-content;
+}
+
+body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .pult > :not(.blatt-genommen):not([style*="position: fixed"]) > .deck[data-zug="reihe"] {
+  max-height: calc(100vh * var(--lupe-z, 1) - var(--deck-oben) - var(--bib-dock-streifen, 0px));
+  /* `--deck-zeile`: die Höhe der höchsten Deckkarte dieser Pultzeile. Fehlt sie, gilt der eigene
+     Inhalt. */
+  min-height: var(--deck-zeile, min-content);
+}
+
+/* Die Karte darf um die Reserve der Wellenzone unter ihren Inhalt gehen, und nur die Welle
+   schrumpft: Nahansicht 96 → 70 px, Übersicht 32 → 22 px, zusammen 36 px. Die beiden schrumpfen im
+   Verhältnis ihrer Reserven (26: 10, `flex-shrink` 0,8667 gegen 1 auf ihren Basen 96 und 32), und
+   beide erreichen ihren Boden zugleich; die eigene Nahzeichnung bleibt dabei mindestens 2,5-mal so
+   hoch wie die Übersicht. */
+body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .pult > :not(.blatt-genommen):not([style*="position: fixed"]) > .deck[data-zug="reihe"][data-fenstergrenze] {
+  --wellen-nachgeben: 36px;
+  min-height: var(--deck-zeile, calc-size(min-content, size - var(--wellen-nachgeben)));
+}
+/* Safari kennt `calc-size` nicht. Eine Zeile davor hülfe nicht: Mit `var()` darin gilt die Regel erst als gültig und fällt dann
+   ganz aus, auch die Untergrenze `--deck-zeile`. */
+@supports not (min-height: calc-size(min-content, size - 36px)) {
+  body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+    .pult > :not(.blatt-genommen):not([style*="position: fixed"]) > .deck[data-zug="reihe"][data-fenstergrenze] { min-height: var(--deck-zeile, min-content); }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+
+   Keine Lücke unter der Beatloop-Reihe und kein Versatz zwischen einem leeren und einem
+   beladenen Deck in der schmalen Kachel. Beides hat eine Ursache: Die Padtafel ist so hoch wie
+   ihre höchste Tafel
+   (`index.css`, „Alle vier Tafeln liegen auf demselben Platz“), und in der Kachel bis 366 px
+   ist das die unsichtbare Sync-Tafel. */
+
+/* ── 1 · Die Padtafel ohne Lücke, leer wie beladen gleich hoch ────────────
+   IN und OUT stehen in der Reserve. */
+.deck[data-zug="reihe"] .loop-hand {
+  display: grid;
+}
+
+/* IN und OUT auf dem Raster der Längen darüber: je eine der sechs Spalten, „Bearbeiten“
+   zwei. Die Spezifität schlägt `loop-bereich-editor.css` (später geladen, `1fr 1fr 2fr`). */
+.deck[data-zug="reihe"] .loop-hand,
+.deck[data-zug="reihe"] .loop-hand.loop-hand-mit-editor {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.deck[data-zug="reihe"] .loop-hand > .loop-bereich-oeffner {
+  grid-column: span 2;
+}
+
+/* Die sichtbare Tafel füllt ihren Platz: Die Reihen der Pads teilen sich die Höhe. Was die Tafel
+   höher ist als ihre Knöpfe, geht in die Knöpfe — nicht in eine Fläche darunter. */
+.deck[data-zug="reihe"] .pad-gruppe > .loops,
+.deck[data-zug="reihe"] .pad-gruppe > .loop-hand,
+.deck[data-zug="reihe"] .pad-gruppe > .hotcues,
+.deck[data-zug="reihe"] .pad-gruppe > .spruenge {
+  flex: 1 1 auto;
+  grid-auto-rows: 1fr;
+}
+
+/* Hotcues und Sprünge stehen vier mal zwei — die Ordnung der acht Pads an einem Gerät, und die,
+   die die Sprünge in der breiten Kachel schon haben. In einer Reihe wären die Pads in der gefüllten
+   Tafel hochkant; in zwei Reihen sind es 77 × 33,6. */
+.deck[data-zug="reihe"] .pad-gruppe > .hotcues,
+.deck[data-zug="reihe"] .pad-gruppe > .spruenge {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Der Satz der Sync-Tafel hält zwei Zeilen frei — immer. Damit ist die Reserve der Padtafel vom
+   Ladezustand unabhängig: ein leeres und ein beladenes Deck sind gleich hoch, Play und Pads zweier
+   Nachbarn stehen auf einer Linie. */
+.deck[data-zug="reihe"] .sync-lage {
+  min-height: 2lh;
+  align-content: center;
+}
+
+/* ── 1b · Auch ab sieben Decks füllt die gewählte Tafel ihren Platz ────────
+
+   IN und OUT bleiben in der engen Kachel aus und der Satz der Sync-Tafel hält keine zweite Zeile
+   frei.
+
+   Bricht der Satz der Sync-Tafel im beladenen Deck um, steht Play dort darum 18,6 px über den
+   leeren Nachbarn. */
+@container kachel (min-width: 301rlh) {
+  .deck[data-zug="eng"] .pad-gruppe > .loops,
+  .deck[data-zug="eng"] .pad-gruppe > .loop-hand,
+  .deck[data-zug="eng"] .pad-gruppe > .hotcues,
+  .deck[data-zug="eng"] .pad-gruppe > .spruenge {
+    flex: 1 1 auto;
+    grid-auto-rows: 1fr;
+  }
+}
+
+/* Über dem Kompaktprofil (Kachel breiter als 366 px) stehen die Hotcues vier mal zwei wie die
+   Sprünge daneben: Der Platz ist dort 81,2 px hoch (Beatloop in zwei Reihen), acht Pads in einer
+   Reihe wären 50 × 81 px hochkant. Im Kompaktprofil bleibt die eine Reihe — zwei kosteten Höhe. */
+@container kachel (min-width: 366.02rlh) {
+  .deck[data-zug="eng"] .pad-gruppe > .hotcues {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ── 2 · Kill-Knöpfe und Typwahl auf einer Linie, die Ablesungen ebenso ────
+   Das Band ist eine Spalte (`flex-direction: column`) und auf die Höhe seiner Reihe gedehnt; was
+   unter der Ablesung steht, rückt an die Unterkante. In einer Reihe MIT dem Filterband stehen die
+   Kill-Knöpfe damit dort, wo die Typwahl steht; in einer Reihe ohne es (vier und zwei) ändert
+   sich nichts. */
+.deck[data-zug="reihe"] .kanalzug-mitte .knopf-band > .kill-knopf,
+.deck[data-zug="reihe"] .kanalzug-mitte .knopf-band > .filter-typ {
+  margin-top: auto;
+}
+
+/* Die Filterablesung hat eine engere Zeile (1,15 statt der Zeile der Karte), damit zwei Zeilen in 2,3
+   em passen. Um genau so viel rückt sie nach unten — verschoben, nicht umgebrochen: Die Höhe des
+   Bandes bleibt, und eine zweizeilige Ablesung („LP 19,95 kHz“) reicht 3 px in die Fuge von 4 px vor
+   der Typwahl. */
+.deck[data-zug="reihe"] .kanalzug-mitte [data-rolle="filter-wert"] {
+  position: relative;
+  top: 0.28em;
+}
+
+/* ── 2b · Vier Bänder oben, Filter und Send LIEGEND darunter (Kachel 320 bis 440 px) ──
+
+   Die zwei Bänder nehmen je zwei Spalten und liegen: der Knopf links, rechts daneben Name,
+   Ablesung und (beim Filter) die Typwahl. Die Reihe ist damit voll — und flacher: Sie ist so hoch
+   wie die drei Zeilen neben dem Knopf statt wie ein stehendes Band. */
+@container kachel (min-width: 320rlh) and (max-width: 439.98rlh) {
+  .deck[data-zug="reihe"] .kanalzug-mitte .knopf-band.filter-band,
+  .deck[data-zug="reihe"] .kanalzug-mitte .knopf-band.send-band {
+    grid-column: span 2;
+    align-self: stretch;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    align-items: center;
+    justify-items: start;
+    gap: 2px var(--s2);
+  }
+
+  .deck[data-zug="reihe"] .kanalzug-mitte .filter-band > .dreh,
+  .deck[data-zug="reihe"] .kanalzug-mitte .send-band > .dreh {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    width: var(--groesse);
+  }
+
+  .deck[data-zug="reihe"] .kanalzug-mitte .send-band > .dreh {
+    grid-row: 1 / span 2;
+  }
+
+  .deck[data-zug="reihe"] .kanalzug-mitte .filter-band .eq-name,
+  .deck[data-zug="reihe"] .kanalzug-mitte .send-band .eq-name {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .deck[data-zug="reihe"] .kanalzug-mitte .filter-band output,
+  .deck[data-zug="reihe"] .kanalzug-mitte .send-band output {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  /* Die erste Zeile der Ablesung steht hier neben dem Knopf, nicht in einer Reihe mit den
+     Ablesungen der anderen Bänder — der Versatz von 0,28 em (oben) hat hier nichts auszugleichen. */
+  .deck[data-zug="reihe"] .kanalzug-mitte .filter-band [data-rolle="filter-wert"] {
+    top: 0;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    line-height: 1.15;
+    min-height: 2.3em;
+  }
+
+  .deck[data-zug="reihe"] .kanalzug-mitte .filter-band > .filter-typ {
+    grid-column: 2;
+    grid-row: 3;
+    margin-top: 0;
+  }
+}
+
+/* ── 3 · Die gemeinsame Höhe je Pultzeile ─────────────────────────────────
+
+   Ohne Wellenzone (Zonenschalter) gilt sie nicht: Dann nähme niemand den Überschuss.
+
+   Das kennt kein Stylesheet (die Pultzeile ist so hoch wie der Master, nicht wie das höchste Deck). */
+
+/* ══════════════════════════════════════════════════════════════════════
+
+       Wer „eng“ ist, entscheidet die Kachel
+
+   (`ui/js/deck-gliederung.js`): ab sieben Decks steht „reihe“ ab 330 rlh und „eng“ unter 320 rlh;
+   dazwischen bleibt die Karte, was sie ist. */
+
+/* ── 1 · Der Kanalfader füllt seinen Kasten ───────────────────────────────
+   Tempo und Ausgang stehen in „eng“ nebeneinander, und die Reihe ist so hoch wie das Tempo (drei
+   Knöpfe untereinander).
+
+   Der Boden steht am Pegelpaar daneben, nicht an der Hülle (`.pegel-paar`, `min-height:
+   var(--fader-hoehe)`, `index.css`): Die Hülle wird auf seine Höhe gedehnt. */
+.deck[data-zug="eng"] .kanalzug-aus .hoch-huelle-gain {
+  container-type: size;
+  height: auto;
+  min-height: 0;
+}
+
+.deck[data-zug="eng"] .kanalzug-aus .hoch-huelle-gain > .schieber {
+  width: 100cqh;
+  margin-left: -50cqh;
+}
+
+/* ── 2 · Unter 301 rlh: der Ausgang neben dem Tempo ───────────────────────
+   In der Kachel von 225 px hat der Kanalzug 199 px innen.
+
+   Was hier fällt, ist nur Abstand: Das Tempo steht am Zeilenanfang und braucht dort weder Strich
+   noch Polster links (13 px), der Ausgang beginnt bei 4,5 rem statt bei einer festen Breite von
+   121 px, und die Fuge der Reihe ist `--s2`. */
+@container kachel (max-width: 300.98rlh) {
+  .deck[data-zug="eng"] .kanalzug-mitte {
+    column-gap: var(--s2);
+  }
+
+  .deck[data-zug="eng"] .kanalzug-mitte > .pitch {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .deck[data-zug="eng"] .kanalzug-mitte > .kanalzug-aus {
+    flex: 1 1 4.5rem;
+    width: auto;
+    min-width: 0;
+    padding-left: var(--s2);
+  }
+
+  /* Die drei Ablesungen stehen untereinander, bei jeder Breite. Das Kompaktprofil lässt sie
+     umbrechen (`index.css`: zwei Zeilen statt drei, wo der Kasten 106 px hat). */
+  .deck[data-zug="eng"] .kanalzug-aus-werte {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  /* ── 3 · Unter 301 rlh: die Pads in zwei Reihen ─────────────────────────
+     Der Platz der Padtafel ist so hoch wie die höchste Tafel, und das ist hier die Sync-Tafel:
+     Ihre Knöpfe brechen in der schmalen Kachel um (94,6 bis 113,2 px). In einer Reihe gefüllt
+     wären die Pads Streifen von 23 × 113 px. */
+  .deck[data-zug="eng"] .pad-gruppe > .loops,
+  .deck[data-zug="eng"] .pad-gruppe > .hotcues,
+  .deck[data-zug="eng"] .pad-gruppe > .spruenge {
+    flex: 1 1 auto;
+    grid-auto-rows: 1fr;
+  }
+
+  .deck[data-zug="eng"] .pad-gruppe > .loops {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .deck[data-zug="eng"] .pad-gruppe > .hotcues,
+  .deck[data-zug="eng"] .pad-gruppe > .spruenge {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+
+   Über der Liste steht eine Zeile: Suche, Filter, Playlist, Griff „Ordner“. */
+
+/* ── 1 · Kein Titel, kein Rahmen um den Rahmen ────────────────────────────
+   Die Überschrift bleibt im Dokument (für eine Vorlesung ist sie die Gliederung der Tafel), zu
+   sehen ist sie nie: Der Panelkopf nennt die Tafel schon. Dieselben Werte wie `.visuell-versteckt`. */
+.bibliothek > .karte-titel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+#tafel-bibliothek {
+  row-gap: var(--s2);
+}
+
+#tafel-bibliothek > .bibliothek {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+/* ── 2 · Die Suchzeile ────────────────────────────────────────────────────
+   32 px hoch: so hoch wie ein Feld. Die Wörter „Suchen“ und „Playlist“ über den Feldern kosteten
+   eine Schriftzeile; das Suchfeld sagt es selbst (Lupe und Platzhalter), die Playlist-Wahl mit
+   ihrem ersten Eintrag „Alle Tracks“. */
+.bib-suchzeile {
+  align-items: center;
+  gap: var(--s2) var(--s3);
+  margin-bottom: var(--s2);
+}
+
+.bib-suchzeile > .bib-feld > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Die Suche nimmt, was die Zeile übrig lässt — sie ist das, wofür man herkommt. */
+.bib-suchzeile > .bib-feld-suche {
+  position: relative;
+  flex: 1 1 12rem;
+}
+
+.bib-suchzeile > .bib-feld-suche > input {
+  padding-left: calc(var(--s2) + 20px);
+}
+
+/* Die Lupe, aus zwei Kästen gezeichnet: ein Ring und ein Stiel. Kein Bild, keine Schrift, die
+   fehlen könnte; die Farbe folgt dem Thema. */
+.bib-suchzeile > .bib-feld-suche::before,
+.bib-suchzeile > .bib-feld-suche::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  pointer-events: none;
+}
+
+.bib-suchzeile > .bib-feld-suche::before {
+  left: 9px;
+  width: 10px;
+  height: 10px;
+  margin-top: -7px;
+  box-sizing: border-box;
+  border: 1.6px solid var(--gedaempft);
+  border-radius: 50%;
+}
+
+.bib-suchzeile > .bib-feld-suche::after {
+  left: 17.5px;
+  width: 6px;
+  height: 1.6px;
+  margin-top: 1.5px;
+  border-radius: 1px;
+  background: var(--gedaempft);
+  transform: rotate(45deg);
+  transform-origin: left center;
+}
+
+/* Die Filter stehen IN der Zeile statt in einer eigenen darunter. */
+.bib-suchzeile > .bib-filter {
+  flex: 0 1 auto;
+  padding: 0;
+  gap: var(--s1) var(--s3);
+}
+
+.bib-suchzeile > .bib-feld-schmal {
+  flex: 0 1 10rem;
+}
+
+/* Der Griff zur Ordnerzeile steht rechts aussen. Das Dreieck sagt, dass dahinter etwas aufgeht,
+   und kippt, wenn es offen ist; offen trägt er die blaue Kante der Formsprache („gewählt“). */
+.bib-ordner-griff {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  padding-inline: var(--s3);
+}
+
+.bib-ordner-griff::after {
+  content: "";
+  border-inline: 4px solid transparent;
+  border-top: 5px solid currentColor;
+}
+
+.bib-ordner-griff[aria-expanded="true"] {
+  border-color: var(--signal);
+  box-shadow: inset 0 -2px 0 var(--signal);
+}
+
+.bib-ordner-griff[aria-expanded="true"]::after {
+  transform: rotate(180deg);
+}
+
+/* ── 3 · Die Ordnerzeile ──────────────────────────────────────────────────
+   Offen, solange die Sammlung leer ist; danach hinter dem Griff. Eine Zeile, die Beschriftung
+   links am Feld wie bei den Filtern — nicht darüber. */
+.bib-ordnerzeile {
+  align-items: center;
+  gap: var(--s2);
+  margin-bottom: var(--s2);
+}
+
+.bib-ordnerzeile > .bib-feld,
+.bib-fuss .bib-feld {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--s2);
+}
+
+/* So breit wie Wort und Feld zusammen (das Feld endet bei 34 rem): Was es füllt und einliest, sitzt gleich daneben. */
+.bib-ordnerzeile > .bib-feld {
+  flex: 1 1 18rem;
+  max-width: 38.5rem;
+}
+
+.bib-ordner-wahl {
+  display: inline-grid;
+  place-items: center;
+}
+
+.bib-ordnerzeile > .bib-feld > span,
+.bib-fuss .bib-feld > span,
+.bib-fuss-marke {
+  flex: none;
+  font-size: var(--t-xs);
+  font-weight: 600;
+  color: var(--gedaempft);
+  white-space: nowrap;
+}
+
+/* ── 4 · Der Zähler ───────────────────────────────────────────────────────
+   Er steht im Listenkasten ausserhalb des Rollfensters und hat drei Lagen. Welche gilt, misst
+   `bibStandAnordnen` (index.js) und schreibt es als `data-stand` an den Kasten. */
+.bib-kasten {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.bib-kopf > .bib-kopf-knoepfe {
+  line-height: 24px;
+}
+
+.bib-kasten > .bib-stand {
+  position: absolute;
+  z-index: 2;
+  /* 1 px ist der Rahmen des Rollfensters; rechts kommt sein Rollbalken dazu (0, solange die
+     Liste hineinpasst) — sonst läge der Zähler auf dem Balken. */
+  top: 1px;
+  right: var(--bib-stand-rechts, calc(1px + var(--bib-rollbalken, 0px)));
+  margin: 0;
+  padding: 2px var(--s2) 2px var(--s3);
+  font-size: var(--t-s);
+  line-height: 24px;
+  white-space: nowrap;
+  color: var(--gedaempft);
+}
+
+.bib-kasten[data-stand="zeile"] > .bib-stand {
+  position: static;
+  padding: 0 0 var(--s1);
+  line-height: 20px;
+  white-space: normal;
+}
+
+.bib-kasten[data-stand="leer"] > .bib-stand {
+  inset: 1px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: var(--s3);
+  font-size: var(--t-m);
+  line-height: 1.35;
+  white-space: normal;
+  text-align: center;
+  color: var(--gedaempft);
+}
+
+/* Der Ordner, aus einem Kasten geschnitten (Lasche links oben). Kein Bild, keine Schrift, die
+   fehlen könnte; die Farbe folgt dem Thema. */
+.bib-kasten[data-stand="leer"] > .bib-stand::before {
+  content: "";
+  flex: none;
+  width: 22px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--druck);
+  clip-path: polygon(0 0, 38% 0, 48% 20%, 100% 20%, 100% 100%, 0 100%);
+}
+
+.bib-kasten[data-stand="leer"] .bib-kopf {
+  display: none;
+}
+
+/* ── 5 · Dichte Zeilen ────────────────────────────────────────────────────
+   30 px je Track, der Spaltenkopf 29. Die Bedienelemente in der Zeile sind 28 px hoch (Stern,
+   Farbwahl, „→ A“); knapp ist nur das Polster darüber und darunter. */
+.bibliothek .bib-kopf > *,
+.bibliothek .bib-kopf .bib-bpm,
+.bibliothek .bib-kopf .bib-key,
+.bibliothek .bib-kopf .bib-dauer {
+  padding-block: 2px;
+}
+
+.bibliothek .bib-track > *,
+.bibliothek .bib-track .bib-bpm,
+.bibliothek .bib-track .bib-key,
+.bibliothek .bib-track .bib-dauer {
+  padding-block: 0;
+  height: 30px;
+}
+
+/* ── 6 · Der Fuss ─────────────────────────────────────────────────────────
+   Drei Gruppen, jede nur da, wenn sie etwas tun kann (das Skript schaltet `hidden`): mit einer
+   Markierung „als Playlist speichern“ und „Schlagworte“, mit einer gewählten Playlist „markieren“
+   und „löschen“, mit einer getippten Frage die Smart-Kiste. Ohne Anlass ist der Fuss weg. */
+.bib-fuss {
+  align-items: center;
+  gap: var(--s2) var(--s5);
+  margin-top: var(--s2);
+  padding-top: var(--s2);
+}
+
+.bib-fuss-gruppe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.bib-fuss .bib-feld {
+  flex: 0 1 auto;
+}
+
+.bib-fuss .bib-feld > input {
+  width: 13rem;
+}
+
+.bib-fuss .bib-markiert {
+  align-self: center;
+  min-width: 8.5rem;
+  line-height: 1.2;
+  color: var(--schrift);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+
+   Angeheftet liegt die Tafel fest am Fensterboden, die Reiterleiste ist ihre Fusszeile. */
+
+/* ── 1 · Die Masse ────────────────────────────────────────────────────────
+   `data-bib-dock-fuss` steht, solange angeheftet werden soll und die Anordnung es zulässt — auch
+   wenn die Tafel gerade ausgeblendet oder herausgelöst ist: Dann bleibt nur die Fusszeile am
+   Boden (wer „Bibliothek“ dort ausschaltet, schaltet sie an derselben Stelle wieder ein).
+   `data-bib-dock` steht nur, wenn die Tafel wirklich am Boden liegt. */
+html[data-bib-dock-fuss] {
+  /* Die Fusszeile, wie sie unter einer offenen Tafel steht. `bib-dock.js` rechnet den Rest mit
+     diesem Mass und nicht mit `--bib-dock-fuss`. */
+  --bib-dock-fuss-voll: 32px;
+  --bib-dock-fuss: var(--bib-dock-fuss-voll);
+  --bib-dock-hoehe: 0px;
+  /* Was den Fokus bekommt oder ins Bild gerollt wird, landet über der Tafel und nicht unter ihr
+     (WCAG 2.4.11): Der Browser rechnet den Streifen am Boden vom Sichtfeld ab. */
+  scroll-padding-bottom: calc(var(--bib-dock-sicht, 0px) + var(--bib-dock-fuss) + var(--s2));
+}
+
+html[data-bib-dock] {
+  --bib-dock-leiste: 37px;
+  --bib-dock-halb: calc(50dvh - var(--bib-dock-fuss));
+  --bib-dock-hoehe: var(--bib-dock-leiste);
+  --bib-dock-sicht: var(--bib-dock-hoehe);
+}
+
+/* Was die Leiste vom ersten Bild nimmt — die Deckkarte endet darüber. */
+html[data-bib-dock="leiste"] {
+  --bib-dock-streifen: calc(var(--bib-dock-leiste) + var(--bib-dock-fuss));
+}
+
+html[data-bib-dock="rest"] {
+  --bib-dock-hoehe: var(--bib-dock-rest, var(--bib-dock-leiste));
+}
+
+html[data-bib-dock="halb"] {
+  --bib-dock-hoehe: var(--bib-dock-halb);
+}
+
+html[data-bib-dock][data-bib-dock-offen] {
+  --bib-dock-sicht: max(var(--bib-dock-hoehe), var(--bib-dock-halb));
+}
+
+/* Das Blatt endet über der Tafel: Was sie verdeckt, kommt beim Rollen darüber hervor. */
+html[data-bib-dock-fuss] main {
+  padding-bottom: calc(var(--bib-dock-sicht, 0px) + var(--bib-dock-fuss));
+}
+
+/* ── 2 · Die Tafel am Boden ───────────────────────────────────────────────
+   Über dem Pult (dessen klebende Köpfe liegen bei 3 bis 5), unter einer herausgelösten Kachel
+   (40) und allem, was darüber aufgeht. Sie rollt nicht; in ihr rollt nur die Liste. */
+html[data-bib-dock] #tafel-bibliothek {
+  position: fixed;
+  inset: auto 0 var(--bib-dock-fuss) 0;
+  z-index: 30;
+  box-sizing: border-box;
+  height: var(--bib-dock-sicht);
+  display: flex;
+  flex-direction: column;
+  /* `stretch` ausdrücklich: Die Tafel trägt als Raster `align-items: start`, und in einer
+     Spalte hiesse das, jedes Kind ist so breit wie sein Inhalt. */
+  align-items: stretch;
+  gap: 0;
+  margin: 0;
+  padding: 0 var(--s5);
+  overflow: hidden;
+  border-top: 1px solid var(--rand-stark);
+  box-shadow: 0 -10px 24px rgb(0 0 0 / 0.32);
+}
+
+html[data-bib-dock] #tafel-bibliothek > .panel-kopf {
+  position: relative;
+  top: auto;
+  flex: none;
+  min-height: 28px;
+  margin: 0 calc(var(--s5) * -1);
+  /* Angeheftet ist der Kopf kein Ziehgriff der Kachel (`bib-dock.js` fängt den Druck ab). */
+  cursor: default;
+}
+
+/* Breite und Kanten gehören dem Raster — angeheftet gibt es beides nicht. */
+html[data-bib-dock] #tafel-bibliothek .panel-griff-spann,
+html[data-bib-dock] #tafel-bibliothek > .blatt-kante {
+  display: none;
+}
+
+html[data-bib-dock] #tafel-bibliothek > .bibliothek {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--s2) 0;
+}
+
+html[data-bib-dock] .bibliothek > .bib-suchzeile,
+html[data-bib-dock] .bibliothek > .bib-ordnerzeile,
+html[data-bib-dock] .bibliothek > .bib-fuss {
+  flex: none;
+}
+
+html[data-bib-dock] .bibliothek > .bib-koerper {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+html[data-bib-dock] .bibliothek .bib-kasten {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Die Liste nimmt, was die Tafel hoch ist — kein Deckel von 70 dvh, keine Untergrenze. */
+html[data-bib-dock] .bibliothek .bib-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+
+/* ── 3 · Die Leiste ───────────────────────────────────────────────────────
+   Eine Zeile. Die Karte liegt im Kopfband zwischen dem Namen und den Griffen; von ihr steht nur
+   das Suchfeld da (Filter, Playlist, Liste und Fuss kommen mit der Höhe zurück). */
+html[data-bib-dock="leiste"]:not([data-bib-dock-offen]) #tafel-bibliothek > .panel-kopf {
+  min-height: 36px;
+  border-bottom: 0;
+}
+
+html[data-bib-dock="leiste"]:not([data-bib-dock-offen]) #tafel-bibliothek > .bibliothek {
+  position: absolute;
+  z-index: 4;
+  top: 2px;
+  left: 9rem;
+  right: 15.5rem;
+  height: 32px;
+  display: block;
+  padding: 0;
+}
+
+html[data-bib-dock="leiste"]:not([data-bib-dock-offen]) .bibliothek > .bib-koerper,
+html[data-bib-dock="leiste"]:not([data-bib-dock-offen]) .bibliothek > .bib-fuss,
+html[data-bib-dock="leiste"]:not([data-bib-dock-offen]) .bibliothek > .bib-ordnerzeile,
+html[data-bib-dock="leiste"]:not([data-bib-dock-offen]) .bib-suchzeile > .bib-filter,
+html[data-bib-dock="leiste"]:not([data-bib-dock-offen]) .bib-suchzeile > .bib-feld-schmal,
+html[data-bib-dock="leiste"]:not([data-bib-dock-offen]) .bib-suchzeile > .bib-ordner-griff {
+  display: none;
+}
+
+html[data-bib-dock="leiste"]:not([data-bib-dock-offen]) .bibliothek > .bib-suchzeile,
+html[data-bib-dock="leiste"]:not([data-bib-dock-offen]) .bibliothek > .bib-ordnerzeile {
+  margin: 0;
+  flex-wrap: nowrap;
+}
+
+/* In der Leiste ist das Suchfeld die Bibliothek: Es nimmt die ganze Zeile. */
+html[data-bib-dock="leiste"]:not([data-bib-dock-offen]) .bib-suchzeile > .bib-feld-suche,
+html[data-bib-dock="leiste"]:not([data-bib-dock-offen]) .bib-suchzeile > .bib-feld-suche > input {
+  max-width: none;
+}
+
+/* Eine leere Sammlung hat nichts zu suchen: Dann steht in der Leiste der Weg hinein. Das
+   Zeichen dafür ist der verborgene Griff „Ordner“ (er ist nur da, wenn etwas eingelesen ist)
+   und nicht `data-stand="leer"` am Listenkasten: Der Zähler wird nur gestellt, solange das
+   Rollfenster eine Breite hat — in der Leiste hat es keine, und der Kasten behielte den
+   Anfangswert „leer“ aus dem Markup. */
+html[data-bib-dock="leiste"]:not([data-bib-dock-offen]) .bibliothek:has(.bib-ordner-griff[hidden]) > .bib-suchzeile {
+  display: none;
+}
+
+html[data-bib-dock="leiste"]:not([data-bib-dock-offen]) .bibliothek:has(.bib-ordner-griff[hidden]) > .bib-ordnerzeile:not([hidden]) {
+  display: flex;
+}
+
+/* ── 4 · Die Fusszeile ────────────────────────────────────────────────────
+   Die Reiterleiste hängt an der Tafel: Sie klebt darunter am Fensterboden statt am Seitenende. */
+html[data-bib-dock-fuss] .reiter {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 31;
+  box-sizing: border-box;
+  height: var(--bib-dock-fuss);
+  padding: 0 var(--s5);
+  align-items: stretch;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  border-bottom: 0;
+}
+
+html[data-bib-dock-fuss] .reiter-knopf {
+  padding-block: 0;
+}
+
+/* ── 5 · Nadel und Höhenwahl im Panelkopf ─────────────────────────────────
+   Die Nadel steht immer da, wo angeheftet werden darf; die drei Höhen nur, solange angeheftet
+   ist. Gewählt heisst: blaue Schrift auf erhobener Fläche (wie der Löse-Griff daneben) und bei
+   der Nadel die gefüllte Form — nie die Farbe allein. */
+.bib-dock-stufen {
+  display: none;
+  align-items: center;
+  gap: 1px;
+  margin-right: var(--s1);
+}
+
+html[data-bib-dock] .bib-dock-stufen {
+  display: flex;
+}
+
+.panel-griff.bib-dock-nadel,
+.panel-griff.bib-dock-stufe {
+  opacity: 1;
+}
+
+.bib-dock-nadel {
+  margin-right: var(--s3);
+}
+
+.bib-dock-nadel > .sym:last-child,
+.bib-dock-nadel[aria-pressed="true"] > .sym:first-child {
+  display: none;
+}
+
+.bib-dock-nadel[aria-pressed="true"] > .sym:last-child {
+  display: block;
+}
+
+.bib-dock-nadel[aria-pressed="true"],
+.bib-dock-stufe[aria-pressed="true"] {
+  color: var(--signal);
+  background: var(--erhoben);
+}
+
+/* ── 6 · Eine Zeile statt zwei ────────────────────────────────────────────
+
+   Solange die Tafel nur die Leiste ist, stehen die Reiter IN ihr: links die Reiter, daneben das
+   Suchfeld, rechts die Griffe — 37 px statt 69. Der gewählte Reiter „Bibliothek“ ist ihr Name;
+   der Name im Kopf bleibt im Baum (er hält den Platz und heisst für eine Vorlesung weiter so)
+   und wird nicht gezeichnet. */
+html[data-bib-dock="leiste"][data-bib-dock-eins] {
+  --bib-dock-fuss: 0px;
+}
+
+html[data-bib-dock="leiste"][data-bib-dock-eins] .reiter {
+  right: auto;
+  /* Ausdrücklich, nicht „so breit wie der Inhalt“: Ohne diese Zeile schrumpft die Leiste auf
+     ihr linkes Polster (24 px) und schneidet alle Reiter ab. */
+  width: var(--bib-dock-reiter);
+  height: var(--bib-dock-leiste);
+  padding-right: 0;
+  /* Die Kante und der Grund sind die der Tafel darunter: ein Band, nicht zwei. */
+  border-top: 1px solid transparent;
+  background: transparent;
+}
+
+html[data-bib-dock="leiste"][data-bib-dock-eins] #tafel-bibliothek > .panel-kopf > .panel-name {
+  visibility: hidden;
+}
+
+html[data-bib-dock="leiste"][data-bib-dock-eins]:not([data-bib-dock-offen]) #tafel-bibliothek > .bibliothek {
+  left: calc(var(--bib-dock-reiter, 9rem) + var(--s3));
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+
+   Die Reihenfolge steht im Dokument (`index.html`). Hier steht, wie hoch die Karte ist und wer
+   ihren Überschuss nimmt. */
+
+/* ── 1 · Die Karte füllt ihre Zeile ───────────────────────────────────────
+   Den Überschuss nimmt das Kurvenbild, damit der Crossfader am Fuss steht. */
+body[data-tafelmodus="nebeneinander"] .pult:not([data-viele-decks], #pult-viele-decks-nie) > .mixer {
+  align-self: stretch;
+}
+
+/* Ab sieben Decks füllen Mixer und Master ihre Zeile. Leere Fläche im Pult soll es nicht
+   geben. */
+body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .pult:is([data-viele-decks], #pult-viele-decks-nie) > :is(.mixer, .master):not(.blatt-genommen):not([style*="position: fixed"]) {
+  align-self: stretch;
+}
+
+/* Mixer und Master füllen ihre Zeile bei jeder Deckzahl; ihr Inhalt bleibt die Untergrenze. Wo
+   die Pultzeile ins Fenster passt, enden damit alle Karten einer Zeile auf einer Linie. */
+body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .pult > :is(.mixer, .master):not(.blatt-genommen):not([style*="position: fixed"]) {
+  align-self: stretch;
+  min-height: min-content;
+}
+
+/* Sie endet, wo die Deckkarten ihrer Zeile enden. Sonst stünde der Crossfader am Fuss einer
+   Karte, die tiefer reicht als die Decks neben ihr. */
+body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .pult:not([data-viele-decks], #pult-viele-decks-nie) > .mixer:not(.blatt-genommen):not([style*="position: fixed"]) {
+  max-height: calc(100vh * var(--lupe-z, 1) - var(--mixer-oben) - var(--bib-dock-streifen, 0px));
+  min-height: min-content;
+}
+
+/* Der Kopfhörerblock nimmt nichts davon: Sonst teilte er sich den Überschuss mit dem Bild
+   und stünde halb leer da. */
+.mixer > .cue {
+  flex: 0 0 auto;
+}
+
+/* Steht der Mixer allein in seiner Zeile, steht der Crossfader am Kopf der Karte. Das ist das
+   zweizeilige Pult: die Decks oben, Mixer und Master darunter. */
+body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]
+  .pult[data-mixer-allein] > .mixer:not(.blatt-genommen) > :is(.passung, .cue, .xfade-form-details, .kurve-feld) {
+  order: 1;
+}
+
+/* ── 2 · Das Kurvenbild ist die Fuge ──────────────────────────────────────
+   Es nimmt, was zwischen Kopfhörer und Crossfader übrig bleibt, und hat ein Mindestmass für alle
+   Lagen ohne Überschuss (frei schwebend, eigenes Fenster, ab sieben Decks). Dunkel wie jedes
+   Display des Pults, hell wie dunkel (`--display`). */
+.kurve-feld {
+  /* Die Farben, mit denen `zeichneKurvenbild` malt, sind die des Displays: im hellen Thema stünde sonst dunkle Schrift
+     auf dunklem Grund. A ist die durchgezogene Linie, B dieselbe gedämpft, die Marke steht in „jetzt“. */
+  --kurve-a: var(--display-signal);
+  --kurve-b: color-mix(in srgb, var(--display-signal) 52%, var(--display));
+  --kurve-marke: var(--display-live);
+  --kurve-bezug: color-mix(in srgb, var(--wf-gedaempft) 66%, var(--display));
+  position: relative;
+  flex: 1 1 6rem;
+  min-height: 6rem;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius-s);
+  background: var(--display);
+  box-shadow: var(--versenkt);
+  overflow: hidden;
+}
+
+/* Die Leinwand füllt die Hülle. Ihre Bitmap stellt `zeichneKurvenbild` auf die gezeichnete Grösse —
+   ohne das wäre das Bild von 150 × 150 Punkten auf jede andere Form gezerrt. */
+.kurve-feld > .kurve-bild {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+/* ── 3 · Der Griff „Kurve“ über dem Kurvenbild ────────────────────────────
+   Der Griff sieht aus wie die Griffe des Masters: Rahmen, Bild und ein Wort, 28 px. */
+.mixer > .xfade-form-details > summary {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s1);
+  min-height: 28px;
+  padding: 0 var(--s2);
+  border: 1px solid var(--rand);
+  border-radius: var(--radius-s);
+  background: var(--erhoben);
+  color: var(--gedaempft);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  transition: background var(--uebergang), color var(--uebergang), border-color var(--uebergang);
+}
+
+/* Das Dreieck der Textklappe entfällt: Der Griff trägt ein Bild. */
+.mixer > .xfade-form-details > summary::before {
+  content: none;
+}
+
+.mixer > .xfade-form-details > summary > .mg-bild {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.mixer > .xfade-form-details > summary:hover {
+  color: var(--schrift);
+  border-color: var(--rand-stark);
+}
+
+/* Offen ist ein Zustand: hellere Fläche, helle Schrift und eine blaue Kante (WCAG 1.4.1). */
+.mixer > .xfade-form-details[open] > summary {
+  background: var(--erhoben-hoch);
+  color: var(--schrift);
+  border-color: var(--signal);
+  box-shadow: inset 0 -2px 0 var(--signal);
+}
+
+.mixer > .xfade-form-details > summary:focus-visible {
+  outline: var(--fokus);
+  outline-offset: -2px;
+}
+
+/* Die Tafel geht am Griff auf, nach oben: Der Griff steht direkt über dem Kurvenbild, darüber
+   liegen Passung und Kopfhörer (in jeder Lage 295 px, die Tafel braucht 294) — die braucht man
+   nicht, während man die Kurve einstellt; Bild, Crossfader und „Auf Mitte“ bleiben darunter frei.
+   Sie schwebt und trägt nichts zur Kartenhöhe bei. */
+.mixer > .xfade-form-details[open] > .klappe-tafel {
+  top: auto;
+  bottom: calc(100% + var(--s1));
+  box-sizing: border-box;
+  max-height: min(70vh, 19rem);
+  /* In der breiten Karte (der Mixer allein in seiner Zeile, 900 px) wird die Tafel kein Brett mit
+     850 px langen Reglern: höchstens so breit wie in der hochkanten Karte gewohnt. */
+  right: auto;
+  width: min(100%, 22rem);
+}
+
+/* Ist im Fenster über dem Griff kein Platz (die Seite ist gerollt, der Griff steht nah unter der
+   Kopfleiste), geht die Tafel nach unten auf — über Bild und Crossfader, aber ganz im Fenster. Die
+   Richtung schreibt `richteKurventafel` in `index.js` beim Öffnen und, solange die Klappe offen
+   ist, bei jedem Rollen und jedem Fensterzug; ohne das Attribut gilt „oben“. */
+.mixer > .xfade-form-details[open][data-tafel="unten"] > .klappe-tafel {
+  top: calc(100% + var(--s1));
+  bottom: auto;
+}
+
+/* Der erste Regler der Tafel braucht keinen Abstand nach oben (`.xfade-form-details .regler`). */
+.mixer > .xfade-form-details > .klappe-tafel > .regler:first-child {
+  margin-top: 0;
+}
+
+/* Die Karte der offenen Tafel liegt über ihren Nachbarn, wie beim Master. */
+.pult > .mixer:has(> .xfade-form-details[open]) {
+  z-index: 6;
+}
+
+/* ── 4 · Der Hinweis ohne Kopfhörer-Gerät bleibt einzeilig ──────────────── */
+.cue-leer-knopf {
+  white-space: nowrap;
+}
+
+@container mixer (max-width: 200rlh) {
+  .cue-leer {
+    column-gap: var(--s2);
+  }
+
+  .cue-leer-knopf {
+    flex-basis: 5rem;
+    padding: 0 var(--s2);
+  }
+
+  .cue-leer-knopf > svg {
+    display: none;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+
+   96 px Nahansicht einschließlich der bestehenden 14 px Vergleichsspur, 32 px
+   Übersicht: 3:1 für die Kästen, 82:32 = 2,5625:1 für die eigene Zeichnung.
+
+   Das gilt auch bis 366 rlh: „beides“ zeigt dort beide Wellen. */
+.deck {
+  --welle-echt: 32px;
+  --nah-echt: calc(96px - var(--vergleich-hoehe, 14px));
+  --wellen-gesamt: calc(128px + var(--s1));
+}
+
+.deck .wellen > .wf-nah {
+  display: block;
+  flex: 1 0 96px;
+  height: 96px;
+  min-height: 96px;
+}
+
+.deck .wellen > .wellenform {
+  flex: 0 0 32px;
+  height: 32px;
+  min-height: 32px;
+}
+
+.deck[data-ansicht="uebersicht"] .wellen > .wf-nah {
+  display: none;
+}
+
+.deck[data-ansicht="nah"] .wellen > .wellenform {
+  display: none;
+}
+
+.deck[data-ansicht="uebersicht"] .wellen > .wellenform,
+.deck[data-ansicht="nah"] .wellen > .wf-nah,
+.deck .wellen > .wellenform[data-leer="true"] {
+  flex: 1 0 var(--wellen-gesamt);
+  height: var(--wellen-gesamt);
+  min-height: var(--wellen-gesamt);
+}
+
+/* Der Platzhalter ist das bestehende Ablagefeld über der ganzen Zone,
+   auch bei gespeicherter Nahansicht. Kein 32-px-Fach für seinen Knopf. */
+.deck .wellen > .wellenform[data-leer="true"] {
+  display: block;
+}
+
+.deck .wellen:has(> .wellenform[data-leer="true"]) > .wf-nah {
+  display: none;
+}
+
+/* Das Nachgeben der Wellenzone: nur in einer Karte, die `data-fenstergrenze` trägt, und nur,
+   wenn die Karte wirklich kürzer ist als ihr Inhalt — sonst bekommen beide ihre Basis und die
+   Nahansicht den Überschuss, wie oben. Die Einzelansichten und das leere Ablagefeld halten
+   dieselbe Summe frei und geben dieselbe Reserve her. */
+.deck[data-zug="reihe"][data-fenstergrenze] .wellen > .wf-nah {
+  flex-shrink: 0.8667;
+  min-height: 70px;
+}
+
+.deck[data-zug="reihe"][data-fenstergrenze] .wellen > .wellenform {
+  flex-shrink: 1;
+  min-height: 22px;
+}
+
+.deck[data-zug="reihe"][data-fenstergrenze][data-ansicht="uebersicht"] .wellen > .wellenform,
+.deck[data-zug="reihe"][data-fenstergrenze][data-ansicht="nah"] .wellen > .wf-nah,
+.deck[data-zug="reihe"][data-fenstergrenze] .wellen > .wellenform[data-leer="true"] {
+  flex-shrink: 1;
+  min-height: calc(var(--wellen-gesamt) - var(--wellen-nachgeben, 0px));
+}
+
+.deck .fortschritt {
+  display: block;
+  margin-top: 0;
+}
+
+/* Die Gesamtzeit ist nur für die Vorlesung da. */
+.deck .deck-rest > .zeiten {
+  justify-content: flex-end;
+  white-space: nowrap;
+}
+
+/* Der Auswurf ist das Zeichen; der Text im Markup ist sein zugänglicher Name. */
+.deck .transport {
+  /* Cue links von Abspielen, wie an einem DJ-Spieler. Ein Raster aus fünf gleichen
+     Teilen: Play doppelt, Cue, Stopp und Entladen je einer. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+
+/* Originalfelder je Deck in der schon vorhandenen Einstellungszeile.
+   Ein-/ausgehende Decks werden nur beim Kanalwechsel abgeglichen. */
+.einst-zeile[data-einst-zeile="deckansicht"] .einst-bedienung {
+  flex-wrap: wrap;
+}
+
+.deck-ansichten {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--s2);
+  flex-basis: 100%;
+  width: 100%;
+}
+
+.deck-ansichten .deck-ansicht {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  font-size: var(--t-s);
+}
+
+.deck-ansichten .deck-ansicht select {
+  flex: 1 1 auto;
+  min-width: 7rem;
+  max-width: 100%;
+  /* 28 px wie jedes Bedienelement der Einstellungsseite. */
+  min-height: 28px;
+}
+
+.master .master-griffzeile {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--s1);
+}
+.master .master-griffzeile > details > summary.master-griff {
+  height: 100%;
+}
+.master .master-griffzeile .master-griff,
+.pult:is([data-viele-decks], #pult-viele-decks-nie) .master .master-griffzeile .master-griff {
+  position: relative;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 24px;
+  padding: var(--s1) 2px;
+}
+.master .master-griffzeile .mg-wort,
+.master .master-griffzeile .mg-zustand {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+.master .master-griffzeile .mg-zustand:empty {
+  display: none;
+}
+/* Unter 56 px Spaltenbreite nur das Symbol: fünf Spalten zu 56 px, vier Fugen
+   und das Polster der Karte sind 320 px Kachel. Der Name bleibt im `title`
+   und im zugänglichen Namen. */
+@container kachel (max-width: 319.98rlh) {
+  .master .master-griffzeile .mg-wort {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* Das Schutzlicht am Ausgang-Griff: derselbe Baustein wie das Insert-Licht am
+   Deck — Umriss in Ruhe, gefüllt in `--live`, solange der Schutz absenkt
+   (`data-schutz="an"` setzt master.js). */
+.master .master-griffzeile > #master-ausgang-griff::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--rand-stark);
+  border-radius: 50%;
+}
+.master .master-griffzeile > #master-ausgang-griff[data-schutz="an"]::after {
+  border-color: var(--live);
+  background: var(--live);
+}
+/* Die Ausgang-Tafel in der Schrift der Karte (11–12 px statt 15 px). */
+#master-ausgang-klappe :is(label, select, output, input, p, span) {
+  font-size: var(--t-s);
+}
+
+/* „Spitzen quittieren“ am Messfeld, rechts neben „dBFS“. Das Messfeld hält rechts
+   28 px frei, damit der Knopf in keiner Fassung (auch eng und bei vielen Decks, wo
+   die Kopfzeile wegfällt) über einer Zahl liegt. */
+.master .master-messfeld:has(> .mm-quittieren) {
+  padding-right: calc(24px + var(--s1)) !important;
+}
+.master .master-messfeld > .mm-quittieren {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+/* Master-Effekt: Anteil, Zeit und der mehr-Griff in einer Zeile. Die Tafel
+   „Effekt-Einstellungen“ spannt über die ganze Zeile, nicht über den Griff. */
+.fx > .fx-anteil-zeile {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s2);
+}
+/* Der Anteil bekommt den Platz, die Zeit nur, was sie braucht. Sie kürzt sich mit
+   Auslassung; der ganze Satz bleibt im Feld. */
+.fx-anteil-zeile > .regler:first-child {
+  flex: 1 1 0;
+  min-width: 6rem;
+}
+.fx-anteil-zeile > #fx-zeit-zeile {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 50%;
+}
+.fx-anteil-zeile > #fx-zeit-zeile > label {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.fx-anteil-zeile #fx-zeit-wert {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fx-anteil-zeile > #fx-zeit-zeile > select {
+  width: auto;
+  max-width: 100%;
+}
+.fx-anteil-zeile > .fx-details {
+  position: static;
+  flex: 0 0 auto;
+}
+.fx-anteil-zeile > .fx-details > summary {
+  box-sizing: border-box;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius-s);
+  background: var(--erhoben);
+}
+.fx-anteil-zeile > .fx-details > summary::before {
+  content: none;
+}
+.fx-anteil-zeile > .fx-details > summary:hover {
+  border-color: var(--rand-stark);
+  color: var(--schrift);
+}
+.fx-anteil-zeile > .fx-details[open] > summary {
+  border-color: var(--signal);
+  background: var(--erhoben-hoch);
+  color: var(--schrift);
+  box-shadow: inset 0 -2px 0 var(--signal);
+}
+
+/* Mixer: Die Kurvenwahl (Knöpfe baut index.js) ist eine Segmentleiste aus drei
+   gleich breiten Kästchen; das Zahnrad für Strecke, Totzonen und Hamster steht
+   am rechten Ende derselben Zeile. Ohne die Wahl steht das Zahnrad allein
+   rechts über dem Kurvenbild. */
+.mixer > .xfade-kurve-wahl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-right: calc(24px + var(--s1));
+  border: 1px solid var(--rand-stark);
+  border-radius: var(--radius-s);
+  overflow: hidden;
+}
+.mixer > .xfade-kurve-wahl > button {
+  box-sizing: border-box;
+  width: auto;
+  height: 24px;
+  min-height: 24px;
+  margin: 0;
+  padding: 0 var(--s1);
+  border: 0;
+  border-left: 1px solid var(--rand);
+  border-radius: 0;
+  background: var(--erhoben);
+  color: var(--gedaempft);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  line-height: 1;
+}
+.mixer > .xfade-kurve-wahl > button:first-child {
+  border-left: 0;
+}
+.mixer > .xfade-kurve-wahl > button[aria-pressed="true"] {
+  background: var(--gewaehlt-flaeche);
+  box-shadow: var(--gewaehlt-schein);
+  color: var(--gewaehlt-schrift);
+}
+/* Das Kurvenbild (`xfmix`, `xfclub`, `xfcut`) vor dem Kurzwort, beide in einer Zeile. */
+.mixer > .xfade-kurve-wahl > button:has(> svg.sym) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+.mixer > .xfade-kurve-wahl > button > svg.sym {
+  flex: none;
+}
+
+/* Derselbe Baustein als allgemeine Klasse — eine Segmentleiste ist ein
+   Bedienelement mit mehreren Stellungen, der gewählte Knopf trägt die
+   Signalfläche. Die Werte sind die der Kurvenwahl oben. */
+.segmentleiste {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(max-content, 1fr);
+  gap: 0;
+  width: max-content;
+  max-width: 100%;
+  margin: 0;
+  border: 1px solid var(--rand-stark);
+  border-radius: var(--radius-s);
+  overflow: hidden;
+}
+.segmentleiste > button,
+.segmentleiste > label {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s1);
+  width: auto;
+  min-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  margin: 0;
+  padding: 0 var(--s2);
+  border: 0;
+  border-left: 1px solid var(--rand);
+  border-radius: 0;
+  background: var(--erhoben);
+  color: var(--gedaempft);
+  font: inherit;
+  font-size: var(--t-xs);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.segmentleiste > button:first-child,
+.segmentleiste > label:first-child {
+  border-left: 0;
+}
+.segmentleiste > button:hover:not(:disabled),
+.segmentleiste > label:hover:not(:has(input:disabled)) {
+  background: var(--erhoben-hoch);
+  color: var(--schrift);
+}
+.segmentleiste > button[aria-pressed="true"],
+.segmentleiste > button[aria-pressed="true"]:hover,
+.segmentleiste > label:has(input:checked),
+.segmentleiste > label:has(input:checked):hover {
+  background: var(--gewaehlt-flaeche);
+  box-shadow: var(--gewaehlt-schein);
+  color: var(--gewaehlt-schrift);
+}
+.segmentleiste > button:focus-visible {
+  outline: var(--fokus);
+  outline-offset: -2px;
+}
+/* Das Radio bleibt die Eingabe (Tastatur, Formular), sichtbar ist das
+   Segment. Fokus und Sperre zeigt das Segment. */
+.segmentleiste > label > input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.segmentleiste > label:has(input:focus-visible) {
+  outline: var(--fokus);
+  outline-offset: -2px;
+}
+.segmentleiste > label:has(input:disabled) {
+  color: var(--gedaempft);
+  opacity: var(--gesperrt);
+  cursor: not-allowed;
+}
+.segmentleiste > label > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+}
+.mixer > .xfade-form-details {
+  align-self: flex-end;
+}
+.mixer > .xfade-kurve-wahl + .xfade-form-details {
+  margin-top: calc(-24px - var(--s3));
+}
+.mixer > .xfade-form-details > summary[data-sym] {
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+}
+.mixer > .xfade-form-details[open] > .klappe-tafel {
+  left: auto;
+  right: 0;
+  width: min(22rem, 100cqw);
+}

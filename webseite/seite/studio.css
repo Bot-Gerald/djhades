@@ -1,0 +1,68 @@
+/* Das Studio der Seite: ein Blatt über allem, darin ein Gerät, so wie es im Programm aussieht. Flächen und Farben kommen von dort
+   (`programm/geraete.css`), hell wie dunkel; die Zeile darüber spricht die Sprache der Seite. */
+.studio { --f: #62f03f; position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; align-items: center; gap: 14px; box-sizing: border-box; padding: 0 clamp(10px, 1.4vw, 22px) clamp(10px, 1.4vw, 22px); background: var(--grund); color: var(--schrift); font: 13px/1.4 var(--schrift-platte); overflow: hidden; outline: none; }
+.studio[hidden] { display: none; } .studio[data-stueck="spacechase"] { --f: #ff4d4d; } .studio[data-stueck="spacedrive"] { --f: #ffe11f; }
+.studio > * { box-sizing: border-box; width: 100%; max-width: 1500px; }
+
+/* ── Die Zeile ── */
+.st-kopf { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0 18px; height: 72px; margin-bottom: -4px; font-family: var(--schrift-seite); }
+.st-kopf button { padding: 0; border: 0; font: inherit; color: inherit; cursor: pointer; } .st-kopf svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.st-rund { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: none; } .st-rund:hover { background: var(--erhoben); }
+.st-name { display: flex; align-items: center; gap: 6px; } .st-name > h2 { min-width: 214px; margin: 0; color: var(--schrift); font: 800 31px/1.1 var(--schrift-seite); letter-spacing: -0.02em; text-align: center; }
+.st-lauf { display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
+.st-kopf .st-start { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-width: 142px; height: 46px; padding: 0 18px 0 14px; border-radius: 12px; background: var(--f); color: #0d0d0c; font-size: 17px; font-weight: 700; } .st-start:hover { filter: brightness(1.1); } .st-start > svg { fill: currentColor; stroke-width: 1.6; }
+.studio[data-spielt="true"] .st-start { background: color-mix(in srgb, var(--f) 24%, var(--erhoben)); color: var(--schrift); }
+.st-start > svg:nth-of-type(2), .st-start > span:nth-of-type(2), .studio[data-spielt="true"] .st-start > :is(svg, span):nth-of-type(1) { display: none; } .studio[data-spielt="true"] .st-start > :is(svg, span):nth-of-type(2) { display: block; }
+.st-titel { display: flex; gap: 10px; } .st-titel > button { border-radius: 9px; background: none; } .st-titel img { display: block; width: 40px; height: 40px; border-radius: 9px; opacity: 0.72; } .st-titel > button:is(:hover, [aria-pressed="true"]) > img { opacity: 1; }
+.st-titel > button { --c: #62f03f; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--c) 45%, transparent); } .st-titel > [value="spacechase"] { --c: #ff4d4d; } .st-titel > [value="spacedrive"] { --c: #ffe11f; } .st-titel > button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--grund), 0 0 0 5.5px var(--c); }
+.st-kopf .st-solo { height: 40px; padding: 0 15px; border-radius: 12px; background: var(--erhoben); font-size: 16px; font-weight: 600; } .st-solo:hover { background: var(--erhoben-hoch); } .st-kopf .st-solo[aria-pressed="true"] { background: var(--signal); color: var(--auf-signal); }
+.st-laut { display: flex; align-items: center; gap: 8px; } .st-laut > input { width: 88px; height: 40px; margin: 0; appearance: none; background: linear-gradient(currentColor, currentColor) left / var(--wert, 80%) 4px no-repeat, linear-gradient(var(--bahn), var(--bahn)) center / 100% 4px no-repeat; cursor: pointer; }
+.st-laut > input::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--schrift); } .st-laut > input::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--schrift); }
+
+/* Die Linie unter dem Namen: Solange das Studio kommt, wächst sie von selbst; holt ein Gerät seine Aufnahmen, zeigt sie, wie weit sie sind. */
+.studio > .st-linie { position: absolute; left: 50%; top: 66px; width: 210px; height: 3px; margin-left: -105px; border-radius: 2px; background: var(--erhoben); overflow: hidden; visibility: hidden; } .st-linie::before { content: ""; display: block; height: 100%; border-radius: 2px; background: var(--live); transform: translateX(calc((var(--geladen, 0) - 1) * 100%)); }
+.studio:is([data-laedt], [data-holt]) > .st-linie { visibility: visible; } .studio[data-laedt] > .st-linie::before { animation: st-kommt 5s cubic-bezier(0.1, 0.7, 0.2, 1) both; } @keyframes st-kommt { from { transform: translateX(-100%); } to { transform: translateX(-8%); } }
+.studio[data-laedt] :is(.st-lauf, .st-fenster, .st-tasten) { visibility: hidden; }
+.st-hinweis { flex: none; margin: 0; padding: 12px 18px; border-radius: 12px; background: var(--erhoben); color: var(--schrift); font: 17px/1.4 var(--schrift-seite); text-align: center; } .st-hinweis[hidden] { display: none; }
+
+/* ── Das Gerät ── */
+.st-fenster { flex: 1 1 auto; min-height: 0; max-height: 780px; margin-top: auto; border-radius: 12px; background: var(--platte); overflow: hidden; }
+.st-fenster > .dock-geraet-front { height: 100%; }
+/* Sein Name steht schon oben, verschieben kann man es hier nicht, und gesichert wird auf dieser Seite nichts. */
+.st-fenster .geraet-griff { visibility: hidden; } .st-fenster :is(.geraet-format, .preset-sichern, .gf-anspielen, .preset-gruppenname, .preset-gruppe:nth-child(n + 2)) { display: none; }
+/* Neben zwei Wahlen bliebe bei Charon vom Wort „Quelle“ nur ein „Q“; das Zeichen davor genügt. */
+.st-fenster [data-art="acidbass"] .gi-kopf:has(> .gi-wahl + .gi-wahl) > .gi-name { display: none; }
+/* Den Rechner mitschneiden und aus Gesang Noten machen kann nur das Programm; Rollen, für die hier kein Platz ist, stehen gar nicht erst da. */
+.st-fenster .ks-taste:has(use:is([href="#sym-rechner"], [href="#sym-melodie"])), .st-fenster .tf-pad[data-ohne-spur], .st-fenster .gi-styx-rolle:has(> button:disabled) { display: none; }
+
+/* ── Die Klaviatur: Was das Gerät im Stück spielt, leuchtet in seiner Farbe, was die Hand hält, hell. ── */
+.st-tasten { --familie: var(--signal); flex: none; position: relative; height: clamp(84px, 14vh, 128px); margin-bottom: auto; border-radius: 12px; background: var(--tief); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.st-tasten[data-familie="trommeln"] { --familie: var(--familie-trommeln-bogen); } .st-tasten[data-familie="bass"] { --familie: var(--familie-bass-bogen); } .st-tasten[data-familie="acid"] { --familie: var(--familie-acid-bogen); } .st-tasten[data-familie="synth"] { --familie: var(--familie-synth-bogen); }
+.st-tasten[data-familie="stimme"] { --familie: var(--familie-stimme-bogen); } .st-tasten[data-familie="instrument"] { --familie: var(--familie-instrument-bogen); } .st-tasten[data-familie="uebergang"] { --familie: var(--familie-uebergang-bogen); }
+.st-tasten button { padding: 0; border: 0; cursor: pointer; }
+.st-tasten[data-art="klavier"] > button { position: absolute; top: 0; }
+.ta-weiss { left: calc(var(--platz) * 100% / var(--weisse)); width: calc(100% / var(--weisse) - 1px); height: 100%; background: var(--erhoben-hoch); border-radius: 0 0 5px 5px; } .ta-weiss:hover { background: var(--bahn); }
+.ta-schwarz { z-index: 1; left: calc(var(--platz) * 100% / var(--weisse) - 30% / var(--weisse)); width: calc(60% / var(--weisse)); height: 60%; background: var(--display); border-radius: 0 0 5px 5px; box-shadow: 0 0 0 1px var(--display); } .ta-schwarz:hover { background: #2b2b28; }
+.st-tasten button[data-spielt] { background: var(--familie); } .st-tasten button[data-gedrueckt] { background: var(--signal); } .st-tasten button:is([data-spielt], [data-gedrueckt]) > * { color: var(--auf-signal); } .st-tasten button:disabled { opacity: 0.3; cursor: default; }
+.st-tasten :is(kbd, b) { position: absolute; left: 0; right: 0; font: 500 13px/1 var(--schrift-platte); text-align: center; pointer-events: none; } .st-tasten kbd { bottom: 10px; color: var(--gedaempft); } .st-tasten b { bottom: 29px; color: var(--gedaempft); font-size: 12px; } .ta-schwarz > kbd { color: #b5b1a6; }
+/* Ein Trommelgerät hat selbst eine Reihe zum Draufhauen. Auf einem breiten Schirm genügt sie; A, S, D spielen trotzdem. */
+@media (min-width: 900px) { .st-tasten[data-eigene="true"] { visibility: hidden; height: 0; margin: 0 0 auto; } }
+.st-tasten[data-art="flaechen"] { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1px; }
+.ta-flaeche { position: relative; background: var(--erhoben); } .ta-flaeche:hover { background: var(--erhoben-hoch); } .st-tasten .ta-flaeche b { top: 50%; bottom: auto; margin-top: -16px; padding: 0 4px; font-size: 14px; line-height: 16px; } .ta-flaeche:not([data-spielt], [data-gedrueckt]) > b { color: var(--schrift); }
+@media (prefers-reduced-motion: reduce) { .studio[data-laedt] > .st-linie::before { animation: none; transform: translateX(-50%); } }
+@media (hover: none) { .st-tasten kbd { display: none; } }
+
+/* ── Schmal ── */
+@media (max-width: 1180px) { .st-laut { display: none; } }
+@media (max-width: 900px) {
+  .studio { gap: 10px; padding: 0 0 8px; }
+  .st-kopf { grid-template: 56px 54px / 52px minmax(0, 1fr) 52px; gap: 0; height: auto; margin: 0; padding: 0 8px; } .st-name { grid-area: 1 / 2; justify-content: space-between; } .st-name > h2 { min-width: 0; font-size: 27px; }
+  .st-lauf { grid-area: 2 / 1 / 3 / 4; justify-content: space-between; gap: 12px; padding: 0 4px; } .studio > .st-linie { top: 52px; }
+  /* Das Gerät behält seine Form: Man schiebt es zur Seite wie eine Karte. */
+  .st-fenster { max-height: none; margin: 0; border-radius: 0; overflow: auto hidden; overscroll-behavior-x: contain; } .st-fenster > .dock-geraet-front { width: 1130px; }
+  .st-tasten { height: 118px; margin: 0; border-radius: 0; }
+  /* Seine Klangwahl bleibt dabei stehen. */
+  .st-fenster > .dock-geraet-front { overflow: visible; } .st-fenster .geraet-kopf { position: sticky; left: 0; width: 100vw; }
+  .st-tasten[data-art="flaechen"] { display: flex; flex-wrap: wrap; } .ta-flaeche { flex: 1 0 15%; } .st-tasten:has(> :nth-child(7)):not(:has(> :nth-child(9))) > .ta-flaeche { flex-basis: 22%; } .st-tasten .ta-flaeche b { margin-top: -7px; padding: 0 1px; font-size: 11px; line-height: 14px; letter-spacing: -0.02em; } .ta-flaeche > kbd { display: none; }
+}
+@media (max-width: 900px) and (orientation: landscape) { .st-tasten { display: none; } .st-kopf { grid-template: 52px / 48px minmax(0, 1fr) auto; } .st-lauf { grid-area: 1 / 3; } }

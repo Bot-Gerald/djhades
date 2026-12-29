@@ -1,0 +1,925 @@
+{
+  "vertrag": "Nahtvertrag v1 - Testvektoren fuer die Ableitung der Naht",
+  "quelleTolS": 0.000002,
+  "hinweis": "Je Fall: Tempo, die Clips einer Flaeche (sound-relevante Felder; gain = linear, dehnung = Flaechensekunden je Quellsekunde wie `Clip.dehnung` in der Engine) und die erwarteten Naehte. Die Engine (engine/src/schnitt/naht.rs) leitet aus denselben Clips dieselben Naehte ab - in derselben Rechnung wie die Oberflaeche, in Takten und Quellsekunden (Luecke = Beginn des rechten minus Ende des linken Stuecks in Takten, gleich null; Quellsprung = Quellstelle des rechten minus Fortsetzung des linken in Sekunden, innerhalb quelleTolS). Verglichen wird nicht in Frames: Durch das Runden liegen die zwei Stuecke eines Schnitts dort manchmal um einen Frame auseinander oder uebereinander, obwohl sie nahtlos sind.",
+  "faelle": [
+    {
+      "name": "neutraler Schnitt (S/T) bei Takt 6,25",
+      "tempo": 120,
+      "clips": [
+        {
+          "id": "g",
+          "pfad": "q.wav",
+          "spur": 0,
+          "startTakt": 2,
+          "laengeTakte": 4.25,
+          "quelleStartS": 1.5,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        },
+        {
+          "id": "g2",
+          "pfad": "q.wav",
+          "spur": 0,
+          "startTakt": 6.25,
+          "laengeTakte": 3.75,
+          "quelleStartS": 10,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        }
+      ],
+      "naehte": [
+        {
+          "spur": 0,
+          "links": "g",
+          "rechts": "g2",
+          "takt": 6.25,
+          "klasse": "innen",
+          "grund": null,
+          "luecke": 0,
+          "ueberlappung": 0,
+          "quelleSprungS": 0,
+          "blende": false
+        }
+      ]
+    },
+    {
+      "name": "neutraler Schnitt, Pegel -3 dB, Einblende und Ausblende des Ursprungs an den Aussenkanten",
+      "tempo": 120,
+      "clips": [
+        {
+          "id": "g",
+          "pfad": "q.wav",
+          "spur": 0,
+          "startTakt": 2,
+          "laengeTakte": 4.25,
+          "quelleStartS": 1.5,
+          "db": -3,
+          "einblendTakte": 1,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 0.7079457843841379,
+          "dehnung": 1
+        },
+        {
+          "id": "g2",
+          "pfad": "q.wav",
+          "spur": 0,
+          "startTakt": 6.25,
+          "laengeTakte": 3.75,
+          "quelleStartS": 10,
+          "db": -3,
+          "einblendTakte": 0,
+          "ausblendTakte": 2,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 0.7079457843841379,
+          "dehnung": 1
+        }
+      ],
+      "naehte": [
+        {
+          "spur": 0,
+          "links": "g",
+          "rechts": "g2",
+          "takt": 6.25,
+          "klasse": "innen",
+          "grund": null,
+          "luecke": 0,
+          "ueberlappung": 0,
+          "quelleSprungS": 0,
+          "blende": false
+        }
+      ]
+    },
+    {
+      "name": "neutraler Schnitt mit Tempo-Angleich (Dehnung 1,033333): die Quelle laeuft gedehnt durch",
+      "tempo": 120,
+      "clips": [
+        {
+          "id": "w",
+          "pfad": "w.wav",
+          "spur": 0,
+          "startTakt": 0,
+          "laengeTakte": 3.3,
+          "quelleStartS": 0.25,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1.033333,
+          "warp": true,
+          "intervallS": 0.483871,
+          "ankerS": 0.1,
+          "schlaegeJeTakt": 4
+        },
+        {
+          "id": "w2",
+          "pfad": "w.wav",
+          "spur": 0,
+          "startTakt": 3.3,
+          "laengeTakte": 4.7,
+          "quelleStartS": 6.637099,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1.033333,
+          "warp": true,
+          "intervallS": 0.483871,
+          "ankerS": 0.1,
+          "schlaegeJeTakt": 4
+        }
+      ],
+      "naehte": [
+        {
+          "spur": 0,
+          "links": "w",
+          "rechts": "w2",
+          "takt": 3.3,
+          "klasse": "innen",
+          "grund": null,
+          "luecke": 0,
+          "ueberlappung": 0,
+          "quelleSprungS": 0,
+          "blende": false
+        }
+      ]
+    },
+    {
+      "name": "rechtes Stueck um einen Takt verschoben: Luecke",
+      "tempo": 120,
+      "clips": [
+        {
+          "id": "g",
+          "pfad": "q.wav",
+          "spur": 0,
+          "startTakt": 2,
+          "laengeTakte": 4.25,
+          "quelleStartS": 1.5,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        },
+        {
+          "id": "g2",
+          "pfad": "q.wav",
+          "spur": 0,
+          "startTakt": 7.25,
+          "laengeTakte": 3.75,
+          "quelleStartS": 10,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        }
+      ],
+      "naehte": [
+        {
+          "spur": 0,
+          "links": "g",
+          "rechts": "g2",
+          "takt": 7.25,
+          "klasse": "getrennt",
+          "grund": "luecke",
+          "luecke": 1,
+          "ueberlappung": 0,
+          "quelleSprungS": null,
+          "blende": false
+        }
+      ]
+    },
+    {
+      "name": "linkes Stueck um einen Frame (48 kHz, 1/96000 Takt) gekuerzt: Luecke von 1e-5 Takt",
+      "tempo": 120,
+      "clips": [
+        {
+          "id": "g2",
+          "pfad": "q.wav",
+          "spur": 0,
+          "startTakt": 6.25,
+          "laengeTakte": 3.75,
+          "quelleStartS": 10,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        },
+        {
+          "id": "g",
+          "pfad": "q.wav",
+          "spur": 0,
+          "startTakt": 2,
+          "laengeTakte": 4.24999,
+          "quelleStartS": 1.5,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        }
+      ],
+      "naehte": [
+        {
+          "spur": 0,
+          "links": "g",
+          "rechts": "g2",
+          "takt": 6.25,
+          "klasse": "getrennt",
+          "grund": "luecke",
+          "luecke": 0.00001,
+          "ueberlappung": 0,
+          "quelleSprungS": null,
+          "blende": false
+        }
+      ]
+    },
+    {
+      "name": "rechtes Stueck um ein Sample (48 kHz) geslippt: Quellsprung",
+      "tempo": 120,
+      "clips": [
+        {
+          "id": "g",
+          "pfad": "q.wav",
+          "spur": 0,
+          "startTakt": 2,
+          "laengeTakte": 4.25,
+          "quelleStartS": 1.5,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        },
+        {
+          "id": "g2",
+          "pfad": "q.wav",
+          "spur": 0,
+          "startTakt": 6.25,
+          "laengeTakte": 3.75,
+          "quelleStartS": 10.000021,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        }
+      ],
+      "naehte": [
+        {
+          "spur": 0,
+          "links": "g",
+          "rechts": "g2",
+          "takt": 6.25,
+          "klasse": "getrennt",
+          "grund": "quelle",
+          "luecke": 0,
+          "ueberlappung": 0,
+          "quelleSprungS": 0.000021,
+          "blende": false
+        }
+      ]
+    },
+    {
+      "name": "rechtes Stueck um eine halbe Sekunde geslippt",
+      "tempo": 120,
+      "clips": [
+        {
+          "id": "g",
+          "pfad": "q.wav",
+          "spur": 0,
+          "startTakt": 2,
+          "laengeTakte": 4.25,
+          "quelleStartS": 1.5,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        },
+        {
+          "id": "g2",
+          "pfad": "q.wav",
+          "spur": 0,
+          "startTakt": 6.25,
+          "laengeTakte": 3.75,
+          "quelleStartS": 10.5,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        }
+      ],
+      "naehte": [
+        {
+          "spur": 0,
+          "links": "g",
+          "rechts": "g2",
+          "takt": 6.25,
+          "klasse": "getrennt",
+          "grund": "quelle",
+          "luecke": 0,
+          "ueberlappung": 0,
+          "quelleSprungS": 0.5,
+          "blende": false
+        }
+      ]
+    },
+    {
+      "name": "rechtes Stueck aus einer anderen Datei",
+      "tempo": 120,
+      "clips": [
+        {
+          "id": "g",
+          "pfad": "q.wav",
+          "spur": 0,
+          "startTakt": 2,
+          "laengeTakte": 4.25,
+          "quelleStartS": 1.5,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        },
+        {
+          "id": "g2",
+          "pfad": "andere.wav",
+          "spur": 0,
+          "startTakt": 6.25,
+          "laengeTakte": 3.75,
+          "quelleStartS": 10,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        }
+      ],
+      "naehte": [
+        {
+          "spur": 0,
+          "links": "g",
+          "rechts": "g2",
+          "takt": 6.25,
+          "klasse": "getrennt",
+          "grund": "quelle",
+          "luecke": 0,
+          "ueberlappung": 0,
+          "quelleSprungS": null,
+          "blende": false
+        }
+      ]
+    },
+    {
+      "name": "rechtes Stueck mit anderem Pegel (-6 dB gegen 0 dB)",
+      "tempo": 120,
+      "clips": [
+        {
+          "id": "g",
+          "pfad": "q.wav",
+          "spur": 0,
+          "startTakt": 2,
+          "laengeTakte": 4.25,
+          "quelleStartS": 1.5,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        },
+        {
+          "id": "g2",
+          "pfad": "q.wav",
+          "spur": 0,
+          "startTakt": 6.25,
+          "laengeTakte": 3.75,
+          "quelleStartS": 10,
+          "db": -6,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 0.5011872336272722,
+          "dehnung": 1
+        }
+      ],
+      "naehte": [
+        {
+          "spur": 0,
+          "links": "g",
+          "rechts": "g2",
+          "takt": 6.25,
+          "klasse": "getrennt",
+          "grund": "behandlung",
+          "luecke": 0,
+          "ueberlappung": 0,
+          "quelleSprungS": 0,
+          "blende": false
+        }
+      ]
+    },
+    {
+      "name": "rechtes Stueck mit umgekehrter Polaritaet",
+      "tempo": 120,
+      "clips": [
+        {
+          "id": "g",
+          "pfad": "q.wav",
+          "spur": 0,
+          "startTakt": 2,
+          "laengeTakte": 4.25,
+          "quelleStartS": 1.5,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        },
+        {
+          "id": "g2",
+          "pfad": "q.wav",
+          "spur": 0,
+          "startTakt": 6.25,
+          "laengeTakte": 3.75,
+          "quelleStartS": 10,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": true,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        }
+      ],
+      "naehte": [
+        {
+          "spur": 0,
+          "links": "g",
+          "rechts": "g2",
+          "takt": 6.25,
+          "klasse": "getrennt",
+          "grund": "behandlung",
+          "luecke": 0,
+          "ueberlappung": 0,
+          "quelleSprungS": 0,
+          "blende": false
+        }
+      ]
+    },
+    {
+      "name": "rechtes Stueck mit anderer Zeitlage (2 ms)",
+      "tempo": 120,
+      "clips": [
+        {
+          "id": "g",
+          "pfad": "q.wav",
+          "spur": 0,
+          "startTakt": 2,
+          "laengeTakte": 4.25,
+          "quelleStartS": 1.5,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        },
+        {
+          "id": "g2",
+          "pfad": "q.wav",
+          "spur": 0,
+          "startTakt": 6.25,
+          "laengeTakte": 3.75,
+          "quelleStartS": 10,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 2,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        }
+      ],
+      "naehte": [
+        {
+          "spur": 0,
+          "links": "g",
+          "rechts": "g2",
+          "takt": 6.25,
+          "klasse": "getrennt",
+          "grund": "behandlung",
+          "luecke": 0,
+          "ueberlappung": 0,
+          "quelleSprungS": 0,
+          "blende": false
+        }
+      ]
+    },
+    {
+      "name": "rechtes Stueck mit anderer Tonhoehe (+1 Halbton)",
+      "tempo": 120,
+      "clips": [
+        {
+          "id": "g",
+          "pfad": "q.wav",
+          "spur": 0,
+          "startTakt": 2,
+          "laengeTakte": 4.25,
+          "quelleStartS": 1.5,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        },
+        {
+          "id": "g2",
+          "pfad": "q.wav",
+          "spur": 0,
+          "startTakt": 6.25,
+          "laengeTakte": 3.75,
+          "quelleStartS": 10,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 1,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        }
+      ],
+      "naehte": [
+        {
+          "spur": 0,
+          "links": "g",
+          "rechts": "g2",
+          "takt": 6.25,
+          "klasse": "getrennt",
+          "grund": "behandlung",
+          "luecke": 0,
+          "ueberlappung": 0,
+          "quelleSprungS": 0,
+          "blende": false
+        }
+      ]
+    },
+    {
+      "name": "linkes Stueck 0,5 Takt in das rechte hinein verlaengert: Crossfade",
+      "tempo": 120,
+      "clips": [
+        {
+          "id": "g2",
+          "pfad": "q.wav",
+          "spur": 0,
+          "startTakt": 6.25,
+          "laengeTakte": 3.75,
+          "quelleStartS": 10,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        },
+        {
+          "id": "g",
+          "pfad": "q.wav",
+          "spur": 0,
+          "startTakt": 2,
+          "laengeTakte": 4.75,
+          "quelleStartS": 1.5,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0.25,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        }
+      ],
+      "naehte": [
+        {
+          "spur": 0,
+          "links": "g",
+          "rechts": "g2",
+          "takt": 6.25,
+          "klasse": "crossfade",
+          "grund": null,
+          "luecke": -0.5,
+          "ueberlappung": 0.5,
+          "quelleSprungS": null,
+          "blende": false
+        }
+      ]
+    },
+    {
+      "name": "innere Naht mit von Hand gesetzter Ausblende des linken Stuecks: bleibt innen, Blende gemeldet",
+      "tempo": 120,
+      "clips": [
+        {
+          "id": "g2",
+          "pfad": "q.wav",
+          "spur": 0,
+          "startTakt": 6.25,
+          "laengeTakte": 3.75,
+          "quelleStartS": 10,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        },
+        {
+          "id": "g",
+          "pfad": "q.wav",
+          "spur": 0,
+          "startTakt": 2,
+          "laengeTakte": 4.25,
+          "quelleStartS": 1.5,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0.5,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        }
+      ],
+      "naehte": [
+        {
+          "spur": 0,
+          "links": "g",
+          "rechts": "g2",
+          "takt": 6.25,
+          "klasse": "innen",
+          "grund": null,
+          "luecke": 0,
+          "ueberlappung": 0,
+          "quelleSprungS": 0,
+          "blende": true
+        }
+      ]
+    },
+    {
+      "name": "drei Stuecke, das mittlere geloescht: die zwei Nachbarn haben eine Luecke",
+      "tempo": 120,
+      "clips": [
+        {
+          "id": "g",
+          "pfad": "q.wav",
+          "spur": 0,
+          "startTakt": 2,
+          "laengeTakte": 4.25,
+          "quelleStartS": 1.5,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        },
+        {
+          "id": "g3",
+          "pfad": "q.wav",
+          "spur": 0,
+          "startTakt": 8,
+          "laengeTakte": 2,
+          "quelleStartS": 13.5,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        }
+      ],
+      "naehte": [
+        {
+          "spur": 0,
+          "links": "g",
+          "rechts": "g3",
+          "takt": 8,
+          "klasse": "getrennt",
+          "grund": "luecke",
+          "luecke": 1.75,
+          "ueberlappung": 0,
+          "quelleSprungS": null,
+          "blende": false
+        }
+      ]
+    },
+    {
+      "name": "S/T ueber zwei Spuren zugleich (Wirkbereich alle): je Spur eine innere Naht",
+      "tempo": 120,
+      "clips": [
+        {
+          "id": "c0",
+          "pfad": "q0.wav",
+          "spur": 0,
+          "startTakt": 0,
+          "laengeTakte": 4.5,
+          "quelleStartS": 0,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        },
+        {
+          "id": "p0",
+          "pfad": "q0.wav",
+          "spur": 0,
+          "startTakt": 4.5,
+          "laengeTakte": 3.5,
+          "quelleStartS": 9,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        },
+        {
+          "id": "c1",
+          "pfad": "q1.wav",
+          "spur": 1,
+          "startTakt": 0,
+          "laengeTakte": 4.5,
+          "quelleStartS": 1,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        },
+        {
+          "id": "p1",
+          "pfad": "q1.wav",
+          "spur": 1,
+          "startTakt": 4.5,
+          "laengeTakte": 3.5,
+          "quelleStartS": 10,
+          "db": 0,
+          "einblendTakte": 0,
+          "ausblendTakte": 0,
+          "polaritaet": false,
+          "versatzMs": 0,
+          "tonhoeheHalbtoene": 0,
+          "tonhoeheModus": "geschwindigkeit",
+          "gain": 1,
+          "dehnung": 1
+        }
+      ],
+      "naehte": [
+        {
+          "spur": 0,
+          "links": "c0",
+          "rechts": "p0",
+          "takt": 4.5,
+          "klasse": "innen",
+          "grund": null,
+          "luecke": 0,
+          "ueberlappung": 0,
+          "quelleSprungS": 0,
+          "blende": false
+        },
+        {
+          "spur": 1,
+          "links": "c1",
+          "rechts": "p1",
+          "takt": 4.5,
+          "klasse": "innen",
+          "grund": null,
+          "luecke": 0,
+          "ueberlappung": 0,
+          "quelleSprungS": 0,
+          "blende": false
+        }
+      ]
+    }
+  ]
+}

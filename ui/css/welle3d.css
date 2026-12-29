@@ -1,0 +1,367 @@
+/* Die 3D-Ansicht eines Decks — nur, was auf dieser Seite gilt.
+
+   Farbtoken, Thema und die Grundregeln für Knöpfe und Felder stehen in index.css; die Seite
+   lädt sie mit. */
+
+:root {
+  /* Das gewählte Ziel in Bühne und Zeitachse, gelesen vom Einstieg wie die Display-Farben;
+     auf dem dunklen --display rund 17:1 (im hellen Erscheinungsbild umgekehrt wie sie).
+     Neutral hell und überall gestrichelt (Bühne, Zeitachse), mit einer Raute oben in der
+     Zeitachse. */
+  --w3-ziel: #e6edf3;
+}
+
+/* Das helle Erscheinungsbild von Bühne und Zeitachse: die Display-Farben des hellen Themas
+   (index.css: --display #12171d, --wf-rand #3d444d, Schrift wie im dunklen) mit umgekehrter
+   Helligkeit — Papier statt Schacht, Tinte statt Licht. Nur unter .w3-haupt: Der Einstieg
+   liest die Farben an :root und bekommt dort weiter die des dunklen Displays. */
+:root[data-thema="hell"] .w3-haupt {
+  --display: #ededeb;
+  --wf-rand: #c1bfba;
+  --wf-schrift: #2f2b21;
+  --wf-gedaempft: #737067;
+  --wf-kante: #999790;
+}
+
+html,
+body.w3-seite {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--grund);
+}
+
+/* Hebt das `padding-bottom` aus index.css auf: Diese Seite rollt nie, sie füllt das Fenster. */
+body.w3-seite {
+  padding: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+/* ── Kopfleiste ──────────────────────────────────────────────────────────
+   Zwei Gruppen in einer Zeile; passt es nicht, bricht sie zwischen den Gruppen. Der Titel
+   schrumpft zuerst. */
+
+.w3-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s4);
+  min-height: 44px;
+  padding: var(--s1) var(--s3);
+  background: var(--karte);
+  border-bottom: 1px solid var(--rand);
+  font-size: var(--t-m);
+  line-height: 1.3;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.w3-gruppe {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+/* 22rem ist, was die Info ohne Titel braucht (Symbol, Deck, Stelle, Zeit, Tempo, Tonart: rund 350 px). Kleiner gäbe
+   sie in der Zeile nach und liefe unter die Knöpfe. */
+.w3-info {
+  flex: 1 1 22rem;
+}
+
+.w3-bedienung {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.w3-symbol {
+  display: grid;
+  place-items: center;
+  color: var(--signal);
+}
+
+.w3-deck {
+  flex: none;
+  font-weight: 700;
+}
+
+.w3-titel {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.w3-zahl {
+  flex: none;
+  font-family: var(--zahl);
+  font-size: var(--t-s);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Die Stelle im Raster („T 7.3“, Takt.Schlag) steht vorn in der Kopfleiste und kräftig in --live (Bernstein heißt
+   „läuft“, wie der Kopf; im Hellthema das dunkle Bernstein mit 6,92:1): Ein DJ zählt Takte, nicht Sekunden. Ohne
+   Raster ist sie leer und nimmt keinen Platz. */
+.w3-stelle {
+  min-width: 4.6em;
+  color: var(--live);
+  font-weight: 700;
+}
+
+.w3-stelle:empty {
+  display: none;
+}
+
+.w3-kopf button {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 1px var(--s2);
+  border: 1px solid var(--rand-stark);
+  border-radius: var(--radius-xs);
+  background: var(--erhoben);
+  color: var(--schrift);
+  font: inherit;
+  font-size: var(--t-s);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.w3-kopf button:hover {
+  background: var(--erhoben-hoch);
+}
+
+/* Gedrückt heisst: Fläche, Kante und Schrift in --signal — nicht die Farbe allein. */
+.w3-kopf button[aria-pressed="true"] {
+  border-color: var(--signal);
+  background: color-mix(in srgb, var(--signal) 18%, var(--erhoben));
+  color: var(--signal);
+}
+
+/* Gesperrt muss gesperrt aussehen; der Grund steht im Knopf und in der Satzzeile. */
+.w3-kopf button[aria-disabled="true"] {
+  border-color: var(--rand);
+  background: var(--erhoben);
+  color: var(--gedaempft);
+  cursor: not-allowed;
+}
+
+.w3-kopf button:focus-visible,
+.w3-kopf select:focus-visible {
+  outline: var(--fokus);
+  outline-offset: var(--fokus-abstand);
+}
+
+/* Die Knöpfe eines Segments stehen Kante an Kante. */
+.w3-segment {
+  display: inline-flex;
+}
+
+.w3-segment button + button {
+  margin-left: -1px;
+}
+
+.w3-segment button:not(:first-child) {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.w3-segment button:not(:last-child) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* Die Stile: zwei Segmente nebeneinander — mit Zeitstrahl, und am Kopf —, ein kleiner Spalt trennt sie. */
+.w3-stile {
+  display: inline-flex;
+  gap: var(--s1);
+}
+
+.w3-spanne {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+}
+
+#welle3d-spanne {
+  min-width: 5.5em;
+  font-family: var(--zahl);
+  font-size: var(--t-s);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.w3-boden {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  color: var(--gedaempft);
+  font-size: var(--t-s);
+  white-space: nowrap;
+}
+
+/* index.css gibt jedem Auswahlfeld die volle Breite und 32 px Höhe; hier ist es ein Knopf
+   unter Knöpfen. Links und rechts bleibt der Innenabstand von dort (Platz für den Pfeil). */
+.w3-boden select {
+  width: auto;
+  min-height: 24px;
+  padding-top: 1px;
+  padding-bottom: 1px;
+  font-size: var(--t-s);
+}
+
+/* Die eine Sperre (welle3d.js, zeigeKnoepfe): In den Ansichten ohne Zeitstrahl gilt die Spanne nicht, in der Kugel auch
+   der Boden. Gesperrt sieht auch hier gesperrt aus — der Boden wie ein gesperrtes Feld in index.css, die Zahl der Spanne
+   so blass wie ihre gesperrten Knöpfe (die Knöpfe nach der Regel für aria-disabled oben). */
+.w3-boden select[aria-disabled="true"] {
+  opacity: var(--gesperrt);
+  cursor: not-allowed;
+}
+
+.w3-spanne:has(button[aria-disabled="true"]) #welle3d-spanne {
+  color: var(--gedaempft);
+}
+
+/* Der Springen-Knopf trägt den Plan als Text; ein langer Satz wird gekürzt, ganz steht er in der
+   Satzzeile. Geschärft (das zweite Enter springt im Lauf) trägt er die Kante von --live. */
+#welle3d-springen {
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#welle3d-springen[aria-pressed="true"] {
+  border-color: var(--live);
+  background: color-mix(in srgb, var(--live) 18%, var(--erhoben));
+  color: var(--live);
+}
+
+/* Der Ladeanteil steht in der Satzzeile rechts, vor dem Satz zum Raster (die Satzzeile verteilt sonst links/rechts). */
+#welle3d-laden {
+  margin-left: auto;
+  color: var(--gedaempft);
+  font-size: var(--t-xs);
+}
+
+/* ── Hauptraster: Bühne, Zeitachse, Satzzeile ────────────────────────────
+   `main` hat in index.css ein Spaltenraster für das Pult (auto-fit, Abstände, align-items:
+   start). Hier gibt es genau eine Spalte und keinen Abstand. */
+
+.w3-haupt {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 96px 24px;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0;
+  align-items: stretch;
+  min-height: 0;
+  padding: 0;
+}
+
+/* Der Griff der Bühne ist das div, nicht ein Canvas: Beide Canvas sind durchlässig, Zug, Fokus
+   und ARIA hängen am div. */
+/* Die Trennlinie zur Zeitachse sitzt als Unterkante hier: So behält die Zeitachse ihre vollen 96 px, und ihre
+   Zeilen (Lineal 18, Übersicht 52, Marken 16, Ladestreifen 4) stehen auf dem ganzen Pixel. */
+.w3-buehne {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--display);
+  border-bottom: 1px solid var(--wf-rand);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.w3-buehne:focus-visible {
+  outline: var(--fokus);
+  outline-offset: -2px;
+}
+
+.w3-buehne canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Die Ansicht „Schichten“ zeichnet in ihren eigenen, deckenden Canvas (welle3d-schichten-gl.js) über dem der anderen
+   Stile; unsichtbar, solange ein anderer Stil gilt — umgeschaltet über `data-stil`, das der Einstieg beim Wechsel sofort
+   setzt. `visibility` statt `display`: Die Ebene des Canvas bleibt bestehen, ein Wechsel legt nichts neu an. */
+.w3-haupt:not([data-stil="schichten"]) #welle3d-schichten {
+  visibility: hidden;
+}
+
+.w3-meldung {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: min(40rem, calc(100% - 2 * var(--s5)));
+  margin: 0;
+  padding: var(--s2) var(--s4);
+  border: 1px solid var(--wf-rand);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--display) 85%, transparent);
+  color: var(--wf-schrift);
+  font-size: var(--t-m);
+  line-height: 1.4;
+  text-align: center;
+  pointer-events: none;
+}
+
+.w3-zeitachse {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--display);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.w3-zeitachse:focus-visible {
+  outline: var(--fokus);
+  outline-offset: -2px;
+}
+
+#welle3d-achse {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+
+.w3-satz {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  min-width: 0;
+  padding: 0 var(--s3);
+  overflow: hidden;
+  background: var(--karte);
+  border-top: 1px solid var(--rand);
+  color: var(--gedaempft);
+  font-size: var(--t-xs);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.w3-satz > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.w3-satz > span:first-child {
+  color: var(--schrift);
+}

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A/B-Vorschau · DJ HADES</title>
+  <!-- Vor allem anderen: Spricht die Oberfläche englisch, muss das vor dem ersten Wort feststehen. -->
+  <script src="js/sprache.js"></script>
+  <link rel="icon" href="bild/hades.ico">
+  <link rel="stylesheet" href="/css/vorschau.css">
+</head>
+<body>
+  <main>
+    <header><a href="/#pult">Zum Pult</a><h1>A/B-Vorschau</h1></header>
+    <p id="stand" role="status">Vorschau wird geladen.</p>
+    <p id="bereich"></p>
+    <p id="signalweg"></p>
+    <section aria-label="Gemeinsame Wiedergabe">
+      <div class="wahl"><button type="button" id="waehle-a" aria-pressed="true">A · Referenz</button><button type="button" id="waehle-b" aria-pressed="false">B · Kandidat</button><button type="button" id="anfang">Zum Anfang</button></div>
+      <p>Beim Wechsel bleibt die Position erhalten. Ein Player für beide Seiten, gemeinsamer Lautstärkeregler.</p>
+      <audio id="audio" controls preload="none"></audio>
+    </section>
+    <div id="seiten" class="seiten"></div>
+    <section id="review" hidden>
+      <h2>Reviewfrage</h2><p id="frage"></p><p id="umfang"></p>
+      <p id="befund"></p>
+      <form id="bewertung-form"><label for="bewertung">Dein Hörurteil (getrennt vom Messbefund)</label><textarea id="bewertung" maxlength="2000" rows="3" required></textarea><button type="submit">Hörurteil im Projekt speichern</button></form>
+      <p id="review-stand" role="status"></p>
+    </section>
+    <p>Messwerte sind keine Hörabnahme. RMS-Abgleich ist keine LUFS-Normalisierung. Die Spektrumsansicht zeigt die Mitte von links und rechts.</p>
+  </main>
+  <script id="hades-token" type="application/json">"%HADES_TOKEN%"</script>
+  <!-- Zuerst, was dem Browser fehlen kann, und die Tasten des Macs; Module laufen in dieser Folge. -->
+  <script type="module" src="/js/leerlauf-ersatz.js"></script>
+  <script type="module" src="/js/tasten-system.js"></script>
+  <script type="module" src="/js/vorschau.js"></script>
+</body>
+</html>

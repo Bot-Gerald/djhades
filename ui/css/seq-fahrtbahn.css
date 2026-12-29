@@ -1,0 +1,128 @@
+/* Die Fahrtenbahn: oben die offene Bahn beim Namen, links alle Fahrten des Musters, rechts eine große Bahn mit ihrer Skala
+   daneben. Beschriftung ist gedruckt, die Bahn ist Glas wie an den Geräten, in beiden Themen dunkel (`--fg-*`): die Kurve in der
+   Farbe der Spur, der gemessene Klang in Knochen, Bernstein nur für „jetzt“. */
+.fahrten {
+  --fa-linie: var(--signal);
+  --fa-jetzt: var(--live);
+  --fa-leise: #8b887f;
+  --fa-gitter: rgba(222, 216, 200, 0.13);
+  --fg-grund: var(--display);
+  --fg-klang: var(--display-signal);
+  --fg-jetzt: var(--display-live);
+  --fg-leise: #8b887f;
+  --fg-gitter: rgba(222, 216, 200, 0.13);
+  --fg-gitter-fein: rgba(222, 216, 200, 0.055);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--platte);
+  font-family: var(--schrift-platte);
+  font-size: var(--t-s);
+}
+:root[data-thema="hell"] .fahrten { --fa-leise: #5b574d; --fa-gitter: rgba(40, 36, 28, 0.17); }
+.fahrten[data-dock="true"] { height: 100%; }
+/* Unter den Noten steht nur, was die Spur dieser Noten fährt. */
+.seq-rolle-fahrten { flex: 2 1 0; min-height: 96px; }
+.fahrten [hidden] { display: none; }
+.fahrten b { font-weight: 400; }
+.fahrten :focus-visible { outline: var(--fokus); outline-offset: -1px; }
+
+.fahrten button { font: inherit; color: var(--gedaempft); cursor: pointer; }
+.fahrten button.fahrt-knopf { display: grid; place-items: center; flex: none; width: 24px; min-width: 0; height: 22px; min-height: 0; padding: 0; border: 0; border-radius: var(--radius-xs); background: none; }
+.fahrten button.fahrt-knopf:hover { background: var(--taste); color: var(--schrift); }
+.fahrten button.fahrt-knopf[aria-pressed="true"] { color: var(--fahrt-farbe); }
+.fahrten-zeichen { display: grid; place-items: center; flex: none; width: 16px; height: 16px; color: var(--fahrt-farbe); }
+/* Die Lampe: gefüllt fährt der Regler, leer ruht seine Fahrt. */
+.fahrt-lampe::before { content: ''; width: 9px; height: 9px; box-sizing: border-box; border: 1.5px solid var(--fa-leise); border-radius: var(--radius-xs); }
+.fahrt-lampe[aria-pressed="true"]::before { border-color: var(--fahrt-farbe); background: var(--fahrt-farbe); }
+
+/* ── Kopf: Spur, Regler, Wert ── */
+.fahrten-oben { flex: none; display: flex; height: 28px; border-bottom: 1px solid var(--fuge); }
+.fahrten-wer { flex: none; display: flex; align-items: center; gap: 8px; box-sizing: border-box; min-width: 0; max-width: 40%; padding: 0 12px 0 10px; box-shadow: inset 2px 0 0 var(--fahrt-farbe, transparent); }
+.fahrten[data-dock="true"][data-leer="false"] .fahrten-wer { width: var(--fa-liste); }
+.fahrten-was { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 8px; }
+.fahrten-spurname, .fahrten-regler { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-m); color: var(--schrift); }
+.fahrten-was[data-an="false"] :is(.fahrten-regler, .fahrten-wert) { color: var(--fa-leise); }
+.fahrten-wert { flex: none; min-width: 58px; margin-left: 4px; font-size: var(--t-m); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--schrift); }
+.fahrten[data-lauf="true"] .fahrten-was[data-an="true"] .fahrten-wert { color: var(--fa-jetzt); }
+.fahrten-stelle { flex: none; min-width: 60px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--fa-leise); }
+.fahrten[data-wahl="true"] :is(.fahrten-wert, .fahrten-stelle) { display: none; }
+.fahrten-taten, .fahrten-tasten, .fahrten-ziele { display: flex; align-items: center; gap: 1px; }
+.fahrten button.fahrten-stueck { flex: 0 1 auto; display: flex; align-items: center; gap: 6px; min-width: 0; height: 22px; min-height: 0; padding: 0 7px; border: 0; border-radius: var(--radius-xs); background: var(--taste); color: var(--schrift); white-space: nowrap; }
+.fahrten button.fahrten-stueck:hover { background: var(--taste-hell); }
+.fahrten-stueck > span { overflow: hidden; text-overflow: ellipsis; }
+.fahrten-schnell { flex: none; display: flex; align-items: center; margin-left: auto; }
+.fahrten-schnellwort { margin-right: 6px; color: var(--fa-leise); }
+.fahrten button.fahrt-knopf[data-offen="true"] { background: var(--taste-an); color: var(--taste-schrift); }
+.fahrten-schnell > .fahrt-knopf .sym { transition: rotate 120ms; }
+.fahrten-schnell > .fahrt-knopf[aria-expanded="true"] .sym { rotate: 45deg; }
+.fahrten button.fahrt-ziel { width: 22px; min-width: 0; height: 20px; min-height: 0; padding: 0; border: 0; border-radius: var(--radius-xs); background: var(--taste-hell); color: var(--schrift); font-variant-numeric: tabular-nums; }
+.fahrten button.fahrt-ziel:hover:not(:disabled) { background: var(--taste-an); color: var(--taste-schrift); }
+.fahrten button.fahrt-ziel:disabled { opacity: var(--gesperrt); cursor: default; }
+
+/* ── Liste: alle Fahrten des Musters ── */
+.fahrten-mitte { flex: 1; display: flex; min-width: 0; min-height: 0; }
+.fahrten-spalte { flex: none; display: flex; flex-direction: column; box-sizing: border-box; width: var(--fa-liste); min-height: 0; border-right: 1px solid var(--fuge); }
+.fahrten[data-leer="true"] .fahrten-spalte { display: none; }
+.fahrten-liste { flex: 0 1 auto; min-height: 0; overflow: hidden auto; scrollbar-width: thin; }
+.fahrt-zeile { display: flex; align-items: center; height: 30px; padding-right: 4px; box-shadow: inset 2px 0 0 var(--fahrt-farbe), inset 0 -1px 0 var(--fuge); }
+.fahrt-zeile:hover { background-color: var(--taste); }
+.fahrt-zeile[data-offen="true"] { background-color: var(--taste-hell); }
+.fahrten button.fahrt-oeffner { flex: 1; display: grid; grid-template-columns: 16px minmax(0, 1fr) 64px 54px; align-items: center; gap: 8px; min-width: 0; height: 30px; min-height: 0; padding: 0 2px 0 10px; border: 0; border-radius: 0; background: none; text-align: left; }
+.fahrt-namen { display: grid; min-width: 0; line-height: 13px; }
+.fahrt-name, .fahrt-spur { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fahrt-name { color: var(--schrift); }
+.fahrt-spur { font-size: var(--t-xs); line-height: 11px; color: var(--fa-leise); }
+.fahrt-minifeld { position: relative; width: 64px; height: 20px; overflow: hidden; border-radius: var(--radius-xs); background: var(--fg-grund); }
+.fahrt-mini { display: block; color: var(--fahrt-schein); }
+.fahrt-minikopf { position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--fg-jetzt); will-change: transform; }
+.fahrt-wert { overflow: hidden; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--schrift); }
+.fahrt-zeile[data-an="false"] :is(.fahrt-name, .fahrt-wert) { color: var(--fa-leise); }
+.fahrten button.fahrten-dazu { flex: none; display: flex; align-items: center; gap: 8px; min-width: 0; height: 28px; min-height: 0; padding: 0 10px; border: 0; border-radius: 0; background: none; text-align: left; white-space: nowrap; }
+.fahrten button.fahrten-dazu:hover:not(:disabled) { background: var(--taste); color: var(--schrift); }
+.fahrten button.fahrten-dazu[aria-expanded="true"] { background: var(--taste-hell); color: var(--schrift); }
+.fahrten-dazuname { overflow: hidden; text-overflow: ellipsis; color: var(--fa-leise); }
+
+/* ── Die offene Bahn ── */
+.fahrten-feld { position: relative; flex: 1; display: grid; grid-template: minmax(0, 1fr) / var(--fa-skala) minmax(0, 1fr); min-width: 0; min-height: 0; }
+.fahrten[data-dock="true"] .fahrten-feld { grid-template-rows: 18px minmax(0, 1fr); padding-right: 8px; }
+.fahrten-lineal { grid-column: 2; display: block; }
+.fahrten-skala { grid-column: 1; display: block; }
+.fahrt-flaeche { grid-column: 2; position: relative; min-width: 0; min-height: 0; overflow: hidden; border-radius: var(--radius-xs); background: var(--fg-grund); color: var(--fahrt-schein); outline: 0; cursor: crosshair; touch-action: none; -webkit-user-select: none; user-select: none; }
+.fahrt-flaeche[data-zeiger="punkt"] { cursor: grab; }
+.fahrt-flaeche[data-zieht="punkt"] { cursor: grabbing; }
+.fahrt-flaeche[data-zeiger="mitte"] { cursor: pointer; }
+.fahrt-bild, .fahrt-klang, .fahrt-voraus { position: absolute; left: 0; top: 0; display: block; }
+.fahrt-klang, .fahrt-voraus { width: 100%; height: 100%; }
+.fahrt-durchgang { position: absolute; right: 6px; top: 4px; font-size: var(--t-xs); color: var(--fg-leise); pointer-events: none; }
+.fahrt-durchgang[hidden] { display: none; }
+.fahrt-nadel { position: absolute; left: -7px; top: -1px; width: 14px; height: 2px; background: var(--fg-jetzt); pointer-events: none; will-change: transform; }
+.fahrten-kopf { position: absolute; left: var(--fa-skala); top: 0; bottom: 0; width: 1.5px; margin-left: -0.75px; background: var(--fg-jetzt); pointer-events: none; will-change: transform; z-index: 1; }
+.fahrten[data-dock="true"] .fahrten-kopf { top: 9px; }
+/* Das Schild am Zeiger ist ein Bild (`zeigerschild` in leichte-anzeige.js); seine Größe steht auch in seq-fahrtbahn.js. */
+.fahrt-blase { position: absolute; left: 0; top: 0; width: 340px; height: 22px; pointer-events: none; z-index: 3; will-change: transform; }
+
+/* ── Alle Regler der Spur, am Platz der Bahn ── */
+.fahrten-wahl { flex: 1; min-width: 0; min-height: 0; overflow: hidden auto; padding: 8px; scrollbar-width: thin; }
+/* Die Gruppen des Geräts und je Effekt eine fließen in Spalten; was breit ist, steht in Zeilen über die ganze Fläche. */
+.fahrt-spalten { columns: 170px; column-gap: 12px; }
+.fahrt-block { break-inside: avoid; padding-bottom: 10px; }
+.fahrt-block[data-breit] { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); grid-auto-rows: 24px; gap: 1px 4px; }
+.fahrt-gruppe { display: flex; align-items: center; gap: 8px; grid-column: 1 / -1; height: 24px; padding: 0 6px; border-bottom: 1px solid var(--fuge); font-weight: 600; color: var(--schrift); }
+.fahrt-gruppe > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Steht das Zeichen an der Überschrift, rücken die Wörter darunter auf ihre Kante; ein Zeichen davor heißt: fährt schon. */
+.fahrt-spalten button.fahrt-regler { width: 100%; }
+.fahrt-gruppe:has(> .sym) ~ button.fahrt-regler:not(:has(> .sym)) { padding-left: 28px; }
+.fahrten button.fahrt-regler { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 0; height: 24px; padding: 0 6px; border: 0; border-radius: var(--radius-xs); background: none; text-align: left; white-space: nowrap; }
+.fahrten button.fahrt-regler > span { overflow: hidden; text-overflow: ellipsis; }
+/* Der Strich unter dem Wort ist die Stellung des Reglers, so weit wie sein Knopf gedreht ist. */
+.fahrten button.fahrt-regler { position: relative; }
+.fahrten button.fahrt-regler[style]::after { content: ''; position: absolute; left: 6px; right: 6px; bottom: 1px; height: 1.5px; background: linear-gradient(var(--fahrt-farbe), var(--fahrt-farbe)) 0 0 / calc(var(--stellung) * 100%) 100% no-repeat, var(--fa-gitter); }
+/* Der Name behält seinen Platz, ein langer Wert gibt nach. */
+.fahrten button.fahrt-regler > span { flex: 0 0 auto; max-width: 66%; }
+.fahrten button.fahrt-regler > .fahrt-heute { flex: 0 1 auto; min-width: 0; max-width: none; margin-left: auto; font-size: var(--t-xs); font-variant-numeric: tabular-nums; color: var(--fa-leise); }
+.fahrten button.fahrt-regler:hover { background: var(--taste); color: var(--schrift); }
+.fahrten button.fahrt-regler[aria-pressed="true"] { color: var(--fahrt-farbe); }
+@media (prefers-reduced-motion: reduce) { .fahrten-schnell > .fahrt-knopf .sym { transition: none; } }
+.fahrten-schnell > .fahrten-schnellwort { max-width: 150px; margin-left: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

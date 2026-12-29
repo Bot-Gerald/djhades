@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="de" data-welle3d>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3D — DJ HADES</title>
+  <!-- Vor allem anderen: Spricht die Oberfläche englisch, muss das vor dem ersten Wort feststehen. -->
+  <script src="js/sprache.js"></script>
+  <link rel="icon" href="bild/hades.ico">
+
+  <!-- Die 3D-Ansicht eines Decks: eine eigene Seite in einem eigenen Fenster, ausgeliefert
+       über liefere_html wie das Pult und die Schnittseite. -->
+  <link rel="stylesheet" href="css/index.css">
+  <link rel="stylesheet" href="css/welle3d.css">
+
+  <!-- Das Erscheinungsbild muss vor dem ersten Bild stehen — Wort für Wort das Skript der
+       Schnittseite und des Pults, derselbe Schlüssel. -->
+  <script nonce="%HADES_NONCE%">
+    try {
+      if (localStorage.getItem('hades-thema') === 'hell') {
+        document.documentElement.dataset.thema = 'hell';
+      }
+    } catch { /* privater Modus — dann dunkel, die Vorgabe */ }
+  </script>
+
+  <!-- Das Sitzungstoken, in derselben Form wie im Pult: websocket.js liest es über die
+       Kennung dieses Elements und JSON.parse. -->
+  <script id="hades-token" type="application/json">"%HADES_TOKEN%"</script>
+</head>
+<body class="w3-seite">
+<header id="welle3d-kopf" class="w3-kopf">
+  <div class="w3-gruppe w3-info">
+    <span id="welle3d-symbol" class="w3-symbol" data-sym="landschaft" aria-hidden="true"></span>
+    <strong id="welle3d-deck" class="w3-deck">A</strong>
+    <span id="welle3d-titel" class="w3-titel"></span>
+    <!-- Laufende Zeit und Tempo ändern sich von selbst: Ein <output> ist für den Screenreader ein Status, der jede
+         Änderung höflich ansagt — hier also jede Sekunde. aria-live="off" wie die Restzeit im Pult; angesagt wird nur,
+         was jemand tut (Satzzeile). -->
+    <output id="welle3d-stelle" class="w3-zahl w3-stelle" aria-live="off"></output>
+    <output id="welle3d-zeit" class="w3-zahl" aria-live="off"></output>
+    <output id="welle3d-bpm" class="w3-zahl" aria-live="off"></output>
+    <output id="welle3d-tonart" class="w3-zahl"></output>
+  </div>
+  <div class="w3-gruppe w3-bedienung">
+    <!-- Acht Stile in zwei Segmenten: die mit Zeitstrahl und die, die den Klang am Kopf zeigen (welle3d.js,
+         OHNE_ZEITSTRAHL). -->
+    <div class="w3-stile" role="group" aria-label="Stil">
+      <div class="w3-segment" role="group" aria-label="Zeitstrahl">
+        <button type="button" id="welle3d-stil-flaeche" aria-pressed="true">Fläche&#8288;</button>
+        <button type="button" id="welle3d-stil-linien" aria-pressed="false">Linien</button>
+        <button type="button" id="welle3d-stil-landschaft" aria-pressed="false">Landschaft</button>
+        <button type="button" id="welle3d-stil-welle" aria-pressed="false">Welle</button>
+      </div>
+      <div class="w3-segment" role="group" aria-label="Jetzt">
+        <button type="button" id="welle3d-stil-puls" aria-pressed="false">Puls</button>
+        <button type="button" id="welle3d-stil-schichten" aria-pressed="false">Schichten</button>
+        <button type="button" id="welle3d-stil-kugel" aria-pressed="false">Kugel</button>
+        <button type="button" id="welle3d-stil-galaxie" aria-pressed="false">Galaxie</button>
+      </div>
+    </div>
+    <div class="w3-segment" role="group" aria-label="Blick">
+      <button type="button" id="welle3d-blick-schraeg" aria-pressed="true" aria-keyshortcuts="1">Schräg</button>
+      <button type="button" id="welle3d-blick-flach" aria-pressed="false" aria-keyshortcuts="2">Flach</button>
+      <button type="button" id="welle3d-blick-anflug" aria-pressed="false" aria-keyshortcuts="3">Anflug</button>
+    </div>
+    <div class="w3-spanne" role="group" aria-label="Zeitspanne">
+      <button type="button" id="welle3d-spanne-weniger" aria-label="Zeitspanne enger" aria-keyshortcuts="-">−</button>
+      <output id="welle3d-spanne">16 Takte</output>
+      <button type="button" id="welle3d-spanne-mehr" aria-label="Zeitspanne weiter" aria-keyshortcuts="+">+</button>
+    </div>
+    <label class="w3-boden">Boden <select id="welle3d-boden">
+      <option value="-96">−96 dB</option><option value="-84">−84 dB</option>
+      <option value="-72" selected>−72 dB</option><option value="-60">−60 dB</option><option value="-48">−48 dB</option>
+    </select></label>
+    <button type="button" id="welle3d-mitlaufen" aria-pressed="true" aria-keyshortcuts="F">Mitlaufen</button>
+    <button type="button" id="welle3d-springen" aria-disabled="true" aria-keyshortcuts="Enter">Springen</button>
+  </div>
+</header>
+<main id="welle3d" class="w3-haupt" data-deck="" data-zustand="verbinde" data-gl="">
+  <div id="welle3d-buehne" class="w3-buehne" tabindex="0" role="application" aria-roledescription="3D-Ansicht"
+       aria-label="3D-Ansicht" aria-describedby="welle3d-hilfe">
+    <canvas id="welle3d-gl" aria-hidden="true"></canvas>
+    <canvas id="welle3d-schichten" aria-hidden="true"></canvas>
+    <canvas id="welle3d-schrift" class="w3-schrift" aria-hidden="true"></canvas>
+    <p id="welle3d-meldung" class="w3-meldung" hidden></p>
+  </div>
+  <div id="welle3d-zeitachse" class="w3-zeitachse" role="slider" tabindex="0" aria-label="Zeitachse"
+       aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="">
+    <canvas id="welle3d-achse"></canvas>
+  </div>
+  <!-- Die Satzzeile: links, was gerade gilt, rechts der Ladeanteil des Spektrums und wie sicher das Raster ist. -->
+  <output id="welle3d-satz" class="w3-satz" aria-live="polite"><output id="welle3d-laden" class="w3-zahl" aria-live="off"></output></output>
+  <!-- Die Hilfe der Bühne; welle3d.js setzt sie je Stil (in den Ansichten ohne Zeitstrahl gilt das Rad dort nicht). -->
+  <p id="welle3d-hilfe" class="visuell-versteckt">Ziehen dreht, Rad blättert, Strg und Rad ändern die Spanne. In der
+    Zeitachse wählt ein Klick die Stelle, Enter springt; läuft das Deck, springt erst das zweite Enter.</p>
+</main>
+<!-- Zuerst, was dem Browser fehlen kann, und die Tasten des Macs; Module laufen in dieser Folge. -->
+<script type="module" src="js/leerlauf-ersatz.js"></script>
+<script type="module" src="js/tasten-system.js"></script>
+<script type="module" src="js/welle3d.js"></script>
+</body>
+</html>

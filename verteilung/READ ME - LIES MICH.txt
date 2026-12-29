@@ -1,0 +1,50 @@
+DJ HADES: Beats bauen, Musik mischen, Klang formen.          (English below)
+Seite, Hilfe und neue Fassungen: {{SEITE}}
+
+START    Zuerst das ganze Archiv entpacken, dann das Programm starten.
+Windows  Doppelklick auf DJ HADES. Beim ersten Mal kann „Der Computer wurde durch Windows geschützt“ erscheinen,
+         weil das Programm keine bezahlte Unterschrift trägt. Dann „Weitere Informationen“ und „Trotzdem ausführen“ wählen.
+Mac      M-Prozessor, ab macOS 15. DJ HADES in den Ordner „Programme“ ziehen und öffnen. Hält der Mac es auf, „Fertig“
+         wählen, nicht den Papierkorb. Dann Systemeinstellungen, Datenschutz & Sicherheit, „Dennoch öffnen“.
+Linux    Im Terminal in diesen Ordner gehen: ./hades-engine. Ins Anwendungsmenü: ./ins-menue.sh, zurück: ./ins-menue.sh weg
+ENDE     Windows und Mac: das Fenster schließen. Linux: Strg+C im Terminal.
+
+ORDNER   Windows: %LOCALAPPDATA%\DJ HADES     Mac: ~/Library/Application Support/DJ HADES     Linux: ~/.local/share/dj-hades
+         Dort liegen unter „daten“ Projekte, Bibliothek und Einstellungen. Aufnahmen: Musikordner, „DJ HADES“.
+KLÄNGE   Chor, Klavier, Streicher, Bläser, Orgel, Gitarre und Schlagwerk liegen im Ordner „klangbaenke“ neben dem Programm,
+         am Mac in der App. In der kleinen Fassung fehlen sie, alles andere läuft. Dann DJ-HADES-Klangbaenke.zip von der
+         Seite oben laden und den Ordner „klangbaenke“ daraus in den Ordner oben legen. Dort bleibt er, und für eine neue
+         Fassung reicht das kleine Paket. Am Mac: im Finder „Gehe zu“, „Gehe zum Ordner …“.
+WEG      Diesen Ordner löschen, am Mac DJ HADES aus „Programme“. Den Ordner oben und die Aufnahmen nur, wenn auch deine
+         Stücke weg dürfen.
+NETZ     DJ HADES sendet nichts ins Internet und sucht nicht nach neuen Fassungen. Das Fenster unter Windows ist WebView2 von
+         Microsoft; dieses Bauteil kann Diagnosedaten an Microsoft senden. Verbindest du über hades-mcp ein KI-Programm,
+         sieht dessen Anbieter, was es abfragt.
+LIZENZ   DJ HADES steht unter der MPL-2.0 (Datei LICENSE), sein Quelltext liegt auf der Seite oben. Die Startprojekte haben
+         eigene Bedingungen: ui/startprojekte/LIES-MICH.txt. Texte der fremden Bauteile: Ordner „lizenzen“.
+         DJ HADES kommt ohne Gewährleistung, soweit das Gesetz es erlaubt.
+
+------------------------------------------------------------------------------------------------------------------------
+DJ HADES: build beats, mix music, shape sound. Website, help and new versions: {{SEITE}}
+
+START    Unpack the whole archive first, then run the program.
+Windows  Double-click DJ HADES. The first time, "Windows protected your PC" may appear because the program has no
+         paid signature. Choose "More info", then "Run anyway".
+Mac      M chip, macOS 15 or later. Drag DJ HADES to your Applications folder and open it. If macOS blocks it, choose
+         "Done", not the Trash. Then System Settings, Privacy & Security, "Open Anyway".
+Linux    In a terminal, go to this folder: ./hades-engine. Add to the menu: ./ins-menue.sh, remove: ./ins-menue.sh weg
+QUIT     Windows and Mac: close the window. Linux: Ctrl+C in the terminal.
+FOLDERS  Projects, library and settings are in "daten" inside the folder named under ORDNER above.
+         Recordings are in your music folder, "DJ HADES".
+SOUNDS   Choir, piano, strings, brass, organ, guitar and percussion are in the folder "klangbaenke" next to the program, on
+         a Mac in the app. The small version comes without them; everything else works. To add them, download
+         DJ-HADES-Klangbaenke.zip from the website above and put its folder "klangbaenke" into the folder named under ORDNER.
+         It stays there, and for a new version the small package is enough. On a Mac: in Finder, "Go", "Go to Folder...".
+REMOVE   Delete this folder; on a Mac, delete DJ HADES from Applications. Delete the folder above and the recordings only
+         if your work may go too.
+NETWORK  DJ HADES sends nothing to the internet and does not check for new versions. The window on Windows is Microsoft's
+         WebView2; that component can send diagnostic data to Microsoft. If you connect an AI program through hades-mcp,
+         its provider sees what it asks for.
+LICENSE  DJ HADES is under the MPL-2.0 (file LICENSE); its source code is on the website above. The starter projects have
+         their own terms: ui/startprojekte/LIES-MICH.txt. Texts for third-party parts: folder "lizenzen".
+         DJ HADES comes without warranty, as far as the law allows.

@@ -1,0 +1,90 @@
+/* Tempo-Dialog eines Decks. Raster-Token statt rem: Abstände --s2 bis --s5, Bedienhöhen 32 und 24 px. */
+.deck-tempo-dialog {
+  box-sizing: border-box;
+  width: min(400px, calc(100vw - 2 * var(--s5)));
+  border: 1px solid transparent;
+  border-radius: var(--radius-s);
+  padding: var(--s4);
+  color: var(--schrift);
+  background: var(--blase);
+  box-shadow: var(--lichtkante), var(--schatten-l);
+}
+.deck-tempo-dialog::backdrop { background: #0008; }
+.deck-tempo-dialog form { display: grid; gap: var(--s3); }
+
+/* Kopf: Titel links, Symbolknopf x rechts (32 × 32). */
+.deck-tempo-dialog .dt-kopf { display: flex; align-items: center; gap: var(--s2); }
+.deck-tempo-dialog h2 { flex: 1; margin: 0; font-size: var(--t-l); font-weight: 600; }
+.deck-tempo-dialog .dt-zu {
+  display: inline-grid; place-items: center; flex: none;
+  width: 32px; height: 32px; padding: 0;
+  border: 1px solid transparent; border-radius: var(--radius-s);
+  background: transparent; color: var(--gedaempft); cursor: pointer;
+}
+.deck-tempo-dialog .dt-zu:hover { color: var(--schrift); background: var(--erhoben); border-color: var(--rand); }
+.deck-tempo-dialog .dt-titel {
+  margin: calc(-1 * var(--s2)) 0 0; color: var(--gedaempft); font-size: var(--t-s);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* Schlagfläche: volle Breite, 64 px; Symbol und Wort links, die getappte BPM in fester Breite rechts. */
+.deck-tempo-dialog .dt-tap {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--s3);
+  box-sizing: border-box; width: 100%; height: 64px; padding: 0 var(--s4);
+  border: 1px solid transparent; border-radius: var(--radius-s);
+  background: var(--griff-lauf) border-box;
+  box-shadow: var(--griff-schatten); color: var(--schrift);
+  font: inherit; font-size: var(--t-l); font-weight: 600; text-align: left; cursor: pointer;
+  touch-action: manipulation; -webkit-user-select: none; user-select: none;
+}
+.deck-tempo-dialog .dt-tap:hover { background: var(--griff-lauf-hoch) border-box; }
+.deck-tempo-dialog .dt-tap:active,
+.deck-tempo-dialog .dt-tap.gedrueckt {
+  background: color-mix(in srgb, var(--signal) 22%, var(--erhoben));
+  border-color: var(--signal);
+}
+.deck-tempo-dialog .dt-tap-wort { display: inline-flex; align-items: center; gap: var(--s2); }
+.deck-tempo-dialog .dt-taste {
+  display: inline-grid; place-items: center; box-sizing: border-box; min-width: 20px; height: 20px; padding: 0 var(--s1);
+  border: 1px solid transparent; border-bottom-width: 2px; border-radius: var(--radius-s);
+  background: var(--griff-lauf) border-box;
+  box-shadow: var(--griff-schatten); color: var(--gedaempft);
+  font-family: var(--zahl); font-size: var(--t-xs); font-weight: 600;
+}
+.deck-tempo-dialog .dt-tap-bpm {
+  min-width: 7ch; text-align: right;
+  font-family: var(--zahl); font-variant-numeric: tabular-nums; font-size: var(--t-l); font-weight: 600;
+}
+.deck-tempo-dialog .dt-tap-bpm[data-leer] { color: var(--gedaempft); }
+
+/* Meldezeile fester Höhe: Tap-Ergebnis oder Hinweis, sonst leer — sie verschiebt nie etwas. */
+.deck-tempo-dialog .dt-meldung {
+  height: 16px; margin: calc(-1 * var(--s1)) 0 0; line-height: 16px; font-size: var(--t-s);
+  color: var(--gedaempft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.deck-tempo-dialog .dt-meldung[data-art="ergebnis"] { color: var(--schrift); }
+
+/* Felder: Name mit Einheit | Zahl | Aktion an ihrem Feld. */
+.deck-tempo-dialog .dt-felder {
+  display: grid; grid-template-columns: 1fr 120px auto; align-items: center; gap: var(--s2) var(--s3);
+}
+.deck-tempo-dialog label { font-size: var(--t-m); }
+.deck-tempo-dialog input {
+  box-sizing: border-box; width: 100%; height: 32px; padding: 0 var(--s2);
+  border: 1px solid transparent; border-radius: var(--radius-xs);
+  background: var(--mulde);
+  box-shadow: var(--versenkt); color: var(--schrift);
+  font-family: var(--zahl); font-size: var(--t-m); font-variant-numeric: tabular-nums;
+}
+.deck-tempo-dialog input:hover { border-color: var(--rand-stark); }
+.deck-tempo-dialog input:focus-visible { outline: var(--fokus); outline-offset: 0; }
+
+/* Knöpfe aus dem Baustein: 32 px hoch, Symbol vor dem Wort; der Fuß trägt „Übernehmen“ allein rechts. */
+.deck-tempo-dialog .knopf {
+  display: inline-flex; align-items: center; gap: var(--s2);
+  width: auto; height: 32px; padding: 0 var(--s3); white-space: nowrap;
+}
+.deck-tempo-dialog .dt-fuss { display: flex; align-items: center; gap: var(--s2); margin-top: var(--s2); }
+.deck-tempo-dialog .dt-fuss .knopf-haupt { margin-left: auto; padding: 0 var(--s4); }
+
+[data-rolle="bpm"][role="button"] { cursor: pointer; }

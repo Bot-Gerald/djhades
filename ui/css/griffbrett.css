@@ -1,0 +1,114 @@
+/* Das Griffbrett: eine Fläche, vierzehn Griffe nebeneinander, darüber quer der Drop (`drop-flaeche.css`). Oben der Name, darunter
+   auf Glas das Bild als Taste und die Bahn für die Stärke. */
+.griffbrett {
+  --gb-licht: var(--familie-effekt-display);
+  --gb-hand: var(--display-live);
+  --gb-glas: var(--display);
+  --gb-gitter: rgba(222, 216, 200, 0.07);
+  --band-tief: var(--wf-tief);
+  --band-mitte: var(--wf-mitte);
+  --band-hoch: var(--wf-hoch);
+  --band-hand: var(--gb-hand);
+  container: griffbrett / size;
+  width: 100%;
+  height: 100%;
+  background: var(--platte);
+  font-family: var(--schrift-platte);
+  font-size: var(--t-s);
+}
+.griff-platte { container: griffplatte / inline-size; display: grid; grid-template: minmax(0, 1fr) 58px minmax(0, 196px) / minmax(0, 1fr) 72px; height: 100%; }
+.griffbrett button { font: inherit; color: inherit; cursor: pointer; }
+.griffbrett :focus-visible { outline: var(--fokus); outline-offset: -2px; }
+.griff-flaeche[data-zeiger] :focus-visible { outline: none; }
+
+/* ── Das Band der Summe ── Oben die Zeile der Schläge, rechts darin die Stufe des Maßstabs; die Welle steht darunter. */
+.laufband { --band-zeile: 17px; position: relative; overflow: hidden; background: linear-gradient(color-mix(in srgb, var(--band-tief) 45%, var(--gb-glas)) 0 0) 0 calc(50% + var(--band-zeile) / 2) / 100% 1px no-repeat, var(--gb-glas) repeating-linear-gradient(90deg, var(--gb-gitter) 0 1px, transparent 1px 12.5%); }
+.laufband[hidden] { display: none; }
+.laufband::before { content: ""; position: absolute; inset: 0; border-left: 1px solid var(--gb-gitter); margin-left: 50%; }
+.laufband::after { content: ""; position: absolute; inset: calc(var(--band-zeile) + (100% - var(--band-zeile)) * 0.04) 0 calc((100% - var(--band-zeile)) * 0.04); border-block: 1px solid var(--gb-gitter); pointer-events: none; }
+.laufband-bild { position: absolute; inset: 0; width: 100%; height: 100%; }
+.laufband-kopf { position: absolute; top: 0; bottom: 0; left: 0; width: 1.5px; background: var(--band-hand); }
+.laufband-schlaege { position: absolute; inset: 3px 0 auto; display: grid; grid-template-columns: repeat(8, 1fr); font-size: var(--t-xs); line-height: 13px; color: #8b887f; pointer-events: none; }
+.laufband-schlaege span { padding-left: 5px; }
+.laufband-schlaege span:nth-child(4n + 1) { color: var(--display-signal); }
+.laufband-mass { position: absolute; top: 3px; right: 5px; display: grid; justify-items: end; font-size: var(--t-xs); line-height: 13px; font-variant-numeric: tabular-nums; color: #8b887f; pointer-events: none; }
+.griff-laufband { grid-column: 1 / -1; }
+.griff-platte:has(> .griff-laufband[hidden]) { grid-template-rows: 0 58px minmax(0, 1fr); }
+.griff-platte > .drop-flaeche { grid-row: -3; grid-column: 1 / -1; border-top: 1px solid var(--fuge); }
+
+/* ── Die Fläche ── */
+.griff-flaeche { grid-row: -2; display: flex; min-width: 0; border-top: 1px solid var(--fuge); touch-action: none; -webkit-user-select: none; user-select: none; }
+.griff-gruppe { position: relative; display: flex; min-width: 0; }
+.griff-stottern { flex: 6 1 0; }
+.griff-band { flex: 4.4 1 0; }
+.griff-tor { flex: 6.4 1 0; }
+.griff-form { flex: 5.8 1 0; }
+.griff-gruppenname { position: absolute; top: 5px; left: 8px; color: var(--gedaempft); pointer-events: none; }
+.griff-taste { position: relative; flex: 1 1 0; display: grid; grid-template: 38px minmax(26px, 80px) minmax(0, 1fr) / minmax(0, 1fr); row-gap: 1px; min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: inset 1px 0 0 var(--fuge), inset 2px 0 0 var(--fuge-licht); text-align: left; }
+.griff-stottern .griff-taste + .griff-taste { box-shadow: none; }
+.griff-stottern .griff-taste + .griff-taste::before { content: ""; position: absolute; top: 22px; bottom: 0; left: 0; width: 1px; background: var(--fuge); }
+.griff-taste:hover { background: var(--taste); }
+.griff-taste:active { filter: none; }
+.griff-zeile { grid-area: 1 / 1; display: flex; align-items: end; gap: 4px; padding: 0 6px 1px 8px; line-height: 16px; }
+.griff-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; color: var(--schrift); }
+/* Die Taste der Tastatur, klein in der Ecke des Glases auf eigenem Grund: Wer mit zwei Händen spielt, sucht sie einmal. Hell wird
+   sie, sobald sie wirkt, also solange das Brett den Fokus hat. */
+.griff-tastenwort { grid-area: 2 / 1; place-self: end; min-width: 13px; margin: 0 3px 3px 0; padding: 0 3px; border-radius: 2px; background: var(--gb-glas); box-shadow: 0 0 0 1px rgba(222, 216, 200, 0.28); font: inherit; font-size: var(--t-xs); line-height: 13px; text-align: center; color: #a5a196; }
+.griffbrett:focus-within .griff-tastenwort { box-shadow: 0 0 0 1px rgba(222, 216, 200, 0.5); color: #ded8c8; }
+.griffbrett .griff-taste[data-an="true"] .griff-tastenwort { background: var(--gb-hand); box-shadow: none; font-weight: 600; color: #211503; }
+.griff-bild { grid-area: 2 / 1; display: flex; min-width: 0; margin-left: 1px; padding: 6px 6px 6px 7px; background: var(--gb-glas); color: var(--gb-licht); }
+.griff-taste:hover .griff-bild { background: color-mix(in srgb, var(--gb-licht) 9%, var(--gb-glas)); }
+.griff-taste[data-an="true"] .griff-bild { background: color-mix(in srgb, var(--gb-hand) 14%, var(--gb-glas)); color: var(--gb-hand); }
+.griff-welle { width: 100%; height: 100%; }
+.griff-welle path { fill: currentColor; fill-opacity: 0.2; stroke: currentColor; stroke-opacity: 0.8; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+
+/* Die Bahn: ein Band zum Drücken wie an einem Spielgerät. Acht feine Linien sind die Skala, die Kante steht auf der Stärke,
+   das Licht darunter läuft aus. */
+.griff-bahn { grid-area: 3 / 1; position: relative; margin-left: 1px; overflow: hidden; background: var(--gb-glas) linear-gradient(var(--gb-gitter) 1px, transparent 1px) 0 0 / 100% 25%; }
+.griff-pegel { position: absolute; inset: 0; border-top: 2px solid var(--gb-licht); background: color-mix(in srgb, var(--gb-licht) 14%, transparent); }
+.griff-zahl { position: absolute; top: 5px; right: 6px; font-size: var(--t-xs); line-height: 13px; font-variant-numeric: tabular-nums; color: var(--display-signal); }
+/* Volle Stärke ist die Regel und steht schon als Linie oben: Ihre Zahl kommt erst unter dem Zeiger und beim Halten. */
+.griff-taste:not(:hover, :focus-visible, [data-an="true"]) .griff-zahl[data-voll="true"] { opacity: 0; }
+.griff-taste:hover .griff-pegel { background: color-mix(in srgb, var(--gb-licht) 24%, transparent); }
+.griff-taste[data-an="true"] .griff-pegel { border-color: var(--gb-hand); background: color-mix(in srgb, var(--gb-hand) 30%, transparent); }
+.griff-taste[data-an="true"] .griff-zahl { font-weight: 600; color: #fff; }
+
+/* Das Takttor: acht Muster, eine Bahn für alle; unter dem gewählten ist sie hell. */
+.griff-tor .griff-bild { padding: 12px 0; }
+.griff-torfeld { flex: 1 1 0; min-width: 0; display: grid; align-items: center; padding: 0 5px 0 7px; }
+.griff-torfeld + .griff-torfeld { box-shadow: inset 1px 0 0 var(--gb-gitter); }
+.griff-torbild { width: 100%; height: 100%; }
+.griff-torbild path { fill: currentColor; opacity: 0.4; }
+.griff-torfeld:hover .griff-torbild path { opacity: 0.7; }
+.griff-torfeld[data-an="true"] .griff-torbild path { opacity: 1; }
+.griff-tor .griff-pegel { background: color-mix(in srgb, var(--gb-licht) 7%, transparent); }
+.griff-tor .griff-pegel::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(12.5% * var(--tor, 0)); width: 12.5%; background: color-mix(in srgb, currentColor 22%, transparent); }
+.griff-tor .griff-bahn { color: var(--gb-licht); }
+.griff-tor .griff-taste[data-an="true"] .griff-bahn { color: var(--gb-hand); }
+
+/* ── Rechts: Einsatz und Schloss ── */
+.griff-seite { grid-row: -2; grid-column: 2; display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: 6px 7px; border-top: 1px solid var(--fuge); box-shadow: inset 1px 0 0 var(--fuge), inset 2px 0 0 var(--fuge-licht); }
+.griff-einsatz { display: grid; align-content: start; gap: 1px; }
+.griff-wahl { height: 21px; padding: 0 6px; border: 0; border-radius: var(--radius-xs); background: none; text-align: left; }
+.griffbrett .griff-wahl { color: var(--gedaempft); }
+.griffbrett .griff-wahl:hover { background: var(--taste); color: var(--schrift); }
+.griffbrett .griff-wahl:is([aria-checked="true"], [aria-pressed="true"]) { background: var(--taste-an); color: var(--taste-schrift); }
+.griff-schloss { display: grid; place-items: center start; }
+
+@container griffbrett (max-height: 300px) { .griff-platte { grid-template-rows: 0 52px minmax(0, 1fr); } .griff-platte > .laufband { display: none; } }
+@container griffbrett (max-height: 180px) {
+  .griff-platte { grid-template-rows: 0 44px minmax(0, 1fr); }
+  .griff-taste { grid-template-rows: 32px minmax(14px, 18px) minmax(0, 1fr); row-gap: 3px; }
+  .griff-gruppenname { top: 3px; }
+  .griff-seite { padding: 3px 7px; }
+  .griff-wahl { height: 20px; }
+}
+
+/* Eng (neben dem Clubfilter, im Pult) */
+@container griffplatte (max-width: 1160px) { .griff-zeile { padding: 0 2px 1px 5px; } }
+@container griffplatte (max-width: 1010px) { .griff-name { font-size: var(--t-xs); } }
+
+/* Im Pult: eine Leiste am unteren Rand, zu als Vorgabe. */
+.griff-leiste { position: fixed; right: 12px; bottom: 12px; left: 12px; z-index: 60; max-width: 1240px; height: 146px; margin-inline: auto; overflow: hidden; border-radius: var(--radius); box-shadow: 0 0 0 1px var(--fuge), var(--schatten-l, 0 8px 28px rgba(0, 0, 0, 0.5)); }
+.griff-leiste[hidden], :root[data-studio-offen] .griff-leiste { display: none; }
+.griffe-knopf[aria-expanded="true"] { border-color: var(--signal); color: var(--signal); }

@@ -1,0 +1,199 @@
+/* Die Front der Trommelmaschinen Kerberos und Hypnos (`ui/js/geraet-front-trommel.js`): Instrumentzeilen, Pultzeile,
+   Ansicht ein Instrument / alle, Vorlage und Füllen. */
+
+/* ── Werkzeugzeile, alle Fronten ─────────────────────────────────────────────────────────────── */
+
+.gf-werkzeug.gf-symbolknopf {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+}
+.gf-werkzeug[aria-disabled="true"] {
+  color: var(--gedaempft);
+  border-color: var(--rand);
+  background: transparent;
+  cursor: not-allowed;
+}
+.gf-werkzeug[aria-disabled="true"]:hover { background: transparent; }
+
+/* Die Zeile ist so breit wie das Feld darunter: links Ansicht, Malwerkzeug, Takt; rechts Vorlagen und Füllen. */
+.gf-leiste.gf-werkzeugzeile {
+  gap: var(--s3);
+  flex-wrap: wrap;
+  row-gap: var(--s2);
+}
+.gf-leiste-rechts {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  margin-left: auto;
+}
+
+/* Wirbel: Symbol und Zahl in einem Knopf; ein erneuter Klick zählt weiter. */
+.gf-werkzeug.gf-symbolknopf.gf-wirbelknopf {
+  width: auto;
+  min-width: 24px;
+  padding: 0 var(--s1);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.gf-wirbelzahl {
+  min-width: 2.2ch;
+  font-size: var(--t-s);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* Blätterer: Pfeile 24 px, Mitte fest für „16/16“ samt Symbol — die Pfeile springen beim Blättern nicht. */
+.gf-blaetterer {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+}
+.gf-blaetterer .gf-pfeil { width: 24px; height: 24px; }
+.gf-blaetterer-feld {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s1);
+  height: 24px;
+  color: var(--gedaempft);
+}
+.gf-blaetterer .gf-blaetterer-wert,
+.gf-blaetterer .gf-takt-text {
+  min-width: 5ch;
+  color: var(--schrift);
+  font-size: var(--t-s);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* Vorlagen als Punktbilder: 16 Spalten × 3 Zeilen (Kick · Snare/Clap/Rim · Hats), Schläge in der Gerätefarbe. */
+.gf-vorlagen { display: inline-flex; align-items: center; gap: var(--s1); }
+.gf-werkzeug.gf-vorlage {
+  height: 24px;
+  padding: 0 var(--s1);
+  display: inline-grid;
+  place-items: center;
+}
+.gf-vorlage-bild { display: block; }
+.gf-vorlage-punkt { fill: var(--geraet-farbe-bogen, var(--geraet-farbe, var(--signal))); }
+.gf-vorlage-leer { fill: var(--rand); }
+.gf-vorlage-leer.gf-vorlage-viertel { fill: var(--rand-stark); }
+/* Gesperrt bleibt das Bild lesbar. */
+.gf-vorlage[aria-disabled="true"] .gf-vorlage-punkt { fill: var(--gedaempft); }
+.gf-vorlage[aria-disabled="true"] .gf-vorlage-leer { opacity: var(--gesperrt); }
+
+.gf-symbolgruppe { display: inline-flex; align-items: center; }
+.gf-fuellen { gap: var(--s1); }
+
+/* ══ Die Trommelmaschine (Kerberos, Hypnos, Thanatos, Asphodelos; `geraet-front-trommel.js`) ═══════════════════════
+   Oben die Modulwand der gewählten Stimme (`geraet-wand.css`), darunter eine Reihe Instrumenttasten, unten die Schritttasten.
+   Knochen heißt gewählt, Bernstein heißt jetzt, die Familienfarbe tragen nur Schläge und Kurven. */
+.geraet-fenster[data-front~="tf"] { --geraet-farbe: var(--familie-trommeln) !important; --geraet-farbe-display: var(--familie-trommeln-display) !important; }
+.gi-huelle > .tf.gf {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: minmax(166px, 2.3fr) 36px minmax(82px, 1fr);
+  gap: 8px;
+  min-width: 0;
+  height: 404px;
+  font-family: var(--schrift-platte);
+}
+.geraet-fenster[data-format="dock"] .gi-huelle > .tf.gf { height: auto; min-height: 300px; }
+.gi-huelle > .tf.gf[data-form="hoch"] { grid-template-rows: 280px 36px minmax(96px, auto); height: auto; }
+.gi-huelle > .tf.gf[data-ansicht="alle"] { grid-template-rows: minmax(0, 1fr); height: 404px; }
+.tf[data-ansicht="alle"] :is(.tf-oben, .tf-felle) { display: none; }
+.tf canvas { display: block; }
+
+/* Oben: die Wand. */
+.tf-oben { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-width: 0; min-height: 0; }
+
+/* Echte Aufnahmen: welcher Schlag klingt. Die Tafel zeigt alle auf einmal, nach Familien, jeder mit seinem Wellenbild. */
+.tf-schlagwahl { display: inline-flex; align-items: center; height: 18px; }
+.tf-schlagwahl > button { height: 18px; padding: 0; border: 0; border-radius: var(--radius-xs); background: none; box-shadow: none; color: var(--gedaempft); font: inherit; }
+.tf-schlagwahl > .tf-schlagpfeil { display: grid; place-items: center; width: 18px; }
+.tf-schlagwahl > .tf-schlagname { min-width: 118px; padding: 0 6px; color: var(--schrift); text-align: center; white-space: nowrap; }
+.tf-schlagwahl > button:hover, .tf-schlagwahl > button[aria-expanded="true"] { background: var(--taste-hell); color: var(--schrift); }
+.tf-schlagliste { position: fixed; inset: auto; margin: 0; padding: 8px 10px 10px; border: 0; border-radius: var(--radius); background: var(--blase); box-shadow: 0 0 0 1px var(--fuge), var(--schatten-l); color: var(--schrift); columns: 5; column-gap: 12px; }
+.tf-schlagfamilie { break-inside: avoid; display: grid; padding-bottom: 7px; }
+.tf-schlagfamilie > span { padding: 0 6px; font-size: var(--t-xs); font-weight: 600; line-height: 18px; color: var(--gedaempft); }
+.tf-schlageintrag { display: flex; align-items: center; gap: 9px; width: 178px; height: 21px; padding: 0 6px; border: 0; border-radius: var(--radius-xs); background: none; box-shadow: none; color: var(--schrift); font-size: var(--t-s); text-align: left; white-space: nowrap; }
+.tf-schlageintrag > svg { flex: none; fill: var(--gedaempft); }
+.tf-schlageintrag:is(:hover, :focus-visible) { background: var(--erhoben-hoch); }
+.tf-schlageintrag:is(:hover, :focus-visible) > svg { fill: var(--schrift); }
+.tf-schlageintrag[aria-selected="true"] { background: var(--taste-hell); box-shadow: inset 0 0 0 1px var(--signal); }
+.tf-schlageintrag[aria-selected="true"] > svg { fill: var(--schrift); }
+
+/* Die Instrumenttasten: Licht an der Oberkante, Zeichen und Name, darunter das Muster, rechts der Pegel. */
+.tf-felle { display: grid; grid-template-columns: repeat(var(--tf-spalten, 12), minmax(0, 1fr)); gap: 4px; min-width: 0; min-height: 0; }
+.tf-pad { position: relative; min-width: 0; min-height: 0; border-radius: var(--radius-xs); background: var(--taste); box-shadow: inset 0 1px 0 var(--fuge-licht), 0 0 0 1px var(--fuge); }
+.tf-pad:hover { background: var(--taste-hell); }
+/* Gewählt ist überall hell mit einem Umriss, wie der Teil im Ablauf; dunkel gefüllt heißt eingeschaltet. */
+.tf-pad[data-gewaehlt] { background: var(--taste-hell); box-shadow: inset 0 0 0 1px var(--signal), 0 0 0 1px var(--fuge); }
+.tf-pad[data-ohne-spur] { opacity: 0.4; }
+.tf-fell {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 4px 15px 0 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--gedaempft);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: none;
+}
+.tf-fell > .sym { flex: none; margin-top: 1px; }
+.tf-padname { min-width: 0; overflow: hidden; font-size: var(--t-s); line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.tf-pad:hover .tf-fell { color: var(--schrift); }
+.tf-pad[data-gewaehlt] .tf-fell { color: var(--schrift); }
+.tf-pad[data-gewaehlt] .tf-padname { font-weight: 600; }
+.tf-fell:focus-visible { outline: 1px solid var(--signal); outline-offset: -2px; }
+.tf-fell:disabled { cursor: not-allowed; }
+.tf-licht { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--gi-jetzt); opacity: 0; pointer-events: none; }
+/* Das Muster darunter: je Schlag ein Block, so hoch wie der Anschlag. Sein Maß in ganzen Gerätepixeln schreibt `messeTasten`. */
+.tf-reihe { position: absolute; left: 8px; bottom: 3px; width: var(--tf-muster-b, calc(100% - 24px)); height: var(--tf-muster-h, 11px); pointer-events: none; shape-rendering: crispEdges; }
+.tf-reihe-an { fill: var(--geraet-farbe-display); }
+.tf-reihe-aus { fill: var(--gedaempft); opacity: 0.45; }
+:root[data-thema="hell"] .tf-reihe-an { fill: var(--geraet-farbe-bogen, var(--geraet-farbe)); }
+
+/* Der Pegel: ein schmaler Strich an der rechten Kante, derselbe Regler wie sonst der Drehknopf. */
+.gf .tf-pegel { position: absolute; top: 5px; right: 0; bottom: 5px; z-index: 1; display: block; width: 14px; min-width: 0; }
+.gf .tf-pegel .dreh { width: 100%; height: 100%; margin: 0; border-radius: 2px; }
+.gf .tf-pegel .dreh::before {
+  inset: 0 6px 0 5px;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  -webkit-mask: none;
+  mask: none;
+  background: linear-gradient(to top, var(--schrift) calc(var(--anteil) * 100%), var(--fuge) 0);
+  opacity: 0.6;
+}
+.gf .tf-pegel .dreh:hover::before, .gf .tf-pegel .dreh[data-handelt]::before, .gf .tf-pegel .dreh:focus-within::before { opacity: 1; }
+.gf .tf-pegel .dreh[data-handelt]::before { background: linear-gradient(to top, var(--gi-jetzt) calc(var(--anteil) * 100%), var(--fuge) 0); }
+.gf .tf-pegel .dreh::after, .gf .tf-pegel .dreh .zeiger, .gf .tf-pegel .dreh-satz { display: none; }
+.gf .tf-pegel .dreh input { width: 100%; height: 100%; cursor: ns-resize; }
+.gf .tf-pegel > .dreh-wert { position: absolute; right: 15px; top: 3px; width: 56px; height: 18px; margin: 0; border: 0; border-radius: var(--radius-xs); background: var(--blase); color: var(--schrift); font-size: var(--t-xs); line-height: 18px; text-align: center; opacity: 0; pointer-events: none; }
+.gf .tf-pegel:has(.dreh:hover, .dreh[data-handelt]) > .dreh-wert { opacity: 1; }
+.gf .tf-pegel > input.dreh-wert { opacity: 1; pointer-events: auto; }
+.gf .tf-pegel .gf-fahrt-marke { top: -3px; left: auto; right: 4px; }
+
+/* Werkzeuge und Schritte. */
+.tf-schritte { display: grid; grid-template-rows: 22px minmax(0, 1fr); gap: 4px; min-width: 0; min-height: 0; }
+.tf .tf-werkzeuge { display: flex; flex-wrap: nowrap; align-items: center; gap: 12px; min-width: 0; margin: 0; padding: 0; }
+.tf .tf-takt .gf-blaetterer-wert { min-width: 9ch; }
+.tf .tf-takt .gf-blaetterer-feld > .sym { display: none; }
+.tf .tf-werkzeuge .gf-werkzeug { height: 22px; }
+.tf .gf-leiste-rechts { gap: 8px; }
+.tf-mitschneiden[aria-pressed="true"] { color: #fff; background: var(--schlecht); }
+.tf-feldplatz { position: relative; min-height: 0; }

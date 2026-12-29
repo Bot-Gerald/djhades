@@ -1,0 +1,1802 @@
+{
+  "source": "Beispielprojekt mit Tempowechsel",
+  "project": {
+    "schema": "hades-project",
+    "schemaVersion": 3,
+    "id": "project:legacy:7df12d71801587f7",
+    "name": "C:\\Musik\\Beispiel.projekt.json",
+    "editRevision": 2,
+    "ppq": 960,
+    "tempo": [
+      {
+        "at": {
+          "tick": 0,
+          "subTick": 0
+        },
+        "bpm": 120
+      },
+      {
+        "at": {
+          "tick": 1920,
+          "subTick": 0
+        },
+        "bpm": 110
+      }
+    ],
+    "meters": [
+      {
+        "at": {
+          "tick": 0,
+          "subTick": 0
+        },
+        "numerator": 4,
+        "denominator": 4
+      }
+    ],
+    "decks": [
+      {
+        "id": "project:legacy:7df12d71801587f7:deck:0",
+        "address": 0,
+        "name": "Deck A",
+        "enabled": true,
+        "sourceMode": "audio",
+        "sourceId": null,
+        "trackIds": [],
+        "sequencer": null,
+        "channel": {
+          "gainDb": 0,
+          "trimDb": 0,
+          "pan": 0,
+          "mute": false,
+          "solo": false,
+          "eq": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "isolator": true,
+          "filter": {
+            "position": 0,
+            "resonance": 0.707,
+            "kind": "sweep",
+            "crossoverHz": [
+              250,
+              2500
+            ],
+            "boostDb": 6,
+            "cutDb": -26
+          },
+          "effectSend": 1,
+          "pfl": false,
+          "crossfaderAssignment": "a",
+          "effects": [],
+          "legacyParameters": {}
+        },
+        "transport": {
+          "owner": "live",
+          "playing": false,
+          "sourcePosition": 0,
+          "musicalPosition": {
+            "tick": 0,
+            "subTick": 0
+          },
+          "pitchRatio": 1,
+          "loopRange": null,
+          "loopEnabled": false,
+          "cue": null,
+          "hotcues": [],
+          "keylock": false,
+          "followsGlobalTempo": false,
+          "syncHold": false
+        },
+        "tempoSource": {
+          "kind": "auto",
+          "bpm": null,
+          "anchor": 0
+        }
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:deck:1",
+        "address": 1,
+        "name": "Deck B",
+        "enabled": true,
+        "sourceMode": "audio",
+        "sourceId": null,
+        "trackIds": [],
+        "sequencer": null,
+        "channel": {
+          "gainDb": 0,
+          "trimDb": 0,
+          "pan": 0,
+          "mute": false,
+          "solo": false,
+          "eq": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "isolator": true,
+          "filter": {
+            "position": 0,
+            "resonance": 0.707,
+            "kind": "sweep",
+            "crossoverHz": [
+              250,
+              2500
+            ],
+            "boostDb": 6,
+            "cutDb": -26
+          },
+          "effectSend": 1,
+          "pfl": false,
+          "crossfaderAssignment": "b",
+          "effects": [],
+          "legacyParameters": {}
+        },
+        "transport": {
+          "owner": "live",
+          "playing": false,
+          "sourcePosition": 0,
+          "musicalPosition": {
+            "tick": 0,
+            "subTick": 0
+          },
+          "pitchRatio": 1,
+          "loopRange": null,
+          "loopEnabled": false,
+          "cue": null,
+          "hotcues": [],
+          "keylock": false,
+          "followsGlobalTempo": false,
+          "syncHold": false
+        },
+        "tempoSource": {
+          "kind": "auto",
+          "bpm": null,
+          "anchor": 0
+        }
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:deck:2",
+        "address": 2,
+        "name": "Deck C",
+        "enabled": false,
+        "sourceMode": "audio",
+        "sourceId": null,
+        "trackIds": [],
+        "sequencer": null,
+        "channel": {
+          "gainDb": 0,
+          "trimDb": 0,
+          "pan": 0,
+          "mute": false,
+          "solo": false,
+          "eq": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "isolator": true,
+          "filter": {
+            "position": 0,
+            "resonance": 0.707,
+            "kind": "sweep",
+            "crossoverHz": [
+              250,
+              2500
+            ],
+            "boostDb": 6,
+            "cutDb": -26
+          },
+          "effectSend": 1,
+          "pfl": false,
+          "crossfaderAssignment": "durch",
+          "effects": [],
+          "legacyParameters": {}
+        },
+        "transport": {
+          "owner": "live",
+          "playing": false,
+          "sourcePosition": 0,
+          "musicalPosition": {
+            "tick": 0,
+            "subTick": 0
+          },
+          "pitchRatio": 1,
+          "loopRange": null,
+          "loopEnabled": false,
+          "cue": null,
+          "hotcues": [],
+          "keylock": false,
+          "followsGlobalTempo": false,
+          "syncHold": false
+        },
+        "tempoSource": {
+          "kind": "auto",
+          "bpm": null,
+          "anchor": 0
+        }
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:deck:3",
+        "address": 3,
+        "name": "Deck D",
+        "enabled": false,
+        "sourceMode": "audio",
+        "sourceId": null,
+        "trackIds": [],
+        "sequencer": null,
+        "channel": {
+          "gainDb": 0,
+          "trimDb": 0,
+          "pan": 0,
+          "mute": false,
+          "solo": false,
+          "eq": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "isolator": true,
+          "filter": {
+            "position": 0,
+            "resonance": 0.707,
+            "kind": "sweep",
+            "crossoverHz": [
+              250,
+              2500
+            ],
+            "boostDb": 6,
+            "cutDb": -26
+          },
+          "effectSend": 1,
+          "pfl": false,
+          "crossfaderAssignment": "durch",
+          "effects": [],
+          "legacyParameters": {}
+        },
+        "transport": {
+          "owner": "live",
+          "playing": false,
+          "sourcePosition": 0,
+          "musicalPosition": {
+            "tick": 0,
+            "subTick": 0
+          },
+          "pitchRatio": 1,
+          "loopRange": null,
+          "loopEnabled": false,
+          "cue": null,
+          "hotcues": [],
+          "keylock": false,
+          "followsGlobalTempo": false,
+          "syncHold": false
+        },
+        "tempoSource": {
+          "kind": "auto",
+          "bpm": null,
+          "anchor": 0
+        }
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:deck:4",
+        "address": 4,
+        "name": "Deck E",
+        "enabled": false,
+        "sourceMode": "audio",
+        "sourceId": null,
+        "trackIds": [],
+        "sequencer": null,
+        "channel": {
+          "gainDb": 0,
+          "trimDb": 0,
+          "pan": 0,
+          "mute": false,
+          "solo": false,
+          "eq": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "isolator": true,
+          "filter": {
+            "position": 0,
+            "resonance": 0.707,
+            "kind": "sweep",
+            "crossoverHz": [
+              250,
+              2500
+            ],
+            "boostDb": 6,
+            "cutDb": -26
+          },
+          "effectSend": 1,
+          "pfl": false,
+          "crossfaderAssignment": "durch",
+          "effects": [],
+          "legacyParameters": {}
+        },
+        "transport": {
+          "owner": "live",
+          "playing": false,
+          "sourcePosition": 0,
+          "musicalPosition": {
+            "tick": 0,
+            "subTick": 0
+          },
+          "pitchRatio": 1,
+          "loopRange": null,
+          "loopEnabled": false,
+          "cue": null,
+          "hotcues": [],
+          "keylock": false,
+          "followsGlobalTempo": false,
+          "syncHold": false
+        },
+        "tempoSource": {
+          "kind": "auto",
+          "bpm": null,
+          "anchor": 0
+        }
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:deck:5",
+        "address": 5,
+        "name": "Deck F",
+        "enabled": false,
+        "sourceMode": "audio",
+        "sourceId": null,
+        "trackIds": [],
+        "sequencer": null,
+        "channel": {
+          "gainDb": 0,
+          "trimDb": 0,
+          "pan": 0,
+          "mute": false,
+          "solo": false,
+          "eq": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "isolator": true,
+          "filter": {
+            "position": 0,
+            "resonance": 0.707,
+            "kind": "sweep",
+            "crossoverHz": [
+              250,
+              2500
+            ],
+            "boostDb": 6,
+            "cutDb": -26
+          },
+          "effectSend": 1,
+          "pfl": false,
+          "crossfaderAssignment": "durch",
+          "effects": [],
+          "legacyParameters": {}
+        },
+        "transport": {
+          "owner": "live",
+          "playing": false,
+          "sourcePosition": 0,
+          "musicalPosition": {
+            "tick": 0,
+            "subTick": 0
+          },
+          "pitchRatio": 1,
+          "loopRange": null,
+          "loopEnabled": false,
+          "cue": null,
+          "hotcues": [],
+          "keylock": false,
+          "followsGlobalTempo": false,
+          "syncHold": false
+        },
+        "tempoSource": {
+          "kind": "auto",
+          "bpm": null,
+          "anchor": 0
+        }
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:deck:6",
+        "address": 6,
+        "name": "Deck G",
+        "enabled": false,
+        "sourceMode": "audio",
+        "sourceId": null,
+        "trackIds": [],
+        "sequencer": null,
+        "channel": {
+          "gainDb": 0,
+          "trimDb": 0,
+          "pan": 0,
+          "mute": false,
+          "solo": false,
+          "eq": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "isolator": true,
+          "filter": {
+            "position": 0,
+            "resonance": 0.707,
+            "kind": "sweep",
+            "crossoverHz": [
+              250,
+              2500
+            ],
+            "boostDb": 6,
+            "cutDb": -26
+          },
+          "effectSend": 1,
+          "pfl": false,
+          "crossfaderAssignment": "durch",
+          "effects": [],
+          "legacyParameters": {}
+        },
+        "transport": {
+          "owner": "live",
+          "playing": false,
+          "sourcePosition": 0,
+          "musicalPosition": {
+            "tick": 0,
+            "subTick": 0
+          },
+          "pitchRatio": 1,
+          "loopRange": null,
+          "loopEnabled": false,
+          "cue": null,
+          "hotcues": [],
+          "keylock": false,
+          "followsGlobalTempo": false,
+          "syncHold": false
+        },
+        "tempoSource": {
+          "kind": "auto",
+          "bpm": null,
+          "anchor": 0
+        }
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:deck:7",
+        "address": 7,
+        "name": "Deck H",
+        "enabled": false,
+        "sourceMode": "audio",
+        "sourceId": null,
+        "trackIds": [],
+        "sequencer": null,
+        "channel": {
+          "gainDb": 0,
+          "trimDb": 0,
+          "pan": 0,
+          "mute": false,
+          "solo": false,
+          "eq": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "isolator": true,
+          "filter": {
+            "position": 0,
+            "resonance": 0.707,
+            "kind": "sweep",
+            "crossoverHz": [
+              250,
+              2500
+            ],
+            "boostDb": 6,
+            "cutDb": -26
+          },
+          "effectSend": 1,
+          "pfl": false,
+          "crossfaderAssignment": "durch",
+          "effects": [],
+          "legacyParameters": {}
+        },
+        "transport": {
+          "owner": "live",
+          "playing": false,
+          "sourcePosition": 0,
+          "musicalPosition": {
+            "tick": 0,
+            "subTick": 0
+          },
+          "pitchRatio": 1,
+          "loopRange": null,
+          "loopEnabled": false,
+          "cue": null,
+          "hotcues": [],
+          "keylock": false,
+          "followsGlobalTempo": false,
+          "syncHold": false
+        },
+        "tempoSource": {
+          "kind": "auto",
+          "bpm": null,
+          "anchor": 0
+        }
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:deck:8",
+        "address": 8,
+        "name": "Deck I",
+        "enabled": false,
+        "sourceMode": "audio",
+        "sourceId": null,
+        "trackIds": [],
+        "sequencer": null,
+        "channel": {
+          "gainDb": 0,
+          "trimDb": 0,
+          "pan": 0,
+          "mute": false,
+          "solo": false,
+          "eq": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "isolator": true,
+          "filter": {
+            "position": 0,
+            "resonance": 0.707,
+            "kind": "sweep",
+            "crossoverHz": [
+              250,
+              2500
+            ],
+            "boostDb": 6,
+            "cutDb": -26
+          },
+          "effectSend": 1,
+          "pfl": false,
+          "crossfaderAssignment": "durch",
+          "effects": [],
+          "legacyParameters": {}
+        },
+        "transport": {
+          "owner": "live",
+          "playing": false,
+          "sourcePosition": 0,
+          "musicalPosition": {
+            "tick": 0,
+            "subTick": 0
+          },
+          "pitchRatio": 1,
+          "loopRange": null,
+          "loopEnabled": false,
+          "cue": null,
+          "hotcues": [],
+          "keylock": false,
+          "followsGlobalTempo": false,
+          "syncHold": false
+        },
+        "tempoSource": {
+          "kind": "auto",
+          "bpm": null,
+          "anchor": 0
+        }
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:deck:9",
+        "address": 9,
+        "name": "Deck J",
+        "enabled": false,
+        "sourceMode": "audio",
+        "sourceId": null,
+        "trackIds": [],
+        "sequencer": null,
+        "channel": {
+          "gainDb": 0,
+          "trimDb": 0,
+          "pan": 0,
+          "mute": false,
+          "solo": false,
+          "eq": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "isolator": true,
+          "filter": {
+            "position": 0,
+            "resonance": 0.707,
+            "kind": "sweep",
+            "crossoverHz": [
+              250,
+              2500
+            ],
+            "boostDb": 6,
+            "cutDb": -26
+          },
+          "effectSend": 1,
+          "pfl": false,
+          "crossfaderAssignment": "durch",
+          "effects": [],
+          "legacyParameters": {}
+        },
+        "transport": {
+          "owner": "live",
+          "playing": false,
+          "sourcePosition": 0,
+          "musicalPosition": {
+            "tick": 0,
+            "subTick": 0
+          },
+          "pitchRatio": 1,
+          "loopRange": null,
+          "loopEnabled": false,
+          "cue": null,
+          "hotcues": [],
+          "keylock": false,
+          "followsGlobalTempo": false,
+          "syncHold": false
+        },
+        "tempoSource": {
+          "kind": "auto",
+          "bpm": null,
+          "anchor": 0
+        }
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:deck:10",
+        "address": 10,
+        "name": "Deck K",
+        "enabled": false,
+        "sourceMode": "audio",
+        "sourceId": null,
+        "trackIds": [],
+        "sequencer": null,
+        "channel": {
+          "gainDb": 0,
+          "trimDb": 0,
+          "pan": 0,
+          "mute": false,
+          "solo": false,
+          "eq": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "isolator": true,
+          "filter": {
+            "position": 0,
+            "resonance": 0.707,
+            "kind": "sweep",
+            "crossoverHz": [
+              250,
+              2500
+            ],
+            "boostDb": 6,
+            "cutDb": -26
+          },
+          "effectSend": 1,
+          "pfl": false,
+          "crossfaderAssignment": "durch",
+          "effects": [],
+          "legacyParameters": {}
+        },
+        "transport": {
+          "owner": "live",
+          "playing": false,
+          "sourcePosition": 0,
+          "musicalPosition": {
+            "tick": 0,
+            "subTick": 0
+          },
+          "pitchRatio": 1,
+          "loopRange": null,
+          "loopEnabled": false,
+          "cue": null,
+          "hotcues": [],
+          "keylock": false,
+          "followsGlobalTempo": false,
+          "syncHold": false
+        },
+        "tempoSource": {
+          "kind": "auto",
+          "bpm": null,
+          "anchor": 0
+        }
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:deck:11",
+        "address": 11,
+        "name": "Deck L",
+        "enabled": false,
+        "sourceMode": "audio",
+        "sourceId": null,
+        "trackIds": [],
+        "sequencer": null,
+        "channel": {
+          "gainDb": 0,
+          "trimDb": 0,
+          "pan": 0,
+          "mute": false,
+          "solo": false,
+          "eq": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "isolator": true,
+          "filter": {
+            "position": 0,
+            "resonance": 0.707,
+            "kind": "sweep",
+            "crossoverHz": [
+              250,
+              2500
+            ],
+            "boostDb": 6,
+            "cutDb": -26
+          },
+          "effectSend": 1,
+          "pfl": false,
+          "crossfaderAssignment": "durch",
+          "effects": [],
+          "legacyParameters": {}
+        },
+        "transport": {
+          "owner": "live",
+          "playing": false,
+          "sourcePosition": 0,
+          "musicalPosition": {
+            "tick": 0,
+            "subTick": 0
+          },
+          "pitchRatio": 1,
+          "loopRange": null,
+          "loopEnabled": false,
+          "cue": null,
+          "hotcues": [],
+          "keylock": false,
+          "followsGlobalTempo": false,
+          "syncHold": false
+        },
+        "tempoSource": {
+          "kind": "auto",
+          "bpm": null,
+          "anchor": 0
+        }
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:deck:12",
+        "address": 12,
+        "name": "Deck M",
+        "enabled": false,
+        "sourceMode": "audio",
+        "sourceId": null,
+        "trackIds": [],
+        "sequencer": null,
+        "channel": {
+          "gainDb": 0,
+          "trimDb": 0,
+          "pan": 0,
+          "mute": false,
+          "solo": false,
+          "eq": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "isolator": true,
+          "filter": {
+            "position": 0,
+            "resonance": 0.707,
+            "kind": "sweep",
+            "crossoverHz": [
+              250,
+              2500
+            ],
+            "boostDb": 6,
+            "cutDb": -26
+          },
+          "effectSend": 1,
+          "pfl": false,
+          "crossfaderAssignment": "durch",
+          "effects": [],
+          "legacyParameters": {}
+        },
+        "transport": {
+          "owner": "live",
+          "playing": false,
+          "sourcePosition": 0,
+          "musicalPosition": {
+            "tick": 0,
+            "subTick": 0
+          },
+          "pitchRatio": 1,
+          "loopRange": null,
+          "loopEnabled": false,
+          "cue": null,
+          "hotcues": [],
+          "keylock": false,
+          "followsGlobalTempo": false,
+          "syncHold": false
+        },
+        "tempoSource": {
+          "kind": "auto",
+          "bpm": null,
+          "anchor": 0
+        }
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:deck:13",
+        "address": 13,
+        "name": "Deck N",
+        "enabled": false,
+        "sourceMode": "audio",
+        "sourceId": null,
+        "trackIds": [],
+        "sequencer": null,
+        "channel": {
+          "gainDb": 0,
+          "trimDb": 0,
+          "pan": 0,
+          "mute": false,
+          "solo": false,
+          "eq": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "isolator": true,
+          "filter": {
+            "position": 0,
+            "resonance": 0.707,
+            "kind": "sweep",
+            "crossoverHz": [
+              250,
+              2500
+            ],
+            "boostDb": 6,
+            "cutDb": -26
+          },
+          "effectSend": 1,
+          "pfl": false,
+          "crossfaderAssignment": "durch",
+          "effects": [],
+          "legacyParameters": {}
+        },
+        "transport": {
+          "owner": "live",
+          "playing": false,
+          "sourcePosition": 0,
+          "musicalPosition": {
+            "tick": 0,
+            "subTick": 0
+          },
+          "pitchRatio": 1,
+          "loopRange": null,
+          "loopEnabled": false,
+          "cue": null,
+          "hotcues": [],
+          "keylock": false,
+          "followsGlobalTempo": false,
+          "syncHold": false
+        },
+        "tempoSource": {
+          "kind": "auto",
+          "bpm": null,
+          "anchor": 0
+        }
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:deck:14",
+        "address": 14,
+        "name": "Deck O",
+        "enabled": false,
+        "sourceMode": "audio",
+        "sourceId": null,
+        "trackIds": [],
+        "sequencer": null,
+        "channel": {
+          "gainDb": 0,
+          "trimDb": 0,
+          "pan": 0,
+          "mute": false,
+          "solo": false,
+          "eq": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "isolator": true,
+          "filter": {
+            "position": 0,
+            "resonance": 0.707,
+            "kind": "sweep",
+            "crossoverHz": [
+              250,
+              2500
+            ],
+            "boostDb": 6,
+            "cutDb": -26
+          },
+          "effectSend": 1,
+          "pfl": false,
+          "crossfaderAssignment": "durch",
+          "effects": [],
+          "legacyParameters": {}
+        },
+        "transport": {
+          "owner": "live",
+          "playing": false,
+          "sourcePosition": 0,
+          "musicalPosition": {
+            "tick": 0,
+            "subTick": 0
+          },
+          "pitchRatio": 1,
+          "loopRange": null,
+          "loopEnabled": false,
+          "cue": null,
+          "hotcues": [],
+          "keylock": false,
+          "followsGlobalTempo": false,
+          "syncHold": false
+        },
+        "tempoSource": {
+          "kind": "auto",
+          "bpm": null,
+          "anchor": 0
+        }
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:deck:15",
+        "address": 15,
+        "name": "Deck P",
+        "enabled": false,
+        "sourceMode": "audio",
+        "sourceId": null,
+        "trackIds": [],
+        "sequencer": null,
+        "channel": {
+          "gainDb": 0,
+          "trimDb": 0,
+          "pan": 0,
+          "mute": false,
+          "solo": false,
+          "eq": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "isolator": true,
+          "filter": {
+            "position": 0,
+            "resonance": 0.707,
+            "kind": "sweep",
+            "crossoverHz": [
+              250,
+              2500
+            ],
+            "boostDb": 6,
+            "cutDb": -26
+          },
+          "effectSend": 1,
+          "pfl": false,
+          "crossfaderAssignment": "durch",
+          "effects": [],
+          "legacyParameters": {}
+        },
+        "transport": {
+          "owner": "live",
+          "playing": false,
+          "sourcePosition": 0,
+          "musicalPosition": {
+            "tick": 0,
+            "subTick": 0
+          },
+          "pitchRatio": 1,
+          "loopRange": null,
+          "loopEnabled": false,
+          "cue": null,
+          "hotcues": [],
+          "keylock": false,
+          "followsGlobalTempo": false,
+          "syncHold": false
+        },
+        "tempoSource": {
+          "kind": "auto",
+          "bpm": null,
+          "anchor": 0
+        }
+      }
+    ],
+    "globalSequencer": null,
+    "sources": [
+      {
+        "id": "project:legacy:7df12d71801587f7:source:9bd0d874469eb059",
+        "name": "warp-native.wav",
+        "location": "warp-native.wav",
+        "previousLocations": [],
+        "format": null,
+        "fingerprint": null,
+        "beatgrid": null,
+        "origin": {
+          "kind": "imported"
+        }
+      }
+    ],
+    "tracks": [
+      {
+        "id": "project:legacy:7df12d71801587f7:track:d1c328d5a7b60e31",
+        "name": "Warp",
+        "enabled": true,
+        "deckId": null,
+        "color": 0,
+        "height": 110,
+        "content": {
+          "kind": "audio"
+        },
+        "channel": {
+          "gainDb": 0,
+          "trimDb": 0,
+          "pan": 0,
+          "mute": false,
+          "solo": false,
+          "eq": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "isolator": true,
+          "filter": {
+            "position": 0,
+            "resonance": 0.707,
+            "kind": "sweep",
+            "crossoverHz": [
+              250,
+              2500
+            ],
+            "boostDb": 6,
+            "cutDb": -26
+          },
+          "effectSend": 1,
+          "pfl": false,
+          "crossfaderAssignment": "durch",
+          "effects": [],
+          "legacyParameters": {
+            "db": 0,
+            "farbe": 0,
+            "hoehe": 110,
+            "kette": {
+              "eq": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "filter": 0,
+              "filterTyp": "sweep",
+              "guete": 0.707,
+              "isolator": true
+            },
+            "name": "Warp",
+            "pan": 0,
+            "solo": false,
+            "stumm": false
+          }
+        }
+      }
+    ],
+    "patterns": [],
+    "clips": [
+      {
+        "id": "project:legacy:7df12d71801587f7:clip:d1c328d5a7b60e31",
+        "name": "warp-native.wav",
+        "arrangementId": "project:legacy:7df12d71801587f7:arrangement:root",
+        "trackId": "project:legacy:7df12d71801587f7:track:d1c328d5a7b60e31",
+        "start": {
+          "tick": 0,
+          "subTick": 0
+        },
+        "duration": {
+          "tick": 3840,
+          "subTick": 0
+        },
+        "gainDb": 0,
+        "fades": {
+          "fadeIn": {
+            "tick": 0,
+            "subTick": 0
+          },
+          "fadeOut": {
+            "tick": 0,
+            "subTick": 0
+          },
+          "inCurve": "auto",
+          "outCurve": "auto",
+          "minimumMs": 5
+        },
+        "content": {
+          "kind": "audio",
+          "sourceId": "project:legacy:7df12d71801587f7:source:9bd0d874469eb059",
+          "sourceStart": 0.5,
+          "sourceDuration": 2.090909090909091,
+          "warp": {
+            "enabled": true,
+            "preservePitch": true,
+            "ratio": 1,
+            "markers": [
+              {
+                "id": "project:legacy:7df12d71801587f7:warpmarker:8acc396071a8a7d9",
+                "source": 0.5,
+                "position": {
+                  "tick": 0,
+                  "subTick": 0
+                }
+              },
+              {
+                "id": "project:legacy:7df12d71801587f7:warpmarker:0e1530e3388ad707",
+                "source": 1.5,
+                "position": {
+                  "tick": 1975,
+                  "subTick": 858993459
+                }
+              },
+              {
+                "id": "project:legacy:7df12d71801587f7:warpmarker:03c763a56417ffdc",
+                "source": 2.590909090909091,
+                "position": {
+                  "tick": 3840,
+                  "subTick": 0
+                }
+              }
+            ],
+            "context": {
+              "phaseTakt": 0,
+              "punkte": [
+                {
+                  "quelleS": 0.5,
+                  "takt": 0
+                },
+                {
+                  "quelleS": 1.5,
+                  "takt": 0.514375
+                },
+                {
+                  "quelleS": 2.590909090909091,
+                  "takt": 1
+                }
+              ]
+            }
+          }
+        },
+        "processing": [],
+        "polarity": false,
+        "offsetMs": 0,
+        "pitchSemitones": 0,
+        "pitchMode": "speed"
+      }
+    ],
+    "arrangements": [
+      {
+        "id": "project:legacy:7df12d71801587f7:arrangement:root",
+        "name": "Arrangement",
+        "length": {
+          "tick": 3840,
+          "subTick": 0
+        },
+        "trackIds": [
+          "project:legacy:7df12d71801587f7:track:d1c328d5a7b60e31"
+        ],
+        "markers": [],
+        "regions": []
+      }
+    ],
+    "rootArrangementId": "project:legacy:7df12d71801587f7:arrangement:root",
+    "routes": [
+      {
+        "id": "project:legacy:7df12d71801587f7:route:deck:0",
+        "from": {
+          "kind": "deck",
+          "id": "project:legacy:7df12d71801587f7:deck:0"
+        },
+        "to": {
+          "kind": "master",
+          "id": "project:legacy:7df12d71801587f7:master"
+        },
+        "gainDb": 0,
+        "enabled": true,
+        "preFader": false
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:route:deck:1",
+        "from": {
+          "kind": "deck",
+          "id": "project:legacy:7df12d71801587f7:deck:1"
+        },
+        "to": {
+          "kind": "master",
+          "id": "project:legacy:7df12d71801587f7:master"
+        },
+        "gainDb": 0,
+        "enabled": true,
+        "preFader": false
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:route:deck:2",
+        "from": {
+          "kind": "deck",
+          "id": "project:legacy:7df12d71801587f7:deck:2"
+        },
+        "to": {
+          "kind": "master",
+          "id": "project:legacy:7df12d71801587f7:master"
+        },
+        "gainDb": 0,
+        "enabled": true,
+        "preFader": false
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:route:deck:3",
+        "from": {
+          "kind": "deck",
+          "id": "project:legacy:7df12d71801587f7:deck:3"
+        },
+        "to": {
+          "kind": "master",
+          "id": "project:legacy:7df12d71801587f7:master"
+        },
+        "gainDb": 0,
+        "enabled": true,
+        "preFader": false
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:route:deck:4",
+        "from": {
+          "kind": "deck",
+          "id": "project:legacy:7df12d71801587f7:deck:4"
+        },
+        "to": {
+          "kind": "master",
+          "id": "project:legacy:7df12d71801587f7:master"
+        },
+        "gainDb": 0,
+        "enabled": true,
+        "preFader": false
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:route:deck:5",
+        "from": {
+          "kind": "deck",
+          "id": "project:legacy:7df12d71801587f7:deck:5"
+        },
+        "to": {
+          "kind": "master",
+          "id": "project:legacy:7df12d71801587f7:master"
+        },
+        "gainDb": 0,
+        "enabled": true,
+        "preFader": false
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:route:deck:6",
+        "from": {
+          "kind": "deck",
+          "id": "project:legacy:7df12d71801587f7:deck:6"
+        },
+        "to": {
+          "kind": "master",
+          "id": "project:legacy:7df12d71801587f7:master"
+        },
+        "gainDb": 0,
+        "enabled": true,
+        "preFader": false
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:route:deck:7",
+        "from": {
+          "kind": "deck",
+          "id": "project:legacy:7df12d71801587f7:deck:7"
+        },
+        "to": {
+          "kind": "master",
+          "id": "project:legacy:7df12d71801587f7:master"
+        },
+        "gainDb": 0,
+        "enabled": true,
+        "preFader": false
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:route:deck:8",
+        "from": {
+          "kind": "deck",
+          "id": "project:legacy:7df12d71801587f7:deck:8"
+        },
+        "to": {
+          "kind": "master",
+          "id": "project:legacy:7df12d71801587f7:master"
+        },
+        "gainDb": 0,
+        "enabled": true,
+        "preFader": false
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:route:deck:9",
+        "from": {
+          "kind": "deck",
+          "id": "project:legacy:7df12d71801587f7:deck:9"
+        },
+        "to": {
+          "kind": "master",
+          "id": "project:legacy:7df12d71801587f7:master"
+        },
+        "gainDb": 0,
+        "enabled": true,
+        "preFader": false
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:route:deck:10",
+        "from": {
+          "kind": "deck",
+          "id": "project:legacy:7df12d71801587f7:deck:10"
+        },
+        "to": {
+          "kind": "master",
+          "id": "project:legacy:7df12d71801587f7:master"
+        },
+        "gainDb": 0,
+        "enabled": true,
+        "preFader": false
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:route:deck:11",
+        "from": {
+          "kind": "deck",
+          "id": "project:legacy:7df12d71801587f7:deck:11"
+        },
+        "to": {
+          "kind": "master",
+          "id": "project:legacy:7df12d71801587f7:master"
+        },
+        "gainDb": 0,
+        "enabled": true,
+        "preFader": false
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:route:deck:12",
+        "from": {
+          "kind": "deck",
+          "id": "project:legacy:7df12d71801587f7:deck:12"
+        },
+        "to": {
+          "kind": "master",
+          "id": "project:legacy:7df12d71801587f7:master"
+        },
+        "gainDb": 0,
+        "enabled": true,
+        "preFader": false
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:route:deck:13",
+        "from": {
+          "kind": "deck",
+          "id": "project:legacy:7df12d71801587f7:deck:13"
+        },
+        "to": {
+          "kind": "master",
+          "id": "project:legacy:7df12d71801587f7:master"
+        },
+        "gainDb": 0,
+        "enabled": true,
+        "preFader": false
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:route:deck:14",
+        "from": {
+          "kind": "deck",
+          "id": "project:legacy:7df12d71801587f7:deck:14"
+        },
+        "to": {
+          "kind": "master",
+          "id": "project:legacy:7df12d71801587f7:master"
+        },
+        "gainDb": 0,
+        "enabled": true,
+        "preFader": false
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:route:deck:15",
+        "from": {
+          "kind": "deck",
+          "id": "project:legacy:7df12d71801587f7:deck:15"
+        },
+        "to": {
+          "kind": "master",
+          "id": "project:legacy:7df12d71801587f7:master"
+        },
+        "gainDb": 0,
+        "enabled": true,
+        "preFader": false
+      },
+      {
+        "id": "project:legacy:7df12d71801587f7:route:5b70c1d350db07df",
+        "from": {
+          "kind": "track",
+          "id": "project:legacy:7df12d71801587f7:track:d1c328d5a7b60e31"
+        },
+        "to": {
+          "kind": "master",
+          "id": "project:legacy:7df12d71801587f7:master"
+        },
+        "gainDb": 0,
+        "enabled": true,
+        "preFader": false
+      }
+    ],
+    "automation": [],
+    "mixer": {
+      "crossfader": 0,
+      "curve": "mix",
+      "curveValue": null,
+      "cutIn": [
+        0,
+        0
+      ],
+      "hamster": false,
+      "cueMix": 0.5,
+      "cueGainDb": -6,
+      "boothGainDb": -6,
+      "testToneHz": 440,
+      "testToneGainDb": -18,
+      "sequencerTargetDeck": null,
+      "masterEffect": null,
+      "sequencerEffect": null
+    },
+    "sync": {
+      "masterDeckId": null,
+      "coupledTempoBpm": null
+    },
+    "master": {
+      "id": "project:legacy:7df12d71801587f7:master",
+      "mode": "legacy",
+      "driveDb": 0,
+      "channel": {
+        "gainDb": 0,
+        "trimDb": 0,
+        "pan": 0,
+        "mute": false,
+        "solo": false,
+        "eq": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "isolator": true,
+        "filter": {
+          "position": 0,
+          "resonance": 0.707,
+          "kind": "sweep",
+          "crossoverHz": [
+            250,
+            2500
+          ],
+          "boostDb": 6,
+          "cutDb": -26
+        },
+        "effectSend": 1,
+        "pfl": false,
+        "crossfaderAssignment": "durch",
+        "effects": [],
+        "legacyParameters": {}
+      },
+      "limiter": {
+        "level": 0
+      },
+      "quality": "standard"
+    },
+    "devicePreferences": {},
+    "analyses": [],
+    "legacy": [
+      {
+        "kind": "hades-pre-project-v3",
+        "identity": "C:\\Musik\\Beispiel.projekt.json",
+        "content": {
+          "clips": [
+            {
+              "gain": 1,
+              "laengeTakte": 1,
+              "pfad": "warp-native.wav",
+              "quelleStartS": 0.5,
+              "spur": 0,
+              "startTakt": 0
+            }
+          ],
+          "masterDb": 0,
+          "spuren": [
+            {
+              "db": 0,
+              "name": "Warp",
+              "pan": 0,
+              "solo": false,
+              "stumm": false
+            }
+          ],
+          "tempo": 84,
+          "v": 1
+        },
+        "notices": []
+      },
+      {
+        "kind": "schnitt-v2-merge",
+        "identity": "C:\\Musik\\Beispiel.projekt.json",
+        "content": {
+          "clips": [
+            {
+              "ankerAn": true,
+              "ankerS": 0,
+              "ausblendKurve": "",
+              "ausblendTakte": 0,
+              "dauerS": 0,
+              "db": 0,
+              "einblendKurve": "",
+              "einblendTakte": 0,
+              "id": "project:legacy:7df12d71801587f7:clip:d1c328d5a7b60e31",
+              "intervallS": 0,
+              "laengeTakte": 1,
+              "name": "warp-native.wav",
+              "pfad": "warp-native.wav",
+              "polaritaet": false,
+              "quelleStartS": 0.5,
+              "schlaegeJeTakt": 4,
+              "spur": 0,
+              "startTakt": 0,
+              "tonhoeheHalbtoene": 0,
+              "tonhoeheModus": "geschwindigkeit",
+              "versatzMs": 0,
+              "warp": true,
+              "warpKontext": {
+                "phaseTakt": 0,
+                "punkte": [
+                  {
+                    "quelleS": 0.5,
+                    "takt": 0
+                  },
+                  {
+                    "quelleS": 1.5,
+                    "takt": 0.514375
+                  },
+                  {
+                    "quelleS": 2.590909090909091,
+                    "takt": 1
+                  }
+                ]
+              },
+              "warpMarker": [
+                {
+                  "id": "project:legacy:7df12d71801587f7:clip:d1c328d5a7b60e31:warp:anfang",
+                  "quelleS": 0.5,
+                  "takt": 0
+                },
+                {
+                  "id": "ui-warp:muusplum:1",
+                  "quelleS": 1.5,
+                  "takt": 0.514375
+                },
+                {
+                  "id": "project:legacy:7df12d71801587f7:clip:d1c328d5a7b60e31:warp:ende",
+                  "quelleS": 2.590909090909091,
+                  "takt": 1
+                }
+              ]
+            }
+          ],
+          "gruppen": [],
+          "marken": [],
+          "masterDb": 0,
+          "regionen": [],
+          "spuren": [
+            {
+              "db": 0,
+              "farbe": 0,
+              "hoehe": 110,
+              "kette": {
+                "eq": [
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "filter": 0,
+                "filterTyp": "sweep",
+                "guete": 0.707,
+                "isolator": true
+              },
+              "name": "Warp",
+              "pan": 0,
+              "solo": false,
+              "stumm": false
+            }
+          ],
+          "tempo": 120,
+          "tempoKarte": [
+            {
+              "at": {
+                "subTick": 0,
+                "tick": 0
+              },
+              "bpm": 120
+            },
+            {
+              "at": {
+                "subTick": 0,
+                "tick": 1920
+              },
+              "bpm": 110
+            }
+          ],
+          "v": 2
+        },
+        "notices": []
+      }
+    ],
+    "extensions": {}
+  },
+  "cut": {
+    "v": 2,
+    "tempo": 120,
+    "masterDb": 0,
+    "tempoKarte": [
+      {
+        "at": {
+          "subTick": 0,
+          "tick": 0
+        },
+        "bpm": 120
+      },
+      {
+        "at": {
+          "subTick": 0,
+          "tick": 1920
+        },
+        "bpm": 110
+      }
+    ],
+    "spuren": [
+      {
+        "name": "Warp",
+        "farbe": 0,
+        "db": 0,
+        "pan": 0,
+        "hoehe": 110,
+        "stumm": false,
+        "solo": false,
+        "kette": {
+          "eq": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "filter": 0,
+          "filterTyp": "sweep",
+          "guete": 0.707,
+          "isolator": true
+        }
+      }
+    ],
+    "marken": [],
+    "regionen": [],
+    "gruppen": [],
+    "clips": [
+      {
+        "id": "project:legacy:7df12d71801587f7:clip:d1c328d5a7b60e31",
+        "pfad": "warp-native.wav",
+        "name": "warp-native.wav",
+        "spur": 0,
+        "startTakt": 0,
+        "laengeTakte": 0.25,
+        "quelleStartS": 0.5,
+        "dauerS": 0,
+        "polaritaet": false,
+        "versatzMs": 0,
+        "tonhoeheHalbtoene": 0,
+        "tonhoeheModus": "geschwindigkeit",
+        "warpMarker": [
+          {
+            "id": "project:legacy:7df12d71801587f7:clip:d1c328d5a7b60e31:warp:anfang",
+            "quelleS": 0.5,
+            "takt": 0
+          },
+          {
+            "id": "project:legacy:7df12d71801587f7:clip:d1c328d5a7b60e31:warp:ende",
+            "quelleS": 0.9847950639048038,
+            "takt": 0.25
+          }
+        ],
+        "warpKontext": {
+          "punkte": [
+            {
+              "quelleS": 0.5,
+              "takt": 0
+            },
+            {
+              "quelleS": 1.5,
+              "takt": 0.514375
+            },
+            {
+              "quelleS": 2.590909090909091,
+              "takt": 1
+            }
+          ],
+          "phaseTakt": 0
+        },
+        "db": 0,
+        "einblendTakte": 0,
+        "ausblendTakte": 0,
+        "ankerS": 0,
+        "intervallS": 0,
+        "schlaegeJeTakt": 4,
+        "ankerAn": true,
+        "warp": true,
+        "einblendKurve": "",
+        "ausblendKurve": ""
+      },
+      {
+        "id": "cmuuspty0m0",
+        "pfad": "warp-native.wav",
+        "name": "warp-native.wav",
+        "spur": 0,
+        "startTakt": 0.25,
+        "laengeTakte": 0.75,
+        "quelleStartS": 0.9847950639048038,
+        "dauerS": 0,
+        "polaritaet": false,
+        "versatzMs": 0,
+        "tonhoeheHalbtoene": 0,
+        "tonhoeheModus": "geschwindigkeit",
+        "warpMarker": [
+          {
+            "id": "cmuuspty0m0:warp:anfang",
+            "quelleS": 0.9847950639048038,
+            "takt": 0
+          },
+          {
+            "id": "cmuuspty0m0:warp:i0",
+            "quelleS": 1.5,
+            "takt": 0.264375
+          },
+          {
+            "id": "cmuuspty0m0:warp:ende",
+            "quelleS": 2.590909090909091,
+            "takt": 0.75
+          }
+        ],
+        "warpKontext": {
+          "punkte": [
+            {
+              "quelleS": 0.5,
+              "takt": 0
+            },
+            {
+              "quelleS": 1.5,
+              "takt": 0.514375
+            },
+            {
+              "quelleS": 2.590909090909091,
+              "takt": 1
+            }
+          ],
+          "phaseTakt": 0.25
+        },
+        "db": 0,
+        "einblendTakte": 0,
+        "ausblendTakte": 0,
+        "ankerS": 0,
+        "intervallS": 0,
+        "schlaegeJeTakt": 4,
+        "ankerAn": true,
+        "warp": true,
+        "einblendKurve": "",
+        "ausblendKurve": ""
+      }
+    ]
+  }
+}

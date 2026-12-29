@@ -1,0 +1,147 @@
+.schnitt-vergleich {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  margin: 0;
+  color: var(--schrift);
+  background: var(--grund);
+  border-bottom: 1px solid var(--rand);
+}
+
+/* Ausdrücklich, weil `[hidden]` jeder Klassenregel mit `display` unterliegt. */
+.schnitt-vergleich[hidden],
+/* Geschlossen ist der Vergleich ganz weg: Der Schalter steht im Band. */
+.schnitt-vergleich:not([open]) {
+  display: none;
+}
+
+.schnitt-vergleich > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 22px;
+  padding: 0 10px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--gedaempft);
+  background: var(--platte);
+}
+
+.schnitt-vergleich-auswahl {
+  color: var(--gedaempft);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.schnitt-vergleich-inhalt {
+  padding: 0 8px 8px;
+}
+
+.schnitt-vergleich-werkzeuge {
+  display: flex;
+  gap: 6px;
+  padding: 3px 0 5px;
+}
+
+.schnitt-vergleich-stand {
+  min-height: 1.25em;
+  margin: 2px 0 6px;
+  color: var(--gedaempft);
+  font-size: 11px;
+}
+
+.schnitt-vergleich-hinweis {
+  max-width: 105ch;
+  margin: 2px 0 4px;
+  color: var(--gedaempft);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.schnitt-vergleich-kopf,
+.schnitt-vergleich-zeile {
+  display: grid;
+  grid-template-columns: minmax(112px, 180px) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px;
+}
+
+.schnitt-vergleich-kopf {
+  min-height: 28px;
+  color: var(--gedaempft);
+  border-bottom: 1px solid var(--rand);
+}
+
+.schnitt-vergleich-kopf-label,
+.schnitt-vergleich-titel {
+  align-self: center;
+  overflow: hidden;
+  padding-left: 7px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+.schnitt-vergleich-achse {
+  position: relative;
+  min-width: 0;
+  height: 28px;
+}
+
+.schnitt-vergleich-achse canvas {
+  display: block;
+  width: 100%;
+  height: 28px;
+}
+
+#schnitt-vergleich-kopf-marke {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.schnitt-vergleich-zeile {
+  min-height: 54px;
+  border-bottom: 1px solid var(--rand);
+}
+
+.schnitt-vergleich-titel {
+  border-left: 2px solid var(--vergleich-farbe, var(--gedaempft));
+  color: var(--vergleich-farbe, var(--gedaempft));
+}
+
+.schnitt-vergleich-zeile[data-farbe="0"] { --vergleich-farbe: var(--spur-farbe-0); }
+.schnitt-vergleich-zeile[data-farbe="1"] { --vergleich-farbe: var(--spur-farbe-1); }
+.schnitt-vergleich-zeile[data-farbe="2"] { --vergleich-farbe: var(--spur-farbe-2); }
+.schnitt-vergleich-zeile[data-farbe="3"] { --vergleich-farbe: var(--spur-farbe-3); }
+.schnitt-vergleich-zeile[data-farbe="4"] { --vergleich-farbe: var(--spur-farbe-4); }
+.schnitt-vergleich-zeile[data-farbe="5"] { --vergleich-farbe: var(--spur-farbe-5); }
+.schnitt-vergleich-zeile[data-farbe="6"] { --vergleich-farbe: var(--spur-farbe-6); }
+.schnitt-vergleich-zeile[data-farbe="7"] { --vergleich-farbe: var(--spur-farbe-7, var(--gedaempft)); }
+
+.schnitt-vergleich-bild {
+  display: block;
+  width: 100%;
+  height: 54px;
+  min-width: 0;
+  background: color-mix(in srgb, var(--grund) 90%, white 10%);
+}
+
+.schnitt-vergleich-zeilenstand {
+  grid-column: 2;
+  align-self: start;
+  margin-top: -3px;
+  color: var(--gedaempft);
+  font-size: 10px;
+}
+
+@media (max-width: 680px) {
+  .schnitt-vergleich-kopf,
+  .schnitt-vergleich-zeile {
+    grid-template-columns: minmax(84px, 112px) minmax(0, 1fr);
+    gap: 4px;
+  }
+  .schnitt-vergleich-inhalt { padding-inline: 4px; }
+}

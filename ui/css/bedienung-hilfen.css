@@ -1,0 +1,171 @@
+/* Nach den Fachstyles geladen, ohne deren Raster umzubauen. */
+.tastenhilfe-knopf {
+  flex: none;
+  width: auto;
+  min-width: 24px;
+  min-height: 28px;
+  white-space: nowrap;
+}
+
+/* Eine Zeile bleibt ein zusammengehöriges Paar, auch bei 480 CSS-px
+   (960 px mit 200 % Browserzoom). Lange Tastennamen dürfen umbrechen. */
+.kuerzel-karte .tastenhilfe {
+  display: block;
+}
+.kuerzel-karte .tastenhilfe > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--s3);
+  align-items: baseline;
+  padding-block: var(--s2);
+  border-bottom: 1px solid var(--rand);
+}
+.kuerzel-karte .tastenhilfe > div kbd,
+.kuerzel-karte .tastenhilfe > div:nth-child(even) kbd {
+  min-width: 0;
+  margin-left: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.kuerzel-karte .tastenhilfe span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#kuerzel-schirm .kuerzel-kopf,
+#schnitt-kuerzel-schirm .kuerzel-kopf {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--karte);
+}
+@media (max-width: 600px) {
+  :is(#kuerzel-schirm, #schnitt-kuerzel-schirm) { padding: var(--s2); }
+  :is(#kuerzel-schirm, #schnitt-kuerzel-schirm) > .kuerzel-karte { padding: var(--s3); max-height: 88dvh; }
+  :is(#kuerzel-schirm, #schnitt-kuerzel-schirm) .kuerzel-kopf { flex-wrap: wrap; gap: var(--s2); }
+}
+
+/* Der Blick hat sein eigenes Raster. Inline-Spalten aus der normalen
+   Mehrdeck-Anordnung dürfen darin keine zusätzlichen Bahnen erzeugen. */
+body[data-vollansicht]:not([data-einzelfenster])[data-tafelmodus="nebeneinander"] .pult {
+  grid-template-columns: none !important;
+  grid-template-rows: max-content;
+  grid-auto-rows: max-content;
+  min-height: max-content;
+  align-items: start;
+}
+body[data-vollansicht]:not([data-einzelfenster])[data-tafelmodus="nebeneinander"] .pult > :not(.splitter) {
+  align-self: start;
+  min-height: max-content;
+}
+body[data-vollansicht]:not([data-einzelfenster])[data-tafelmodus="nebeneinander"] .pult > :not(.splitter) > .deck {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: max-content;
+  max-height: none;
+}
+
+/* 24 x 24 CSS-px für Fades und mindestens 24 px breite Trim-Kanten, sobald die
+   Kachel Platz dafür hat. 24 px oben gehören ausschließlich der Blende, darunter
+   gehört die Kante dem Trim. */
+@container (min-width: 96px) {
+  .schnitt-spur:has(> .schnitt-spur-kopf:not([data-stufe="klein"])) .schnitt-blende-griff {
+    width: 24px;
+    height: 24px;
+  }
+  .schnitt-spur:has(> .schnitt-spur-kopf:not([data-stufe="klein"])) :is(.schnitt-clip-kante, .schnitt-clip-kante-links) {
+    top: 24px;
+    width: 24px;
+    z-index: 4;
+  }
+  .schnitt-spur:has(> .schnitt-spur-kopf:not([data-stufe="klein"])) .schnitt-clip-slip {
+    left: 24px;
+    right: 24px;
+  }
+  /* Die Knöpfe bleiben oben, wie es `baueClipKachel` zusagt; die Kante behält den Rest ihrer Höhe. */
+  .schnitt-spur:has(> .schnitt-spur-kopf:not([data-stufe="klein"])) .schnitt-clip-anker {
+    z-index: 5;
+  }
+}
+
+/* Ziel der Pulttasten. Die Marke „Tasten“ sitzt im Kopf der Deckkachel, gleich hinter dem Namen, und
+   steht nur am Ziel-Deck (`data-ziel="ja"`, gesetzt von `zeichneZiel` in index.js). */
+.panel-ziel {
+  flex: none;
+  margin: 0 auto 0 var(--s2);
+  padding: 0 var(--s2);
+  border: 1px solid var(--signal);
+  border-radius: var(--radius-xs);
+  color: var(--signal);
+  font-size: var(--t-xs);
+  line-height: 16px;
+  white-space: nowrap;
+}
+.panel-ziel:not([data-ziel="ja"]) {
+  display: none;
+}
+
+/* Last und Latenz im Kopf, ein eingelassenes Feld wie die Verbindungsanzeige. Es steht hinter ihr
+   (`.verbindung` trägt `margin-left: auto`) und bricht nie um: die Kopfleiste ist eine Zeile. */
+.kopf-last {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 28px;
+  margin: 0;
+  padding: var(--s1) var(--s3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  background: var(--mulde);
+  box-shadow: var(--versenkt);
+  font-size: var(--t-s);
+  font-variant-numeric: tabular-nums;
+  color: var(--gedaempft);
+  white-space: nowrap;
+}
+.kopf-last-wert {
+  color: var(--schrift);
+  font-weight: 600;
+  text-align: right;
+}
+#kopf-last-wert { min-width: 4.5ch; }
+#kopf-latenz-wert { min-width: 6.5ch; }
+.kopf-last-trenner {
+  align-self: stretch;
+  width: 1px;
+  margin-block: 3px;
+  background: var(--rand);
+}
+/* Ohne Ausgabegerät (Lampe „Gerät weg“) gibt es keine Messung; die Lampe bekommt den Platz. */
+.kopf-last[data-aus="ja"] {
+  display: none;
+}
+/* Unter 1200 px hat die Gruppe keinen Platz. Last und Latenz stehen weiter in der Technik-Tafel. */
+@media (max-width: 1199.98px) {
+  .topleiste .kopf-last {
+    display: none;
+  }
+}
+/* Läuft eine Aufnahme, stehen Lampe und Marken-Knopf im Kopf, und bei 1366 px bleibt dann kein Platz für die
+   Latenz (die ohnehin nur eine Eigenschaft des Geräts ist). Die Last, die sich ändert, bleibt. */
+.kopf-last[data-eng="ja"] .kopf-last-latenz {
+  display: none;
+}
+/* Der Zonenschalter (Wellen · Pads · Kanalzug) ist ein Bedienelement, keine Anzeige. Unter 1000 px, wo ohnehin nicht alles
+   hineinpasst, gilt das nicht (die Kopfleiste würde sonst seitwärts rollen). */
+@media (min-width: 1000px) {
+  .topleiste > .ansicht:not(.schnitt-transport) {
+    flex: none;
+  }
+}
+.kopf-last[data-last="leer"] .kopf-last-wert {
+  color: var(--gedaempft);
+  font-weight: 400;
+}
+.kopf-last[data-last="kritisch"] {
+  border-color: var(--live);
+  color: var(--live);
+}
+.kopf-last[data-last="kritisch"] .kopf-last-wert {
+  color: var(--live);
+}

@@ -1,0 +1,131 @@
+/* „Aglaope“: das Stimmfenster der Schnittseite. Eine Platte: oben die Stimmen und zwei Displays, darunter sechs Felder und der
+   Ausgang, alle offen. */
+.agl {
+  --agl-farbe: var(--familie-stimme);
+  --agl-leucht: var(--familie-stimme-display);
+  --agl-text: var(--wf-gedaempft);
+  --agl-hell: var(--wf-schrift);
+  position: fixed;
+  z-index: 84;
+  display: flex;
+  flex-direction: column;
+  width: min(980px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--platte);
+  color: var(--schrift);
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 1px var(--fuge), var(--schatten-l);
+  font: 11.5px/1.25 var(--schrift-platte);
+}
+.agl button, .agl select { font: inherit; color: inherit; cursor: pointer; }
+.agl:focus { outline: none; }
+.agl :focus-visible { outline: var(--fokus); outline-offset: -1px; }
+.agl-griff:focus-visible { outline: none; }
+.agl-griff:focus-visible .agl-schild { outline: var(--fokus); outline-offset: 3px; }
+.agl button:disabled { cursor: not-allowed; opacity: var(--gesperrt); }
+
+.agl-kopf { flex: none; display: flex; align-items: center; gap: 12px; height: 34px; padding: 0 6px 0 12px; }
+.agl-griff { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; height: 100%; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
+.agl-griff:active { cursor: grabbing; }
+.agl-schild { position: relative; flex: none; padding-left: 10px; font-size: 13px; font-weight: 600; }
+.agl-schild::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; border-radius: 1px; background: var(--agl-farbe); }
+.agl-titel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--gedaempft); }
+.agl-zu { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--radius-xs); background: none; color: var(--gedaempft); }
+.agl-zu:hover { background: var(--taste); color: var(--schrift); }
+
+/* Tasten einer Wahl: eine Reihe, die gewählte ist gefüllt. */
+.agl-segmente { display: flex; gap: 1px; border-radius: var(--radius-xs); overflow: hidden; }
+.agl-segment { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex: 1; height: 22px; padding: 0 9px; border: 0; background: var(--taste); color: var(--gedaempft); white-space: nowrap; }
+.agl-segment:hover:not(:disabled) { background: var(--taste-hell); color: var(--schrift); }
+.agl-segment[aria-pressed="true"]:not(:disabled) { background: var(--taste-an); color: var(--taste-schrift); }
+
+.agl-presets { flex: none; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; padding: 0 12px 8px; }
+.agl-preset { display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-width: 0; height: 36px; padding: 3px 4px 4px; border: 0; border-radius: var(--radius-xs); background: var(--taste); color: var(--gedaempft); }
+.agl-preset svg { width: 56px; height: 16px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.agl-preset-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 13px; }
+.agl-preset:hover { background: var(--taste-hell); color: var(--schrift); }
+.agl-preset[aria-pressed="true"] { background: var(--taste-an); color: var(--taste-schrift); }
+.agl-preset[aria-pressed="true"] svg { stroke: var(--agl-leucht); }
+
+.agl-bilder { flex: none; display: grid; grid-template: minmax(0, 1fr) / 292px minmax(0, 1fr); gap: 1px; height: 156px; padding: 0 12px 8px; }
+.agl-bilder canvas { min-width: 0; min-height: 0; width: 100%; height: 100%; background: var(--display); touch-action: none; }
+.agl-klangbild { cursor: move; }
+.agl-melodie { cursor: crosshair; }
+
+/* ── Die Felder: drei Reihen ohne Reiter, getrennt durch Fugen. ── */
+.agl-platte { flex: 0 1 auto; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); }
+.agl-feld { min-width: 0; padding: 5px 10px 6px 12px; box-shadow: inset 0 1px 0 var(--fuge), inset 0 2px 0 var(--fuge-licht), inset 1px 0 0 var(--fuge), inset 2px 0 0 var(--fuge-licht); }
+.agl-feld:is([data-feld="ton"], [data-feld="harmonien"], [data-feld="kunst"]) { box-shadow: inset 0 1px 0 var(--fuge), inset 0 2px 0 var(--fuge-licht); }
+.agl-feld[data-feld="ton"] { grid-column: span 10; }
+.agl-feld[data-feld="klang"] { grid-column: span 14; }
+.agl-feld[data-feld="harmonien"] { grid-column: span 13; }
+.agl-feld[data-feld="raum"] { grid-column: span 7; }
+.agl-feld[data-feld="aus"] { grid-column: span 4; }
+.agl-feld[data-feld="kunst"] { grid-column: span 9; }
+.agl-feld[data-feld="takt"] { grid-column: span 15; }
+.agl-feld-name { margin: 0; font: inherit; line-height: 16px; color: var(--gedaempft); }
+.agl-feld[data-an="true"] > .agl-feld-name { color: var(--schrift); }
+/* Unten ausgerichtet: Die Namen aller Knöpfe einer Reihe stehen auf einer Linie. */
+.agl-feld-innen { display: flex; align-items: flex-end; gap: 8px; }
+.agl-stapel { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; padding-bottom: 16px; }
+[data-feld="ton"] .agl-stapel { padding-bottom: 27px; }
+
+.agl-knopf { --dreh-wert-breite: 54px; flex: none; display: flex; flex-direction: column; align-items: center; width: 54px; }
+.agl-knopf .dreh { --groesse: 30px; }
+.agl-knopf[data-rang="haupt"] { --dreh-wert-breite: 62px; width: 62px; }
+.agl-knopf[data-rang="haupt"] .dreh { --groesse: 40px; }
+.agl-knopf-name { order: 2; margin-top: 3px; line-height: 14px; white-space: nowrap; color: var(--gedaempft); }
+.agl-knopf .dreh-wert, .agl-knopf .dreh-wert:disabled { order: 3; opacity: 0; }
+.agl-knopf:is(:hover, :focus-within) .dreh-wert, .agl-knopf .dreh-wert[data-geaendert="ja"] { opacity: 1; }
+
+.agl-wahl { display: flex; min-width: 0; }
+.agl-wahl select { width: 100%; min-width: 0; height: 22px; min-height: 0; padding: 0 18px 0 7px; border: 0; border-radius: var(--radius-xs); background-color: var(--taste); box-shadow: none; }
+.agl-wahl select:hover { background-color: var(--taste-hell); }
+.agl-farbwahl { flex: 1 1 96px; padding-bottom: 37px; }
+/* Der Pfeil aus `index.css` ist gedämpft und auf der dunklen Taste nicht zu sehen: Hier hat er die Farbe der Schrift. */
+:is(.agl-farbwahl, .agl-harmonie)[data-an="true"] select {
+  background-color: var(--taste-an); color: var(--taste-schrift);
+  background-image: linear-gradient(45deg, transparent 50%, currentcolor 50%), linear-gradient(135deg, currentcolor 50%, transparent 50%);
+}
+
+.agl-harmonien { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; min-width: 0; padding-bottom: 19px; }
+.agl-harmonie { flex-direction: column; gap: 4px; }
+.agl-harmonie-pegel { appearance: none; width: 100%; height: 14px; min-height: 0; margin: 0; padding: 0; border: 0; background: linear-gradient(var(--bahn), var(--bahn)) center / 100% 2px no-repeat; cursor: pointer; }
+.agl-harmonie-pegel::-webkit-slider-runnable-track { height: 14px; background: none; border: 0; }
+.agl-harmonie-pegel::-webkit-slider-thumb { appearance: none; width: 3px; height: 12px; margin-top: 1px; border: 0; border-radius: 1px; background: var(--signal); box-shadow: none; }
+.agl-harmonie-pegel:disabled { opacity: var(--gesperrt); cursor: default; }
+
+.agl-arten .agl-segment { flex-direction: column; gap: 1px; height: 36px; padding: 0 2px; }
+
+.agl-schritte { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 2px; touch-action: none; }
+.agl-schritt { height: 36px; padding: 0; border: 0; border-radius: var(--radius-xs); background: var(--taste); }
+.agl-schritt:nth-child(4n+1) { background: var(--taste-hell); }
+.agl-schritt:hover { background: var(--taste-an); }
+.agl-schritt[aria-pressed="true"] { background: var(--agl-farbe); }
+.agl-zeile { display: flex; gap: 4px; }
+.agl-hack .agl-wahl { flex: 0 0 140px; }
+.agl-schalter { height: 22px; padding: 0 9px; border: 0; border-radius: var(--radius-xs); background: var(--taste); color: var(--gedaempft); }
+.agl-schalter:hover { background: var(--taste-hell); color: var(--schrift); }
+.agl-schalter[aria-pressed="true"] { background: var(--taste-an); color: var(--taste-schrift); }
+
+.agl-fuss { flex: none; display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; box-shadow: inset 0 1px 0 var(--fuge), inset 0 2px 0 var(--fuge-licht); }
+.agl-mitte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 0 6px; }
+.agl-stand { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--gedaempft); font-variant-numeric: tabular-nums; }
+.agl-stand[data-art="fehler"] { color: var(--schlecht); }
+.agl-stand[data-art="achtung"] { color: var(--live); }
+.agl-balken { appearance: none; width: 100%; height: 2px; border: 0; overflow: hidden; background: var(--taste); }
+.agl-balken[hidden] { display: none; }
+.agl-balken::-webkit-progress-bar { background: var(--taste); }
+.agl-balken::-webkit-progress-value { background: var(--live); }
+.agl-hoeren, .agl-tat { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 26px; padding: 0 11px; border: 0; border-radius: var(--radius-s); background: var(--taste); white-space: nowrap; }
+.agl-hoeren { width: 46px; padding: 0; }
+.agl-hoeren[aria-pressed="true"] { color: var(--live); }
+.agl-hoeren:hover:not(:disabled), .agl-tat:hover:not(:disabled) { background: var(--taste-hell); }
+.agl-legen:not(:disabled) { background: var(--taste-an); color: var(--taste-schrift); }
+.agl-legen:hover:not(:disabled) { background: color-mix(in srgb, var(--taste-an) 86%, var(--taste-schrift)); }
+
+/* Der Knopf im Inspektor ist ein Werkzeug wie die übrigen (`.insp-werkzeug`) und belegt zwei Plätze; daneben der im Band. */
+.insp-stimme { grid-column: span 2; }
+.schnitt-band-stimme[aria-pressed="true"] { box-shadow: inset 0 -2px 0 var(--signal); }

@@ -1,0 +1,861 @@
+/* ══════════════════════════════════════════════════════════════════════
+   das Pult als eine Platte
+
+   Deck, Mixer, Master und Deck stehen auf derselben Platte; getrennt werden sie von Fugen, nicht von Rahmen. */
+
+/* Die Farben der Decks (`--deck-ton`) stehen in `index.css` bei der Wahl der Deckfarbe; hier nur die der Zeilenwelle. */
+:root { --zeilenwelle-tief: #4a6fa5; --zeilenwelle-mitte: #c98a45; --zeilenwelle-hoch: #ece8dd; }
+:root[data-thema="hell"] { --zeilenwelle-tief: #55779f; --zeilenwelle-mitte: #a9713a; --zeilenwelle-hoch: #4a463e; }
+
+/* ══ Teil 1 · Erscheinung ═══════════════════════════════════════════════ */
+body:not(.schnitt-seite) { background: var(--platte); }
+/* Angeheftet endet das Blatt über der Tafel (`main` hält ihre Höhe frei); mehr Polster ließe die Seite rollen. */
+html[data-bib-dock-fuss] body { padding-bottom: 0; }
+/* Bis sechs Decks passt das Blatt ins Fenster; ein freigehaltener Streifen für die Rollleiste wäre dort ein Rand. */
+:root[data-bib-dock-fuss][data-wenige-decks] { scrollbar-gutter: auto; }
+.pult:not(#nie) { background: none; --linie: var(--display-signal); --jetzt-ton: var(--display-live); --auf-jetzt: #171716; font-family: var(--schrift-platte); }
+:root[data-thema="hell"] .pult:not(#nie) { --linie: var(--schrift); --jetzt-ton: #b8741a; }
+.pult:not(#nie) > :not(.splitter) {
+  border: 0;
+  border-radius: 0;
+  background: var(--platte);
+  box-shadow: inset 1px 0 0 var(--fuge), inset 2px 0 0 var(--fuge-licht), inset 0 -1px 0 var(--fuge);
+}
+.pult:not(#nie) > .splitter { background: none; }
+.pult:not(#nie) > .splitter:hover { background: var(--druck); }
+.pult:not(#nie) > .splitter[data-zieht="true"] { background: var(--jetzt-ton); }
+.pult:not(#nie) > [style*="position: fixed"]:not(.splitter) { border-radius: 4px; box-shadow: 0 0 0 1px var(--fuge), 0 14px 40px rgb(0 0 0 / 55%); }
+/* Technik, Vergleich, Arrangement und Pinnwand liegen neben dem Pult und gehören zur selben Platte. */
+.platte:not(#nie) { border: 0; background: var(--platte); box-shadow: inset 0 1px 0 var(--fuge), inset 0 2px 0 var(--fuge-licht); font-family: var(--schrift-platte); --linie: var(--display-signal); --jetzt-ton: var(--display-live); }
+:root[data-thema="hell"] .platte:not(#nie) { --linie: var(--schrift); --jetzt-ton: #b8741a; }
+:is(.pult, .platte):not(#nie) .karte { border: 0; border-radius: 0; box-shadow: none; background: none; }
+.pult:not(#nie) > .karte { background: var(--platte); box-shadow: inset 1px 0 0 var(--fuge), inset 2px 0 0 var(--fuge-licht), inset 0 -1px 0 var(--fuge); }
+.pult:not(#nie) :is(.deck, .deck-laeuft) { border: 0; box-shadow: none; }
+
+/* Tasten: eine Bauart. Ruhe = Platte, gedrückt = helle Taste, gewählt = helle Taste. */
+:is(.pult, .platte):not(#nie) :is(.knopf, .loop-knopf, .hotcue, .sprung, .kill-knopf, .xfade-knopf, .fx-typ, .einst-knopf, .xfade-kurve-knopf, .fx-marke, .master-griff, summary) {
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 2px;
+  background: var(--taste-hell);
+  box-shadow: 0 0 0 1px var(--fuge);
+  color: var(--gedaempft);
+  font: 500 11px/1 var(--schrift-platte);
+  letter-spacing: 0;
+  text-shadow: none;
+  transition: none;
+}
+:is(.pult, .platte):not(#nie) :is(.knopf, .loop-knopf, .hotcue, .sprung, .kill-knopf, .xfade-knopf, .fx-typ, .xfade-kurve-knopf, .master-griff, summary):hover:not(:disabled) { color: var(--schrift); background: var(--taste-an); }
+:root[data-thema="hell"] :is(.pult, .platte):not(#nie) :is(.knopf, .loop-knopf, .hotcue, .sprung, .kill-knopf, .xfade-knopf, .fx-typ, .xfade-kurve-knopf, .master-griff, summary):hover:not(:disabled) { color: var(--taste-schrift); }
+:is(.pult, .platte):not(#nie) :is(.knopf, .loop-knopf, .hotcue, .sprung, .xfade-knopf, .fx-typ, .xfade-kurve-knopf, .master-griff):active:not(:disabled) { background: var(--taste); }
+:is(.pult, .platte):not(#nie) :is(.knopf, .loop-knopf, .xfade-knopf, .fx-typ, .xfade-kurve-knopf, .master-griff)[aria-pressed="true"],
+:is(.pult, .platte):not(#nie) details[open] > summary { background: var(--taste-an); color: var(--taste-schrift); box-shadow: 0 0 0 1px var(--fuge); }
+/* Ein spielendes Deck fragt, bevor es sein Stück hergibt. Zweimal `#nie`: Bernstein und der ruhende Grund gelten auch unter dem
+   Zeiger. */
+:is(.pult, .platte):not(#nie):not(#nie) .knopf[data-rueckfrage="true"] { background: var(--taste-hell); box-shadow: 0 0 0 1px var(--live); color: var(--live); }
+:is(.pult, .platte):not(#nie) :is(.knopf, .loop-knopf, .hotcue, .sprung, .kill-knopf, .xfade-knopf, .fx-typ):disabled { opacity: 1; background: var(--taste); color: color-mix(in srgb, var(--gedaempft) 46%, var(--platte)); cursor: default; }
+:is(.pult, .platte):not(#nie) :is(button, select, summary, input):focus-visible { outline: var(--fokus); outline-offset: 0; }
+/* „In“ gemerkt und Slip an: gedrückt mit einer Linie in Bernstein. Was läuft, füllt die ganze Taste: Play, Cue unter der Hand, die
+   Länge der Schleife und ihr Ausschalter. */
+.pult:not(#nie) .loop-knopf[aria-pressed="true"] { color: var(--jetzt-ton); box-shadow: 0 0 0 1px var(--fuge), inset 0 -2px 0 var(--jetzt-ton); }
+.pult:not(#nie):not(#nie) :is(.transport > .knopf-aktiv, .loops > .loop-knopf[aria-pressed="true"], .loop-knopf[data-loop-hand="out"][aria-pressed="true"]) { background: var(--jetzt-ton); color: var(--auf-jetzt); box-shadow: 0 0 0 1px var(--fuge); }
+/* Eine gefüllte Taste behält ihre Farbe unter dem Zeiger (darum zweimal `#nie`) und antwortet mit ihrer Helligkeit. */
+.pult:not(#nie) :is(.transport > .knopf-aktiv, .hotcue[data-gesetzt="true"]):hover:not(:disabled) { filter: brightness(1.07); }
+.pult:not(#nie) .transport > .knopf-aktiv:active:not(:disabled) { filter: brightness(0.9); }
+.pult:not(#nie) .kill-knopf[aria-pressed="true"] { background: var(--schlecht); color: #fff; }
+.pult:not(#nie) .transport > [data-rolle="play"] { font-size: 0; }
+/* Ein Auswahlfeld ist eine Taste mit einem Pfeil. */
+:is(.pult, .platte):not(#nie) :is(select) {
+  --pfeil-raum: 13px;
+  height: 18px;
+  min-height: 0;
+  padding: 0 var(--pfeil-raum) 0 6px;
+  border: 0;
+  border-radius: 2px;
+  background-color: var(--taste-hell);
+  background-position: right 8px center, right 4px center;
+  background-size: 4px 4px;
+  box-shadow: 0 0 0 1px var(--fuge);
+  color: var(--schrift);
+  font: 500 11px/18px var(--schrift-platte);
+}
+:is(.pult, .platte):not(#nie) :is(select):hover:not(:disabled) { background-color: var(--taste-an); color: var(--taste-schrift); }
+/* Taste und Liste gehören der Platte, wo der Browser beides hergibt: Symbol, Wort, Pfeil; darunter Zeilen von 24 px, die Wahl als
+   helle Taste. Sonst bleiben der Pfeil von oben und die Liste des Systems. */
+@supports (appearance: base-select) {
+  :is(.pult, .platte):not(#nie) :is(select), :is(.pult, .platte):not(#nie) :is(select)::picker(select) { appearance: base-select; }
+  :is(.pult, .platte):not(#nie) :is(select) { display: inline-flex; align-items: center; justify-content: flex-start; gap: 3px; padding-right: 4px; background-image: none; white-space: nowrap; overflow: hidden; }
+  :is(.pult, .platte):not(#nie) :is(select) > button { display: contents; }
+  :is(.pult, .platte):not(#nie) :is(select) selectedcontent { display: flex; align-items: center; gap: 3px; min-width: 0; overflow: hidden; }
+  :is(.pult, .platte):not(#nie) :is(select)::picker-icon { content: ""; flex: none; width: 6px; height: 4px; margin: 0 0 0 auto; background: currentcolor; clip-path: polygon(0 0, 100% 0, 50% 100%); opacity: 0.65; }
+  :is(.pult, .platte):not(#nie) :is(select):open { background-color: var(--taste-an); color: var(--taste-schrift); }
+  :is(.pult, .platte):not(#nie) :is(select)::picker(select) {
+    box-sizing: border-box;
+    margin: 4px 0;
+    padding: 4px;
+    border: 0;
+    border-radius: 3px;
+    background: var(--platte);
+    box-shadow: 0 0 0 1px var(--fuge), inset 0 1px 0 var(--fuge-licht), 0 12px 30px rgb(0 0 0 / 45%);
+    color: var(--schrift);
+  }
+  :is(.pult, .platte):not(#nie) :is(select) > option { display: flex; align-items: center; gap: 7px; min-height: 24px; padding: 0 12px 0 8px; border: 0; border-radius: 2px; background: none; color: var(--schrift); font: 500 11.5px/24px var(--schrift-platte); font-stretch: 100%; cursor: pointer; }
+  :is(.pult, .platte):not(#nie) :is(select) > option:is(:hover, :focus-visible):not(:disabled) { outline: 0; background: var(--taste-hell); }
+  :is(.pult, .platte):not(#nie) :is(select) > option:checked { background: var(--taste-an); color: var(--taste-schrift); }
+  :is(.pult, .platte):not(#nie) :is(select) > option:disabled { color: var(--gedaempft); cursor: default; }
+  :is(.pult, .platte):not(#nie) :is(select) > option::checkmark { display: none; }
+}
+
+/* Schalter sind Tasten, keine Bahnen: gedrückt oder nicht. */
+:is(.pult, .bibliothek, .platte):not(#nie) label.schalter {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  min-height: 0;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--taste-hell);
+  box-shadow: 0 0 0 1px var(--fuge);
+  color: var(--gedaempft);
+  font: 500 11px/1 var(--schrift-platte);
+  cursor: pointer;
+}
+:is(.pult, .bibliothek, .platte):not(#nie) label.schalter:hover { color: var(--schrift); }
+/* Das Kästchen ist die Fläche der Taste, das Wort liegt darüber. So kommt der Schalter ohne `:has()` aus: Auf dem Pult macht
+   ein `:has()` jede Änderung darunter zu Stilarbeit. */
+:is(.pult, .bibliothek, .platte):not(#nie) label.schalter > input { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; margin: 0; border-radius: inherit; background: none; box-shadow: none; opacity: 1; cursor: pointer; transition: none; }
+:is(.pult, .bibliothek, .platte):not(#nie) label.schalter > input::after { content: none; }
+:is(.pult, .bibliothek, .platte):not(#nie) label.schalter > input:checked { background: var(--taste-an); }
+:is(.pult, .bibliothek, .platte):not(#nie) label.schalter > input:disabled { background: var(--taste); cursor: default; }
+:is(.pult, .bibliothek, .platte):not(#nie) label.schalter > input:focus-visible { outline: var(--fokus); outline-offset: 0; }
+.pult[data-viele-decks]:not(#nie) label.insert-iso { height: auto; align-self: stretch; }
+:is(.pult, .bibliothek, .platte):not(#nie) label.schalter > input:checked ~ * { color: var(--taste-schrift); }
+:is(.pult, .bibliothek, .platte):not(#nie) label.schalter > input:disabled ~ * { color: color-mix(in srgb, var(--gedaempft) 46%, var(--platte)); }
+
+/* Die Tafeln neben dem Pult: Der Kachelkopf nennt sie, der Titel ihrer einen Karte bleibt nur für die Vorlesung. */
+.platte:not(#nie) > .panel-kopf { margin: 0; padding: 0 14px; top: 0; }
+.platte:not(#tafel-technik, #nie) { padding: 0; gap: 0; }
+.platte:not(#tafel-technik, #nie) > .karte { padding: 2px 14px 12px; }
+.platte:not(#tafel-technik, #nie) > .karte > .karte-titel { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.platte:not(#nie) .segmentleiste { gap: 1px; border: 0; border-radius: 2px; background: var(--fuge); box-shadow: 0 0 0 1px var(--fuge); }
+.platte:not(#nie) .segmentleiste > :is(button, label) { height: 22px; min-height: 22px; padding: 0 10px; border: 0; background: var(--taste-hell); color: var(--gedaempft); font: 500 11px/1 var(--schrift-platte); }
+.platte:not(#nie) .segmentleiste > :is(button:hover, label:hover:not(:has(input:disabled))) { background: var(--taste-an); color: var(--taste-schrift); }
+.platte:not(#nie) .segmentleiste > :is(button[aria-pressed="true"], label:has(input:checked)) { background: var(--taste-an); box-shadow: none; color: var(--taste-schrift); }
+.platte:not(#nie) .segmentleiste > label:has(input:disabled) { opacity: 1; background: var(--taste); color: color-mix(in srgb, var(--gedaempft) 60%, var(--platte)); }
+.platte:not(#nie) .segmentleiste > label > span { display: inline-flex; align-items: center; gap: 5px; }
+.platte:not(#nie) > .vergleich { gap: 7px; }
+.platte:not(#nie) .vgl-zeile { align-items: center; gap: 6px 16px; margin: 0; }
+.platte:not(#nie) .vgl-feld { grid-template-columns: auto auto; align-items: center; gap: 7px; }
+.platte:not(#nie) :is(.vgl-feld > span, .vgl-marke, .arr-hinweis) { margin: 0; font: 500 11px/16px var(--schrift-platte); color: var(--gedaempft); }
+.platte:not(#nie) .vgl-feld > select { width: 72px; height: 22px; line-height: 22px; }
+.platte:not(#nie) #vgl-versatz { min-height: 0; margin: 0; font: 500 11px/16px var(--schrift-platte); }
+.platte:not(#nie) .vgl-ms { font: 600 14px/18px var(--schrift-platte); }
+.platte:not(#nie) .vgl-flaeche { margin: 0; border-radius: 2px; }
+.platte:not(#nie) > .arrangement { display: grid; gap: 8px; align-content: start; }
+.platte:not(#nie) > .arrangement[data-leer="true"] { place-content: center; justify-items: center; gap: 10px; min-height: 132px; }
+
+/* Tafeln hinter den Griffen: eine Platte über der Platte, Druck wie dort, Tasten 22 px, Abstand 6 px. */
+.pult:not(#nie) .klappe-tafel, .pult:not(#nie) .master-griffzeile > #master-ausgang-klappe {
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--platte);
+  box-shadow: 0 0 0 1px var(--fuge), inset 0 1px 0 var(--fuge-licht), 0 12px 30px rgb(0 0 0 / 45%);
+  color: var(--schrift);
+  font: 500 11.5px/16px var(--schrift-platte);
+}
+.pult:not(#nie) .klappe-tafel :is(label, legend, .feld-marke, .karte-hinweis, .einst-fussnote, .stereo-erklaerung) { font: 500 10.5px/14px var(--schrift-platte); color: var(--gedaempft); }
+.pult:not(#nie) .klappe-tafel :is(p, output, strong) { font-size: 11.5px; line-height: 16px; }
+.pult:not(#nie) .klappe-tafel label > output { color: var(--schrift); }
+.pult:not(#nie) .klappe-tafel :is(.knopf, select, input[type="text"], input[type="number"]) { box-sizing: border-box; height: 22px; min-height: 22px; padding: 0 8px; font: 500 11px/1 var(--schrift-platte); }
+.pult:not(#nie) .klappe-tafel select { padding-right: var(--pfeil-raum); }
+.pult:not(#nie) .klappe-tafel :is(input[type="text"], input[type="number"]) { border: 0; border-radius: 2px; background: var(--taste); box-shadow: 0 0 0 1px var(--fuge); color: var(--schrift); }
+.pult:not(#nie) .klappe-tafel > .regler { margin: 0 0 8px; padding: 0; }
+.pult:not(#nie) .klappe-tafel > .regler:last-child { margin-bottom: 0; }
+/* Eine offene Tafel liegt über der angehefteten Bibliothek (30) und ihrem Fuß (31). */
+.pult:not(#nie) > :is(.mixer, .master)[data-tafel-offen] { z-index: 32; }
+.pult:not(#nie) #pult-dateien > .klappe-tafel { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.pult:not(#nie) #pult-dateien[open] > .klappe-tafel { display: grid; }
+.pult:not(#nie) #pult-dateien > .klappe-tafel > * { grid-column: 1 / -1; min-width: 0; margin: 0; }
+.pult:not(#nie) #pult-dateien > .klappe-tafel > :is(#pult-datei-name, #pult-datei-ersetzen) { grid-column: span 2; }
+.pult:not(#nie) #pult-dateien > .klappe-tafel > :is(#pult-datei-sichern, #pult-datei-laden) { grid-column: span 1; padding: 0 4px; }
+.pult:not(#nie) #pult-dateien > .klappe-tafel > p:empty { display: none; }
+
+/* Der Kopf jeder Kachel: gedruckter Name, Griffe erst unter der Hand. */
+:is(.pult, .platte):not(#nie) .panel-kopf { border: 0; border-radius: 0; background: none; box-shadow: none; }
+:is(.pult, .platte):not(#nie) .panel-kopf .panel-griffe :is(button, .knopf) { background: none; box-shadow: none; color: var(--gedaempft); }
+:is(.pult, .platte):not(#nie) .panel-kopf .panel-griffe :is(button, .knopf):hover { background: var(--taste-hell); color: var(--schrift); }
+
+/* Schirme: Display-Grund, eine Fuge, 2 px Rundung. */
+.pult:not(#nie) :is(.wf-nah, .wellenform, .kurve-feld) { border: 0; border-radius: 0; background: var(--display); box-shadow: none; }
+.pult:not(#nie) .wellen-leer { color: var(--wf-gedaempft); }
+.pult:not(#nie) .wellen-leer-bild .sym { width: 22px; height: 22px; }
+.pult:not(#nie) .wellen-leer-wort { font: 500 11.5px/16px var(--schrift-platte); }
+.pult:not(#nie) .wellen-leer-knopf { border: 0; border-radius: 2px; background: color-mix(in srgb, var(--display-signal) 13%, var(--display)); box-shadow: none; color: var(--display-signal); }
+.pult:not(#nie) .wellen-leer-knopf:hover { background: color-mix(in srgb, var(--display-signal) 22%, var(--display)); }
+/* Hängt ein Track unter der Hand über dem Deck, antwortet der Schirm in Bernstein. */
+:is(body.zieht, body.wirft) .pult:not(#nie) .deck.deck-ziel .wellenform[data-leer="true"] { box-shadow: inset 0 0 0 2px var(--display-live); }
+:is(body.zieht, body.wirft) .pult:not(#nie) .deck.deck-ziel :is(.wellen-leer, .wellen-leer-bild) { color: var(--display-live); }
+
+/* Pegel: 6 px Säule ohne Klötzchen; die Farbe steht an der Skala, in drei Stufen ohne Übergang. Darauf liegen dieselben Kerben wie im
+   Studio-Mixer, bei −48, −36, −24, −18, −12 und −6 dB: So liest man die Säule auch, wo keine Skala daneben steht. */
+.pult:not(#nie) .pegel { border: 0; border-radius: 0; background: var(--display); box-shadow: 0 0 0 1px var(--fuge); }
+.pult:not(#nie) .pegel-hoch .pegel-rms::before {
+  background-image: linear-gradient(to top, transparent calc(var(--null-db) - 72.7% - 1px), var(--display) 0 calc(var(--null-db) - 72.7%), transparent 0 calc(var(--null-db) - 54.5% - 1px), var(--display) 0 calc(var(--null-db) - 54.5%), transparent 0 calc(var(--null-db) - 36.4% - 1px), var(--display) 0 calc(var(--null-db) - 36.4%), transparent 0 calc(var(--null-db) - 27.3% - 1px), var(--display) 0 calc(var(--null-db) - 27.3%), transparent 0 calc(var(--null-db) - 18.2% - 1px), var(--display) 0 calc(var(--null-db) - 18.2%), transparent 0 calc(var(--null-db) - 9.1% - 1px), var(--display) 0 calc(var(--null-db) - 9.1%), transparent 0),
+    linear-gradient(to top, var(--display-gut) 0 calc(var(--null-db) - 9.1%), var(--display-live) calc(var(--null-db) - 9.1%) var(--null-db), var(--display-schlecht) var(--null-db));
+}
+.pult:not(#nie) .pegel-hoch .pegel-spitze { background: linear-gradient(to top, var(--strich) 0 2px, transparent 2px); }
+.pult:not(#nie) .pegel-null { background: none; border: 0; }
+.pult:not(#nie) .mm-bahn { height: 4px; border: 0; border-radius: 0; background: var(--display); box-shadow: 0 0 0 1px var(--fuge); }
+.pult:not(#nie) .mm-fuell::before { background-image: linear-gradient(to right, var(--display-gut) 0 90%, var(--display-live) 90% 98%, var(--display-schlecht) 98%); }
+.pult:not(#nie) .mm-rueck .mm-fuell::before { background-image: linear-gradient(var(--display-schlecht), var(--display-schlecht)); }
+
+/* Fader: Schlitz von 2 px, Kappe 26 × 14 mit einer Linie von 2 px; unter der Hand wird die Linie Bernstein. */
+.pult:not(#nie) .hoch-huelle .schieber { background: none; }
+.pult:not(#nie) :is(.hoch-huelle, .xfade-bahn) .schieber::-webkit-slider-runnable-track, .pult:not(#nie) #xfade::-webkit-slider-runnable-track {
+  height: 26px;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(var(--fuge), var(--fuge)) 0 12px / 100% 2px no-repeat, linear-gradient(var(--fuge-licht), var(--fuge-licht)) 0 14px / 100% 1px no-repeat;
+  box-shadow: none;
+}
+.pult:not(#nie) .hoch-huelle .schieber::-webkit-slider-thumb, .pult:not(#nie) #xfade::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  width: 14px;
+  height: 26px;
+  margin: 0;
+  border: 0;
+  border-radius: 2px;
+  background: linear-gradient(var(--schrift), var(--schrift)) 50% 0 / 2px 100% no-repeat, var(--taste-kappe);
+  box-shadow: 0 0 0 1px var(--fuge), inset 1px 0 0 var(--fuge-licht), 0 2px 3px rgba(0, 0, 0, 0.35);
+}
+.pult:not(#nie) .hoch-huelle .schieber:is(:hover, :active, :focus-visible):not(:disabled)::-webkit-slider-thumb,
+.pult:not(#nie) #xfade:is(:hover, :active, :focus-visible)::-webkit-slider-thumb { background: linear-gradient(var(--jetzt-ton), var(--jetzt-ton)) 50% 0 / 2px 100% no-repeat, var(--taste-kappe); }
+.pult:not(#nie) .hoch-huelle .schieber:disabled::-webkit-slider-thumb { background: linear-gradient(var(--druck), var(--druck)) 50% 0 / 2px 100% no-repeat, var(--taste); }
+
+/* Eine Mischung ist ein Balken. Die Füllung ist der Schatten des Griffs und endet am Rand der Bahn; so braucht sie kein
+   Skript. */
+.pult:not(#nie) .insert-anteil > .schieber {
+  --balken: var(--display-signal);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--display);
+  box-shadow: 0 0 0 1px var(--fuge), 0 1px 0 1px var(--fuge-licht);
+  overflow: hidden;
+  cursor: ew-resize;
+}
+.pult:not(#nie) .insert-anteil > .schieber::-webkit-slider-runnable-track { height: 18px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.pult:not(#nie) .insert-anteil > .schieber::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: 4px; height: 18px; margin: 0; border: 0; border-image: none; border-radius: 0; background: var(--balken); box-shadow: -400px 0 0 400px color-mix(in srgb, var(--balken) 34%, transparent); filter: none; }
+.pult:not(#nie) .insert-anteil > .schieber:is(:hover, :active, :focus-visible):not(:disabled)::-webkit-slider-thumb { background: var(--display-live); }
+.pult:not(#nie) .insert-anteil > .schieber:disabled { opacity: var(--gesperrt); cursor: default; }
+
+/* Drehknöpfe: das Grundelement, 34 px, im Kanalzug und am Master 38 px, Name darunter; unter der Hand steht an seinem Platz
+   der Wert. */
+.pult:not(#nie) .knopf-band {
+  --band: 34px;
+  --fuell: var(--linie);
+  position: relative;
+  display: grid;
+  grid-template: var(--band) 14px auto / minmax(0, 1fr);
+  justify-items: center;
+  align-content: start;
+  row-gap: 2px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.pult:not(#nie) .knopf-band > .dreh { --groesse: var(--band); --fuell: var(--linie); grid-area: 1 / 1; width: var(--band); margin: 0; }
+.pult:not([data-viele-decks], #nie) :is(.kanalzug, .master) .knopf-band { --band: 38px; }
+.pult:not(#nie) .knopf-band > .band-kopf { display: contents; }
+.pult:not(#nie) .knopf-band .eq-name, .pult:not(#nie) .knopf-band .band-kopf > output {
+  grid-area: 2 / 1;
+  justify-self: center;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  font: 500 11px/14px var(--schrift-platte);
+  font-stretch: 80%;
+  color: var(--gedaempft);
+  text-align: center;
+  white-space: nowrap;
+}
+.pult:not(#nie) .knopf-band .eq-name > svg { display: none; }
+.pult:not(#nie) .knopf-band .band-kopf > output { opacity: 0; color: var(--schrift); font-variant-numeric: tabular-nums; pointer-events: none; }
+.pult:not(#nie) .knopf-band:is(:hover, :focus-within) .band-kopf > output { opacity: 1; }
+.pult:not(#nie) .knopf-band:is(:hover, :focus-within) .eq-name { visibility: hidden; }
+.pult:not(#nie) .knopf-band .eq-bereich { display: none; }
+.pult:not(#nie) .knopf-band > :is(.kill-knopf, .filter-typ) { grid-area: 3 / 1; }
+.pult:not(#nie) .kill-knopf { width: 26px; height: 16px; min-height: 0; margin: 0; padding: 0; }
+.pult:not(#nie) .kill-knopf > svg { width: 12px; height: 12px; }
+.pult:not(#nie) .knopf-band > .filter-typ { width: 60px; height: 16px; line-height: 16px; font-size: 10.5px; font-stretch: 80%; padding-left: 4px; }
+
+/* Bibliothek: eine Zeile Suche und Filter, darunter eine Tabelle auf der Platte. Die Zeilenwelle ist das Bild, eine
+   Haarlinie trennt die Zeilen; nichts hat einen eigenen Kasten. */
+main > .bibliothek:not(#nie), #tafel-bibliothek > .bibliothek:not(#nie) { border: 0; border-radius: 0; background: var(--platte); box-shadow: none; font-family: var(--schrift-platte); }
+html[data-bib-dock] #tafel-bibliothek:not(#nie) { padding: 0 14px; border: 0; background: var(--platte); box-shadow: inset 0 1px 0 var(--fuge), inset 0 2px 0 var(--fuge-licht); }
+html[data-bib-dock] #tafel-bibliothek > .bibliothek:not(#nie) { padding: 5px 0 0; }
+html[data-bib-dock] #tafel-bibliothek:not(#nie) > .panel-kopf { margin: 0 -14px; background: none; border: 0; }
+/* Angeheftet liegen die Griffe der Tafel rechts neben der Suche; ihr Name steht unten am Reiter. */
+html:is([data-bib-dock="rest"], [data-bib-dock="halb"], [data-bib-dock-offen]) #tafel-bibliothek:not(#nie) > .panel-kopf { position: absolute; z-index: 4; top: 4px; right: 14px; width: auto; min-height: 0; height: 24px; margin: 0; padding: 0; }
+html:is([data-bib-dock="rest"], [data-bib-dock="halb"], [data-bib-dock-offen]) #tafel-bibliothek:not(#nie) > .panel-kopf > :is(.panel-name, .panel-ziel) { display: none; }
+html:is([data-bib-dock="rest"], [data-bib-dock="halb"], [data-bib-dock-offen]) #tafel-bibliothek .bib-suchzeile { padding-right: 236px; }
+#tafel-bibliothek .panel-kopf :is(button, .knopf) { width: 24px; height: 24px; min-height: 0; padding: 0; border: 0; border-radius: 3px; background: none; box-shadow: none; color: var(--gedaempft); }
+#tafel-bibliothek .panel-kopf :is(button, .knopf):hover { background: var(--taste-hell); color: var(--schrift); }
+#tafel-bibliothek .panel-kopf :is(button, .knopf)[aria-pressed="true"] { background: none; color: var(--schrift); }
+.bibliothek:not(#nie) .bib-suchzeile { box-sizing: border-box; flex-wrap: nowrap; align-items: center; gap: 0 14px; min-height: 24px; margin: 0 0 5px; }
+.bibliothek:not(#nie) :is(.bib-feld > input, .bib-chip-zahl) { box-sizing: border-box; height: 22px; min-height: 22px; border: 0; border-radius: 2px; background: var(--taste); box-shadow: inset 0 0 0 1px var(--fuge), 0 1px 0 var(--fuge-licht); color: var(--schrift); font: 500 11.5px/20px var(--schrift-platte); padding-block: 0; }
+.bibliothek:not(#nie) .bib-feld > input::placeholder { color: var(--gedaempft); opacity: 0.8; }
+.bibliothek:not(#nie) .bib-chip-zahl { width: 38px; padding: 0 6px; }
+.bibliothek:not(#nie) .bib-filter { gap: 4px 14px; flex-wrap: nowrap; }
+/* Eine Auswahl ist eine Taste mit Pfeil, wie am Pult. */
+.bibliothek:not(#nie) :is(.bib-feld, .bib-chip) > select {
+  --pfeil-raum: 17px;
+  box-sizing: border-box;
+  height: 22px;
+  min-height: 22px;
+  padding: 0 var(--pfeil-raum) 0 8px;
+  border: 0;
+  border-radius: 2px;
+  background-color: var(--taste-hell);
+  background-position: right 9px center, right 5px center;
+  background-size: 4px 4px;
+  box-shadow: 0 0 0 1px var(--fuge);
+  color: var(--schrift);
+  font: 500 11.5px/22px var(--schrift-platte);
+}
+.bibliothek:not(#nie) :is(.bib-feld, .bib-chip) > select:hover:not(:disabled) { background-color: var(--taste-an); color: var(--taste-schrift); }
+/* Ordnerzeile und Fuß tragen dieselben Tasten und dieselben gedruckten Namen wie die Suchzeile. */
+.bibliothek:not(#nie) :is(.bib-ordner-griff, .bib-ordnerzeile > .knopf, .bib-fuss .knopf) { height: 22px; min-height: 22px; padding: 0 9px; border: 0; border-radius: 2px; background: var(--taste-hell); box-shadow: 0 0 0 1px var(--fuge); color: var(--gedaempft); font: 500 11px/22px var(--schrift-platte); }
+.bibliothek:not(#nie) :is(.bib-ordner-griff, .bib-ordnerzeile > .knopf, .bib-fuss .knopf):hover:not(:disabled) { color: var(--schrift); }
+.bibliothek:not(#nie) .bib-suchzeile .bib-ordner-griff { margin-left: auto; }
+.bibliothek:not(#nie) :is(.bib-ordnerzeile, .bib-fuss) { gap: 4px 14px; min-height: 24px; margin: 0 0 5px; padding: 0; border: 0; }
+.bibliothek:not(#nie) .bib-fuss { margin: 5px 0; }
+.bibliothek:not(#nie) .bib-ordnerzeile > .knopf + .knopf { margin-left: -6px; }
+.bibliothek:not(#nie) .bib-ordnerzeile > .bib-ordner-wahl { margin-left: -8px; }
+/* Was das Aufräumen vorfände, steht in derselben Zeilenschrift wie die Liste darunter. */
+.bibliothek:not(#nie) .bib-ordnerzeile > span { font-family: var(--schrift-platte); font-size: var(--t-s); }
+.bibliothek:not(#nie) :is(.bib-ordnerzeile > .bib-feld > span, .bib-fuss .bib-feld > span, .bib-fuss-marke, .bib-markiert) { font: 500 10.5px/22px var(--schrift-platte); font-stretch: 80%; color: var(--gedaempft); }
+.bibliothek .bib-seite { gap: 0; }
+.bibliothek .bib-seite-gruppe { padding-bottom: 6px; gap: 0; }
+.bibliothek .bib-seite-titel { margin: 0; font: 500 10.5px/18px var(--schrift-platte); font-stretch: 80%; letter-spacing: 0; text-transform: none; color: var(--gedaempft); }
+.bibliothek .bib-seite-titel > svg { display: none; }
+.bibliothek .bib-seite-knopf { min-height: 22px; border: 0; border-radius: 2px; background: none; font: 500 11.5px/22px var(--schrift-platte); color: var(--schrift); }
+.bibliothek .bib-seite-knopf:hover { background: var(--taste); }
+.bibliothek .bib-seite-zahl { font: 500 10.5px/22px var(--schrift-platte); color: var(--gedaempft); }
+.bibliothek .bib-scroll { border: 0; background: none; }
+.bibliothek .bib-kopf > * { height: 20px; padding-top: 0; padding-bottom: 0; vertical-align: middle; background: var(--platte); border-bottom: 1px solid var(--fuge); color: var(--gedaempft); font: 500 10.5px/18px var(--schrift-platte); }
+.bibliothek .bib-kopf .bib-sort { min-height: 18px; padding-block: 0; font: inherit; color: inherit; }
+.bibliothek .bib-kopf .bib-sort:hover { color: var(--schrift); }
+.bibliothek:not(#nie) .bib-kopf-sterne .bib-sort { font-size: 0; }
+.bibliothek:not(#nie) .bib-kopf-sterne .bib-sort::before { font-size: 12px; }
+.bibliothek .bib-kasten > .bib-stand { padding-block: 0; font: 500 10.5px/20px var(--schrift-platte); }
+.bibliothek .bib-track > * { height: 26px; padding-top: 0; padding-bottom: 0; vertical-align: middle; border-bottom: 1px solid var(--fuge-licht); }
+.bibliothek .bib-track:nth-child(even) > * { background: none; }
+.bibliothek:not(#nie) .bib-track > .bib-zahlen > * { height: 26px; padding-top: 0; padding-bottom: 0; border-left: 0; border-bottom: 1px solid var(--fuge-licht); background: none; }
+.bibliothek:not(#nie) .bib-kopf > .bib-zahlen > *, .bibliothek:not(#nie) .bib-kopf > :is(.bib-bpm, .bib-key, .bib-dauer) { height: 20px; padding-top: 0; padding-bottom: 0; border-left: 0; border-bottom: 1px solid var(--fuge); background: var(--platte); font: 500 10.5px/18px var(--schrift-platte); font-stretch: 80%; color: var(--gedaempft); }
+.bibliothek .bib-track:hover > *, .bibliothek:not(#nie) .bib-track:hover > .bib-zahlen > * { background: var(--taste); }
+.bibliothek:not(#nie) .bib-zeile-markiert > :not(.bib-haken), .bibliothek:not(#nie) .bib-zeile-markiert > .bib-zahlen > * { background: color-mix(in srgb, var(--signal) 14%, var(--platte)); }
+/* In der Zeile sind alle Griffe 20 px und still: ein Kästchen von 12 px, ein Punkt für die Farbe, zwei Decktasten. */
+.bibliothek:not(#nie) .bib-track :is(.bib-messen, .bib-farbpunkt) { width: 20px; height: 20px; }
+.bibliothek:not(#nie) .bib-track .bib-farbpunkt::before { width: 10px; height: 10px; }
+.bibliothek:not(#nie) .bib-track .bib-farbpunkt:not([data-farbe]):not(:hover)::before, .bibliothek:not(#nie) .bib-track .bib-farbpunkt[data-farbe=""]:not(:hover)::before { border: 1px solid var(--druck); }
+.bibliothek:not(#nie) .bib-track .bib-stern { min-width: 18px; min-height: 20px; }
+.bibliothek:not(#nie) .bib-knoepfe .knopf { height: 20px; min-height: 20px; }
+.bibliothek:not(#nie) .bib-knoepfe .deck-plakette { width: 22px; height: 20px; }
+/* Der Hörknopf steht in einer Tabellenzelle: als Kasten in der Zeile, nicht als eigene Zeile darüber. */
+.bibliothek:not(#nie) .bib-knoepfe .seq-sample-hoeren { display: inline-grid; width: 20px; height: 20px; margin-right: var(--s1); vertical-align: middle; }
+/* Welches Deck spielt, sagt das Deck; in jeder Zeile stünde dieselbe Linie noch einmal. */
+html[data-spielt] .bibliothek:not(#nie) .bib-knoepfe .deck-plakette::after { visibility: hidden; }
+.bibliothek:not(#nie) input[type="checkbox"].bib-haken { position: relative; width: 20px; height: 20px; border-radius: 6px; }
+.bibliothek:not(#nie) input[type="checkbox"].bib-haken:not(:checked, :hover) { box-shadow: inset 0 0 0 1px var(--druck); }
+.bibliothek:not(#nie) input[type="checkbox"].bib-haken:checked::after { position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; margin: 0; border-width: 0 1.5px 1.5px 0; }
+.bibliothek .bib-track .bib-titel { font: 500 12px/16px var(--schrift-platte); }
+.bibliothek .bib-track :is(.bib-bpm, .bib-key, .bib-dauer, .bib-sp) { font-family: var(--schrift-platte); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.bibliothek .bib-track > .bib-track-haupt { position: relative; padding-right: 172px; }
+.bibliothek .bib-kopf > .bib-kopf-titel { padding-right: 172px; }
+.bib-welle { position: absolute; right: 8px; top: 3px; width: 156px; height: 20px; background: linear-gradient(var(--fuge-licht), var(--fuge-licht)) left bottom / 100% 1px no-repeat; }
+.bib-welle[data-da="true"] { background: none; }
+
+/* Der Fuß: Reiter als Druck, 26 px. `bib-dock.js` liest das Maß von hier. */
+html[data-bib-dock-fuss] { --bib-dock-fuss-voll: 26px; }
+html .reiter.reiter { gap: 0; background: var(--platte); border: 0; box-shadow: inset 0 1px 0 var(--fuge), inset 0 2px 0 var(--fuge-licht); }
+html[data-bib-dock-fuss] .reiter.reiter { padding: 0 14px; }
+
+/* Der Insert in einer Zeile mit festen Plätzen: Art, Zeit als Taktteil, Mischung, Wert, Kette. Nur die Mischung nimmt den Rest. */
+.pult:not(#nie) .klappen > .insert-leiste { display: grid; grid-template: 22px / auto 50px minmax(40px, 1fr) 31px 24px; align-items: center; gap: 0 6px; min-width: 0; height: 22px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.pult:not(#nie) .insert-leiste > .insert-licht, .pult:not(#nie) .insert-leiste .feld-marke { display: none; }
+.pult:not(#nie) .insert-leiste > .fx-wahl { display: flex; gap: 2px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.pult:not(#nie) .insert-leiste .fx-typ { height: 20px; min-height: 0; padding: 0 7px; display: inline-flex; align-items: center; gap: 5px; }
+.pult:not(#nie) .insert-leiste > .regler, .pult:not(#nie) .insert-leiste > .regler > label { display: contents; }
+.pult:not(#nie) .insert-leiste > .insert-zeit[hidden] { display: none !important; }
+.pult:not(#nie) .insert-leiste > .insert-zeit > select { grid-area: 1 / 2; width: 100%; height: 20px; }
+.pult:not(#nie) .insert-leiste > .insert-zeit > label > output { display: none; }
+.pult:not(#nie) .insert-leiste > .insert-anteil > .schieber { grid-area: 1 / 3; }
+.pult:not(#nie) .insert-leiste > .insert-zeit[hidden] ~ .insert-anteil > .schieber { grid-column: 2 / 4; }
+.pult:not(#nie) .insert-leiste > .insert-anteil > label > output { grid-area: 1 / 4; min-width: 0; text-align: right; font: 500 11px/14px var(--schrift-platte); font-stretch: 85%; font-variant-numeric: tabular-nums; color: var(--schrift); white-space: nowrap; }
+.pult:not(#nie) .insert-leiste > .effektfolge-knopf { grid-area: 1 / 5; flex: none; width: 24px; height: 20px; min-width: 0; min-height: 0; padding: 0; display: grid; place-items: center; list-style: none; }
+/* Ohne gewählten Effekt bleiben Zeit und Mischung zum Vorwählen da, nur matt. */
+.pult:not(#nie) .deck:not([data-insert="echo"], [data-insert="hall"]) .insert-leiste > .insert-zeit > select, .pult:not(#nie) .deck:not([data-insert="echo"], [data-insert="hall"]) .insert-leiste > .insert-anteil > label > output { color: var(--gedaempft); }
+.pult:not(#nie) .deck:not([data-insert="echo"], [data-insert="hall"]) .insert-leiste > .insert-anteil > .schieber { --balken: color-mix(in srgb, var(--display-signal) 45%, var(--display)); }
+/* Mit gewähltem Effekt zeigt der Balken, was er tut: das Echo seine Wiederholungen, der Hall seinen Ausklang, so weit die Mischung
+   reicht. Rechts vom Griff liegt der Grund darüber; so braucht auch das kein Skript. */
+.pult:not(#nie) .deck:is([data-insert="echo"], [data-insert="hall"]) .insert-leiste > .insert-anteil > .schieber { --balken: var(--familie-effekt-display); }
+.pult:not(#nie) .deck[data-insert="echo"] .insert-leiste > .insert-anteil > .schieber { background: linear-gradient(var(--balken), var(--balken)) 2% 100% / 3px 86% no-repeat, linear-gradient(var(--balken), var(--balken)) 15% 100% / 3px 64% no-repeat, linear-gradient(var(--balken), var(--balken)) 28% 100% / 3px 48% no-repeat, linear-gradient(var(--balken), var(--balken)) 41% 100% / 3px 36% no-repeat, linear-gradient(var(--balken), var(--balken)) 54% 100% / 3px 27% no-repeat, linear-gradient(var(--balken), var(--balken)) 67% 100% / 3px 20% no-repeat, linear-gradient(var(--balken), var(--balken)) 80% 100% / 3px 15% no-repeat, linear-gradient(var(--balken), var(--balken)) 93% 100% / 3px 11% no-repeat, var(--display); }
+.pult:not(#nie) .deck[data-insert="hall"] .insert-leiste > .insert-anteil > .schieber { background: radial-gradient(100% 90% at 100% 10%, transparent calc(100% - 1px), color-mix(in srgb, var(--balken) 62%, transparent) 100%), var(--display); }
+.pult:not(#nie) .deck:is([data-insert="echo"], [data-insert="hall"]) .insert-leiste > .insert-anteil > .schieber::-webkit-slider-thumb { box-shadow: 400px 0 0 400px color-mix(in srgb, var(--display) 80%, transparent); }
+/* In einer schmalen Karte sagen Echo und Hall mit ihrem Zeichen, wer sie sind; das Wort steht in `aria-label` und `title`. */
+@container kachel (max-width: 489rlh) {
+  .pult:not(#nie) .insert-leiste .fx-typ { width: 26px; padding: 0; gap: 0; justify-content: center; font-size: 0; }
+}
+@container kachel (min-width: 560rlh) {
+  .pult:not(#nie) .klappen > .insert-leiste { grid-template-columns: auto 50px 50px minmax(40px, 1fr) 31px 24px; }
+  .pult:not(#nie) .insert-leiste > .insert-zeit > label > output { grid-area: 1 / 3; display: inline-flex; font: 500 11px/14px var(--schrift-platte); font-stretch: 85%; font-variant-numeric: tabular-nums; color: var(--gedaempft); }
+  .pult:not(#nie) .insert-leiste > .insert-anteil > .schieber { grid-area: 1 / 4; }
+  .pult:not(#nie) .insert-leiste > .insert-zeit[hidden] ~ .insert-anteil > .schieber { grid-column: 2 / 5; }
+  .pult:not(#nie) .insert-leiste > .insert-anteil > label > output { grid-area: 1 / 5; }
+  .pult:not(#nie) .insert-leiste > .effektfolge-knopf { grid-area: 1 / 6; }
+}
+
+/* ══ Teil 2 · Anordnung bis sechs Decks ═════════════════════════════════ */
+.pult:not([data-viele-decks], #nie) {
+  --platten-hoehe: clamp(470px, calc((100vh - 72px) * 0.715), 760px);
+  --zeile-spiel: 120px;
+  --zeile-zug: 138px;
+  --zeilen: 40px minmax(110px, 1fr) var(--zeile-spiel) var(--zeile-zug);
+}
+:root[data-wenige-decks] main { row-gap: 0; gap: 0; }
+
+/* Kachel = Karte in voller Höhe; der Kachelkopf liegt über dem Kopf der Karte und lässt die Hand durch. */
+.pult:not([data-viele-decks], #nie) > :is([id$="-platz"], .mixer, .master) { position: relative; box-sizing: border-box; min-height: 0; max-height: none; margin: 0; padding: 0; overflow: visible; }
+body:not([data-einzelfenster]):not([data-layoutmodus="frei"]):not([data-vollansicht])[data-tafelmodus="nebeneinander"]:not([data-zone-wellen="aus"]):not([data-zone-pads="aus"]):not([data-zone-kanalzug="aus"])
+  .pult:not([data-viele-decks], #nie) > :is([id$="-platz"], .mixer, .master):not([style*="position: fixed"]):not(.blatt-genommen) { height: var(--platten-hoehe); }
+.pult:not([data-viele-decks], #nie) > :is([id$="-platz"], .mixer, .master) > .panel-kopf {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  box-sizing: border-box;
+  height: 40px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 8px 0 0;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+.pult:not([data-viele-decks], #nie) > [id$="-platz"] > .panel-kopf > .panel-name { flex: none; width: 34px; height: 40px; opacity: 0; overflow: hidden; pointer-events: auto; cursor: grab; }
+.pult:not([data-viele-decks], #nie) > :is(.mixer, .master) > .panel-kopf > .panel-name { flex: 1 1 auto; padding-left: 14px; color: var(--gedaempft); font: 600 11.5px/40px var(--schrift-platte); letter-spacing: 0.02em; pointer-events: auto; cursor: grab; }
+.pult:not([data-viele-decks], #nie) .panel-kopf > .panel-ziel { display: none; }
+.pult:not([data-viele-decks], #nie) .panel-kopf > .panel-griffe { display: flex; gap: 1px; margin-left: auto; pointer-events: auto; background: var(--platte); }
+.pult:not([data-viele-decks], #nie) .panel-kopf > .panel-griffe > :is(button, .knopf) { width: 22px; height: 22px; min-height: 0; padding: 0; display: grid; place-items: center; }
+.pult:not([data-viele-decks], #nie) .panel-kopf > .panel-griffe > .panel-griff-welle3d { order: 9; }
+.pult:not([data-viele-decks], #nie) .panel-kopf > .panel-griffe:not(:hover, :focus-within) > :not(.panel-griff-welle3d) { display: none; }
+.pult:not([data-viele-decks], #nie) > :is(.mixer, .master):hover > .panel-kopf > .panel-griffe > * { display: grid; }
+
+/* ── Deck ─────────────────────────────────────────────────────────────── */
+.pult:not([data-viele-decks], #nie) .deck {
+  box-sizing: border-box;
+  display: grid;
+  grid-template: var(--zeilen) / minmax(0, 1fr);
+  gap: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+.pult:not([data-viele-decks], #nie) .deck > :is(.deck-kopf, .wellen, .deck-spiel, .kanalzug) { min-width: 0; min-height: 0; margin: 0; }
+.pult:not([data-viele-decks], #nie) .deck > .deck-kopf {
+  grid-row: 1;
+  box-sizing: border-box;
+  display: grid;
+  grid-template: 40px / 34px minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: 10px;
+  height: 40px;
+  padding: 0 38px 0 2px;
+  border: 0;
+  background: none;
+}
+.pult:not([data-viele-decks], #nie) .deck > .deck-kopf > .deck-abzeichen {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 34px;
+  height: 40px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none !important;
+  box-shadow: inset 3px 0 0 var(--deck-ton);
+  color: var(--schrift) !important;
+  font: 600 18px/40px var(--schrift-platte);
+}
+.pult:not([data-viele-decks], #nie) .deck > .deck-kopf > .deck-kennung { display: contents; }
+.pult:not([data-viele-decks], #nie) .deck > .deck-kopf .titel { grid-area: 1 / 2; margin: 0; font: 500 13.5px/18px var(--schrift-platte); color: var(--schrift); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pult:not([data-viele-decks], #nie) .deck[data-ohne-track] > .deck-kopf .titel { color: var(--gedaempft); }
+.pult:not([data-viele-decks], #nie) .deck > .deck-kopf .analyse { grid-area: 1 / 3; display: flex; align-items: baseline; justify-content: flex-end; flex-wrap: nowrap; gap: 10px; margin: 0; overflow: visible; }
+.pult:not([data-viele-decks], #nie) .deck > .deck-kopf .ablesung {
+  width: auto;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--schrift);
+  font: 500 15px/18px var(--schrift-platte);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pult:not([data-viele-decks], #nie) .deck > .deck-kopf .ablesung.bpm { min-width: 6.4ch; text-align: right; }
+.pult:not([data-viele-decks], #nie) .deck > .deck-kopf .ablesung.tonart { min-width: 3ch; }
+.pult:not([data-viele-decks], #nie) .deck > .deck-kopf > .deck-rest { grid-area: 1 / 4; display: flex; align-items: baseline; gap: 8px; margin: 0; }
+.pult:not([data-viele-decks], #nie) .deck > .deck-kopf .zeit-rest { min-width: 6.2ch; padding: 0; text-align: right; font: 500 20px/24px var(--schrift-platte); font-variant-numeric: tabular-nums; letter-spacing: 0; color: var(--schrift); }
+.pult:not([data-viele-decks], #nie) .deck > .deck-kopf .zeiten { display: none; }
+
+/* Die Wellen: Übersicht 26 px, darunter die Nahansicht über den Rest. Eine Fuge trennt sie. */
+.pult:not([data-viele-decks], #nie) .deck > .wellen {
+  grid-row: 2;
+  position: relative;
+  display: grid;
+  grid-template: 26px minmax(0, 1fr) / minmax(0, 1fr);
+  gap: 1px;
+  padding: 0;
+  overflow: hidden;
+  background: var(--fuge);
+  box-shadow: 0 -1px 0 var(--fuge), 0 1px 0 var(--fuge-licht);
+}
+.pult:not([data-viele-decks], #nie) .deck > .wellen > .wellenform { grid-area: 1 / 1; width: auto; height: 26px; min-height: 0; margin: 0; cursor: pointer; }
+.pult:not([data-viele-decks], #nie) .deck > .wellen > .wf-nah { grid-area: 2 / 1; display: block; width: 100%; height: 100%; min-height: 0; margin: 0; }
+.pult:not([data-viele-decks], #nie) .deck > .wellen > .fortschritt { grid-area: 1 / 1; height: 26px; margin: 0; pointer-events: none; }
+.pult:not([data-viele-decks], #nie) .deck > .wellen > .fortschritt > .schieber { width: 100%; height: 26px; margin: 0; opacity: 0; }
+.pult:not([data-viele-decks], #nie) .deck > .wellen > .fortschritt:focus-within { outline: var(--fokus); outline-offset: -2px; }
+/* Wellenansicht je Deck: Eine Welle allein nimmt den ganzen Schirm. */
+.pult:not([data-viele-decks], #nie) .deck[data-ansicht="uebersicht"] > .wellen > .wf-nah, .pult:not([data-viele-decks], #nie) .deck[data-ansicht="nah"] > .wellen > .wellenform, .pult:not([data-viele-decks], #nie) .deck[data-ohne-track] > .wellen > .wf-nah { display: none; }
+.pult:not([data-viele-decks], #nie) .deck[data-ansicht="nah"] > .wellen > .wf-nah { grid-area: 1 / 1 / 3 / 2; }
+.pult:not([data-viele-decks], #nie) .deck[data-ansicht="uebersicht"] > .wellen > :is(.wellenform, .fortschritt), .pult:not([data-viele-decks], #nie) .deck > .wellen > .wellenform[data-leer="true"] { grid-area: 1 / 1 / 3 / 2; height: 100%; }
+.pult:not([data-viele-decks], #nie) .deck[data-ansicht="uebersicht"] > .wellen > .fortschritt > .schieber { height: 100%; }
+/* Leer ist das Deck ein dunkler Schirm; in der Mitte steht, was hineingehört. */
+.pult:not([data-viele-decks], #nie) .deck > .wellen > .wellenform[data-leer="true"] { display: block; cursor: default; }
+.pult:not([data-viele-decks], #nie) .deck .wellen-leer-inhalt { flex-direction: column; gap: 8px; }
+.pult:not([data-viele-decks], #nie) .deck .wellen-leer-knopf { height: 22px; min-height: 22px; padding: 0 10px; font: 500 11px/22px var(--schrift-platte); }
+
+/* Spielzeile: Transport · Loop, Hotcue, Sprung, Sync · Tempo. */
+.pult:not([data-viele-decks], #nie) .deck > .deck-spiel {
+  grid-row: 3;
+  box-sizing: border-box;
+  display: grid;
+  grid-template: minmax(0, 1fr) / 124px minmax(0, 1fr) 92px;
+  gap: 0;
+  padding: 0;
+  border: 0;
+}
+.pult:not([data-viele-decks], #nie) .deck-spiel > * { box-sizing: border-box; min-width: 0; min-height: 0; margin: 0; padding: 8px 10px; }
+.pult:not([data-viele-decks], #nie) .deck-spiel > .transport { grid-area: 1 / 1; display: grid; grid-template: minmax(0, 1fr) 22px / 1fr 1fr; gap: 6px; padding-left: 12px; }
+.pult:not([data-viele-decks], #nie) .transport > .knopf { width: 100%; height: 100%; min-width: 0; min-height: 0; padding: 0; display: grid; place-items: center; gap: 0; }
+.pult:not([data-viele-decks], #nie) .transport > [data-rolle="cue"] .wort { font: 500 10.5px/12px var(--schrift-platte); }
+.pult:not([data-viele-decks], #nie) .transport > :is([data-rolle="cue"], [data-rolle="play"]) { color: var(--schrift); align-content: center; }
+.pult:not([data-viele-decks], #nie) .transport > [data-rolle="cue"] > svg { width: 22px; height: 22px; }
+.pult:not([data-viele-decks], #nie) .transport > [data-rolle="play"] { font-size: 0; }
+.pult:not([data-viele-decks], #nie) .transport > [data-rolle="play"] > svg { width: 28px; height: 28px; }
+
+.pult:not([data-viele-decks], #nie) .deck-spiel > .pads { grid-area: 1 / 2; align-self: stretch; height: auto; display: grid; grid-template: repeat(4, minmax(0, 1fr)) / minmax(0, 1fr); row-gap: 4px; padding: 8px 4px; overflow: visible; }
+.pult:not([data-viele-decks], #nie) .pads > .pad-reiter { display: none; }
+.pult:not([data-viele-decks], #nie) .pads > .pad-gruppe {
+  visibility: visible;
+  grid-area: auto;
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / 38px minmax(0, 1fr);
+  column-gap: 6px;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  opacity: 1;
+}
+.pult:not([data-viele-decks], #nie) .pads > .pad-gruppe::before { align-self: center; justify-self: end; font: 500 10.5px/14px var(--schrift-platte); font-stretch: 80%; color: var(--gedaempft); }
+.pult:not([data-viele-decks], #nie) .pads > [data-pad-tafel="loops"]::before { content: "Loop"; }
+.pult:not([data-viele-decks], #nie) .pads > [data-pad-tafel="hotcues"]::before { content: "Hotcue"; }
+.pult:not([data-viele-decks], #nie) .pads > [data-pad-tafel="sprung"]::before { content: "Sprung"; }
+.pult:not([data-viele-decks], #nie) .pads > [data-pad-tafel="sync"]::before { content: "Sync"; }
+/* Jede Gruppe ist eine Taste hoch. Eine Zeile mehr nähme den Tasten ihre Höhe: Nach welcher Uhr ein Loop läuft, steht hier als Hinweis am
+   Wort „Loop“ (`setzeLoopBasis` in `index.js`). */
+.pult:not([data-viele-decks], #nie) .pads > .pad-gruppe > :is(.gruppe-titel, .loop-basis) { display: none; }
+.pult:not([data-viele-decks], #nie) .pads > [data-pad-tafel="loops"] { grid-template-columns: 38px minmax(0, 6fr) minmax(0, 4fr); }
+.pult:not([data-viele-decks], #nie) :is(.loops, .loop-hand, .hotcues, .spruenge) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template: minmax(0, 1fr) / none; gap: 3px; height: 100%; margin: 0; padding: 0; }
+.pult:not([data-viele-decks], #nie) :is(.loops, .loop-hand, .hotcues, .spruenge) > * { width: auto; height: auto; min-width: 0; min-height: 0; margin: 0; padding: 0; grid-column: auto; grid-row: auto; display: flex; flex-flow: row nowrap; align-items: center; justify-content: center; gap: 1px; overflow: hidden; white-space: nowrap; }
+.pult:not([data-viele-decks], #nie) .loop-hand > * > :not(svg) { display: none; }
+.pult:not([data-viele-decks], #nie) .loop-hand > .loop-knopf { font-size: 0; }
+.pult:not([data-viele-decks], #nie) .spruenge > :nth-child(1) { order: 4; }
+.pult:not([data-viele-decks], #nie) .spruenge > :nth-child(2) { order: 3; }
+.pult:not([data-viele-decks], #nie) .spruenge > :nth-child(3) { order: 2; }
+.pult:not([data-viele-decks], #nie) .spruenge > :nth-child(4) { order: 1; }
+.pult:not([data-viele-decks], #nie) .spruenge > :nth-child(n + 5) { order: 5; }
+/* Ein gesetzter Hotcue ist ganz in seiner Farbe, mit einem Rand in deren dunklem Ton: Vier der acht sind so hell wie die Taste daneben. */
+.pult:not(#nie):not(#nie) .hotcue[data-gesetzt="true"]:not(:disabled) { background: var(--hotcue-farbe); color: var(--hotcue-schrift); box-shadow: 0 0 0 1px color-mix(in srgb, var(--hotcue-farbe) 45%, #000); }
+.pult:not([data-viele-decks], #nie) .pad-sync { grid-template-columns: 38px minmax(0, 1fr); }
+.pult:not([data-viele-decks], #nie) .pad-sync > .sync-reihe { display: grid; grid-template: minmax(0, 1fr) / repeat(5, minmax(0, 1fr)); gap: 3px; margin: 0; align-items: stretch; }
+.pult:not([data-viele-decks], #nie) .pad-sync > .sync-reihe > * { width: auto; height: 100%; min-width: 0; min-height: 0; padding: 0; }
+.pult:not([data-viele-decks], #nie) .pad-sync > .sync-lage { display: none; }
+/* In einer schmalen Karte (vier Decks) brauchen die fünf Tasten den Platz ihres Namens; ihre Wörter sagen selbst, wozu sie gehören. */
+@container kachel (max-width: 430rlh) {
+  .pult:not([data-viele-decks], #nie) .pads > .pad-sync { grid-template-columns: minmax(0, 1fr); }
+  .pult:not([data-viele-decks], #nie) .pads > .pad-sync::before { display: none; }
+  .pult:not([data-viele-decks], #nie) .pad-sync > .sync-reihe { grid-template-columns: repeat(5, auto); gap: 2px; }
+}
+
+.pult:not([data-viele-decks], #nie) .deck-spiel > .pitch {
+  grid-area: 1 / 3;
+  display: grid;
+  grid-template: 18px minmax(0, 1fr) / 28px minmax(0, 1fr);
+  gap: 5px 8px;
+  padding: 8px 10px 8px 2px;
+  border: 0;
+  background: none;
+}
+.pult:not([data-viele-decks], #nie) .pitch > .pitch-kopf { grid-area: 1 / 2; display: block; margin: 0; }
+.pult:not([data-viele-decks], #nie) .pitch > .pitch-kopf > .feld-marke { display: none; }
+.pult:not([data-viele-decks], #nie) .pitch > .pitch-kopf > select { width: 100%; }
+.pult:not([data-viele-decks], #nie) .pitch > .pitch-koerper { display: contents; }
+.pult:not([data-viele-decks], #nie) .pitch .hoch-huelle { grid-area: 1 / 1 / 3 / 2; width: 28px; min-width: 0; height: auto; min-height: 0; margin: 0; flex: none; background: linear-gradient(var(--druck), var(--druck)) 0 50% / 100% 1px no-repeat, linear-gradient(var(--fuge-licht), var(--fuge-licht)) 1px calc(7px + (100% - 14px) * 0.25) / 26px 1px no-repeat, linear-gradient(var(--fuge-licht), var(--fuge-licht)) 1px calc(7px + (100% - 14px) * 0.75) / 26px 1px no-repeat; }
+.pult:not([data-viele-decks], #nie) .pitch .pitch-anzeige { grid-area: 2 / 2; align-self: stretch; display: grid; grid-template: 16px 14px minmax(0, 1fr) 20px / repeat(2, minmax(0, 1fr)); gap: 0 3px; margin: 0; }
+.pult:not([data-viele-decks], #nie) .pitch .pitch-anzeige > output { grid-column: 1 / -1; min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; text-align: left; font: 500 12px/16px var(--schrift-platte); font-stretch: 80%; font-variant-numeric: tabular-nums; color: var(--schrift); white-space: nowrap; }
+.pult:not([data-viele-decks], #nie) .pitch .pitch-anzeige > .pitch-bpm { grid-row: 2; font-size: 11px; line-height: 14px; color: var(--gedaempft); }
+.pult:not([data-viele-decks], #nie) .pitch .pitch-anzeige > .knopf { grid-row: 4; width: 100%; height: 20px; min-width: 0; min-height: 0; padding: 0; display: grid; place-items: center; }
+.pult:not([data-viele-decks], #nie) .pitch .pitch-anzeige > [data-rolle="pitch-null"] { grid-area: 3 / 1 / 4 / 3; align-self: end; height: 18px; margin-bottom: 4px; }
+.pult:not([data-viele-decks], #nie) .pitch .pitch-anzeige > .knopf :is(.wort, .null-zahl) { display: none; }
+
+/* ── Kanalzug ─────────────────────────────────────────────────────────── */
+.pult:not([data-viele-decks], #nie) .deck > .kanalzug {
+  grid-row: 4;
+  box-sizing: border-box;
+  display: grid;
+  grid-template: minmax(0, 1fr) 24px / minmax(0, 1fr) 26px 92px;
+  gap: 6px 10px;
+  padding: 10px 10px 8px 12px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: 0 -1px 0 var(--fuge), inset 0 1px 0 var(--fuge-licht);
+}
+.pult:not([data-viele-decks], #nie) .kanalzug > .kanalzug-mitte { display: contents; }
+.pult:not([data-viele-decks], #nie) .kanalzug .eq { grid-area: 1 / 1; display: grid; grid-template: minmax(0, auto) / repeat(6, minmax(0, 1fr)); gap: 0; align-content: start; margin: 0; padding: 0; border: 0; background: none; }
+.pult:not([data-viele-decks], #nie) .kanalzug .eq > .eq-mehr { display: contents; }
+.pult:not([data-viele-decks], #nie) .kanalzug .eq > .eq-mehr-griff { display: none; }
+.pult:not([data-viele-decks], #nie) .kanalzug > .kanalzug-kopf { grid-area: 1 / 2 / 3 / 3; display: flex; flex-direction: column; align-items: stretch; gap: 6px; height: auto; margin: 0; padding: 0; border: 0; background: none; }
+.pult:not([data-viele-decks], #nie) .kanalzug > .kanalzug-kopf > .knopf { width: 26px; height: 22px; min-width: 0; min-height: 0; padding: 0; display: grid; place-items: center; }
+.pult:not([data-viele-decks], #nie) .kanalzug .xfade-wahl { display: grid; grid-template: repeat(3, 20px) / 26px; gap: 1px; width: 26px; height: auto; margin: auto 0 0; padding: 0; border: 0; background: none; box-shadow: none; overflow: visible; }
+.pult:not([data-viele-decks], #nie) .kanalzug .xfade-wahl > .xfade-knopf { width: 26px; height: 20px; min-width: 0; min-height: 0; padding: 0; }
+.pult:not([data-viele-decks], #nie) .kanalzug .kanalzug-aus { grid-area: 1 / 3 / 3 / 4; display: grid; grid-template: minmax(0, 1fr) 14px / minmax(0, 1fr); gap: 2px; margin: 0; padding: 0; border: 0; background: none; }
+.pult:not([data-viele-decks], #nie) .kanalzug-aus > .kanalzug-aus-koerper { position: relative; display: grid; grid-template: minmax(0, 1fr) / 18px; justify-content: end; height: auto; min-height: 0; margin: 0; padding: 0; }
+.pult:not([data-viele-decks], #nie) .kanalzug-aus-koerper > .hoch-huelle-gain { position: absolute; left: 26px; top: calc(9.09% - 7px); bottom: -7px; width: 28px; min-width: 0; height: auto; min-height: 0; margin: 0; flex: none; }
+.pult:not([data-viele-decks], #nie) .kanalzug-aus-koerper > .kanal-skala { position: absolute; inset: 0 auto 0 0; width: 54px; background: linear-gradient(var(--druck), var(--druck)) 27px 9.09% / 26px 1px no-repeat, linear-gradient(var(--fuge-licht), var(--fuge-licht)) 27px 18.18% / 26px 1px no-repeat, linear-gradient(var(--fuge-licht), var(--fuge-licht)) 27px 27.27% / 26px 1px no-repeat, linear-gradient(var(--fuge-licht), var(--fuge-licht)) 27px 45.45% / 26px 1px no-repeat, linear-gradient(var(--fuge-licht), var(--fuge-licht)) 27px 81.82% / 26px 1px no-repeat; pointer-events: none; }
+.pult:not([data-viele-decks], #nie) .kanal-skala > span { position: absolute; left: 0; width: 20px; margin-top: -7px; font: 500 10.5px/14px var(--schrift-platte); font-stretch: 80%; font-variant-numeric: tabular-nums; text-align: right; color: var(--gedaempft); }
+.pult:not([data-viele-decks], #nie) .kanal-skala > :nth-child(1) { top: 9.09%; }
+.pult:not([data-viele-decks], #nie) .kanal-skala > :nth-child(2) { top: 27.27%; }
+.pult:not([data-viele-decks], #nie) .kanal-skala > :nth-child(3) { top: 45.45%; }
+.pult:not([data-viele-decks], #nie) .kanal-skala > :nth-child(4) { top: 81.82%; }
+.pult:not([data-viele-decks], #nie) .kanalzug-aus-koerper > .pegel-paar { grid-area: 1 / 1; width: 18px; height: auto; margin: 0; }
+.pult:not([data-viele-decks], #nie) .kanalzug-aus-koerper .pegel-paar-balken { display: grid; grid-template: minmax(0, 1fr) / 6px 6px; gap: 4px; width: auto; height: 100%; }
+.pult:not([data-viele-decks], #nie) .kanalzug-aus-koerper .pegel { width: 6px; height: 100%; min-height: 0; }
+.pult:not([data-viele-decks], #nie) .kanalzug-aus > .kanalzug-aus-werte { grid-row: 2; height: 14px; min-height: 0; display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin: 0; font: 500 10.5px/14px var(--schrift-platte); font-variant-numeric: tabular-nums; }
+.pult:not([data-viele-decks], #nie) .kanalzug-aus-werte > * { height: 14px; min-height: 0; font: inherit; color: var(--gedaempft); white-space: nowrap; padding: 0; border: 0; background: none; box-shadow: none; }
+.pult:not([data-viele-decks], #nie) .kanalzug-aus-werte > .pegel-zahl { display: none; }
+.pult:not([data-viele-decks], #nie) .kanalzug-aus-werte > .clip[data-an="false"] { visibility: hidden; }
+.pult:not([data-viele-decks], #nie) .kanalzug-aus-werte > .clip[data-an="true"] { color: var(--schlecht); }
+
+.kanal-baender { display: none; }
+/* Die Bandpegel stehen in denselben sechs Spalten wie die Drehknöpfe, gleich unter den Kill-Tasten. */
+.pult:not([data-viele-decks], #nie) .kanalzug > .kanal-baender { grid-area: 1 / 1; align-self: end; display: block; width: 100%; height: 12px; }
+.pult:not([data-viele-decks], #nie) .kanalzug > .klappen { grid-area: 2 / 1; position: relative; display: flex; flex-wrap: nowrap; min-height: 0; align-items: center; gap: 4px; margin: 0; padding: 0; border: 0; background: none; }
+.pult:not([data-viele-decks], #nie) .klappen > .insert-leiste { flex: 1 1 auto; }
+.pult:not([data-viele-decks], #nie) .klappen > details > summary { flex: none; width: 24px; height: 20px; min-width: 0; min-height: 0; padding: 0; display: grid; place-items: center; list-style: none; }
+
+/* ── Mixer ────────────────────────────────────────────────────────────── */
+.pult:not([data-viele-decks], #nie) > .mixer {
+  display: grid;
+  grid-template: 40px minmax(0, 1fr) 78px var(--zeile-spiel) var(--zeile-zug) / minmax(0, 1fr);
+  gap: 0;
+}
+.pult:not([data-viele-decks], #nie) > .mixer > * { min-width: 0; min-height: 0; }
+.pult:not([data-viele-decks], #nie) > .mixer > #passung { grid-area: 2 / 1; align-self: start; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 2px 14px 0; border: 0; background: none; box-shadow: none; }
+.pult:not(#nie) .passung-chip { min-height: 26px; padding: 0 8px; border: 0; border-radius: 0; background: none; box-shadow: inset 3px 0 0 var(--deck-ton); font: 500 17px/26px var(--schrift-platte); color: var(--schrift); justify-content: flex-start; }
+.pult:not(#nie) .passung-chip[data-deck="b"] { box-shadow: inset -3px 0 0 var(--deck-ton); justify-content: flex-end; }
+.pult:not(#nie) .passung-chip > .passung-deck { font: 500 11px/26px var(--schrift-platte); color: var(--gedaempft); }
+.pult:not(#nie) .passung-chip > .passung-zahl { font: inherit; }
+.pult:not([data-viele-decks], #nie) > .mixer > .pult-phase { grid-area: 2 / 1; align-self: end; justify-self: end; display: block; width: calc(100% - 2px); height: calc(100% - 60px); min-height: 0; box-shadow: 0 -1px 0 var(--fuge); }
+.pult:not([data-viele-decks], #nie) > .mixer > .cue { grid-area: 3 / 1; box-sizing: border-box; display: grid; grid-template: minmax(0, 1fr) / 20px 48px 48px minmax(0, 1fr); align-items: start; gap: 6px; margin: 0; padding: 14px 14px 0; border: 0; background: none; box-shadow: 0 -1px 0 var(--fuge), inset 0 1px 0 var(--fuge-licht); }
+.pult:not([data-viele-decks], #nie) .cue > .cue-titel { display: grid; place-items: center; height: 34px; color: var(--gedaempft); }
+.pult:not([data-viele-decks], #nie) .cue > .cue-spitze-gruppe { grid-area: 1 / 4; display: grid; gap: 0; margin: 2px 0 0 4px; font: 500 11px/15px var(--schrift-platte); font-stretch: 80%; color: var(--gedaempft); white-space: nowrap; }
+.pult:not([data-viele-decks], #nie) .cue > .cue-spitze-gruppe > output { font: inherit; font-stretch: 100%; color: var(--schrift); font-variant-numeric: tabular-nums; }
+/* Ohne Gerät für den Kopfhörer steht statt der Regler die eine Tat, die weiterführt. */
+.pult:not([data-viele-decks], #nie) .cue > .cue-leer { grid-area: 1 / 4; z-index: 1; align-self: stretch; display: flex; align-items: center; min-height: 0; height: 34px; margin: 0; padding: 0 0 0 4px; border: 0; background: var(--platte); }
+.pult:not([data-viele-decks], #nie) .cue > .cue-leer[hidden] { display: none; }
+.pult:not([data-viele-decks], #nie) .cue-leer > .cue-leer-bild { display: none; }
+.pult:not([data-viele-decks], #nie) .cue-leer > .cue-leer-knopf { flex: none; width: auto; height: 22px; min-height: 0; padding: 0 5px; font-size: 11px; font-stretch: 80%; white-space: nowrap; }
+.pult:not([data-viele-decks], #nie) .cue-leer > .cue-leer-knopf > svg { display: none; }
+
+.pult:not([data-viele-decks], #nie) > .mixer::before { content: ""; grid-area: 4 / 1; box-shadow: 0 -1px 0 var(--fuge), inset 0 1px 0 var(--fuge-licht); }
+.pult:not([data-viele-decks], #nie) > .mixer > .xfade-kurve-wahl { grid-area: 4 / 1; align-self: start; display: grid; grid-template: 22px / repeat(3, minmax(0, 104px)); gap: 3px; width: auto; height: 22px; margin: 10px 42px 0 14px; padding: 0; border: 0; background: none; box-shadow: none; overflow: visible; }
+.pult:not([data-viele-decks], #nie) > .mixer > .xfade-kurve-wahl > button { width: auto; height: 22px; min-width: 0; min-height: 0; padding: 0; display: flex; align-items: center; justify-content: center; gap: 5px; border: 0; }
+.pult:not([data-viele-decks], #nie) > .mixer > .xfade-form-details { grid-area: 4 / 1; align-self: start; justify-self: end; width: 22px; margin: 10px 14px 0 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.pult:not([data-viele-decks], #nie) > .mixer > .xfade-form-details > summary { width: 22px; height: 22px; min-height: 0; padding: 0; display: grid; place-items: center; list-style: none; }
+.pult:not([data-viele-decks], #nie) > .mixer > .kurve-feld { grid-area: 4 / 1; align-self: end; position: relative; width: auto; height: 72px; min-height: 0; margin: 0 14px 10px; padding: 0; box-shadow: 0 0 0 1px var(--fuge), 0 1px 0 1px var(--fuge-licht); }
+.pult:not([data-viele-decks], #nie) > .mixer > .kurve-feld > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.pult:not([data-viele-decks], #nie) > .mixer > .regler { grid-area: 5 / 1; box-sizing: border-box; display: grid; grid-template: 16px 7px 26px 16px / minmax(0, 1fr); align-content: center; gap: 2px; margin: 0; padding: 0 14px; box-shadow: 0 -1px 0 var(--fuge), inset 0 1px 0 var(--fuge-licht); }
+.pult:not([data-viele-decks], #nie) > .mixer > .regler > .regler-kopfzeile { display: contents; }
+.pult:not([data-viele-decks], #nie) > .mixer > .regler label[for="xfade"] { grid-area: 1 / 1; display: flex; justify-content: space-between; margin: 0; font: 500 11px/16px var(--schrift-platte); font-stretch: 80%; color: var(--gedaempft); }
+.pult:not([data-viele-decks], #nie) > .mixer > .regler #xfade-wert { font: inherit; font-stretch: 100%; color: var(--schrift); }
+.pult:not([data-viele-decks], #nie) > .mixer > .regler #xfade { grid-area: 3 / 1; width: 100%; height: 26px; margin: 0; background: none; }
+.pult:not([data-viele-decks], #nie) > .mixer > .regler::before { content: ""; grid-area: 2 / 1; margin: 0 7px; background: linear-gradient(90deg, var(--druck) 1px, transparent 1px) 0 0 / calc((100% - 1px) / 10) 5px repeat-x; }
+.pult:not([data-viele-decks], #nie) > .mixer > .regler > .skala-marken { grid-area: 4 / 1; display: flex; justify-content: space-between; margin: 0; padding: 0 3px; font: 600 11px/16px var(--schrift-platte); color: var(--gedaempft); }
+.pult:not([data-viele-decks], #nie) > .mixer > .regler > .skala-marken > :nth-child(2) { visibility: hidden; }
+.pult:not([data-viele-decks], #nie) > .mixer > .regler #xfade-mitte { grid-area: 4 / 1; justify-self: center; z-index: 1; width: 24px; height: 16px; min-width: 0; min-height: 0; padding: 0; display: grid; place-items: center; }
+
+/* ── Master ───────────────────────────────────────────────────────────── */
+.pult:not([data-viele-decks], #nie) > .master { display: grid; grid-template: var(--zeilen) / minmax(0, 1fr) 70px; gap: 0; }
+.pult:not([data-viele-decks], #nie) > .master :is(.master-aus, .master-links, .master-sektion, .fx, .fx-kopf) { display: contents; }
+.pult:not([data-viele-decks], #nie) > .master :is(hr, .master-griffe) { display: none; }
+.pult:not([data-viele-decks], #nie) > .master .summe-band { --band: 46px; grid-area: 2 / 1; align-self: end; justify-self: start; width: 58px; margin: 0 0 12px 14px; }
+.pult:not([data-viele-decks], #nie) > .master .master-messfeld { grid-area: 2 / 1; align-self: start; grid-template-columns: 52px minmax(0, 1fr) 44px; column-gap: 8px; row-gap: 5px; margin: 0; padding: 4px 6px 0 14px; border: 0; background: none; box-shadow: none; font: 500 11px/14px var(--schrift-platte); color: var(--gedaempft); }
+.pult:not([data-viele-decks], #nie) > .master .master-messfeld :is(.mm-name, .mm-marke, .mm-einheit) { font: 500 10.5px/14px var(--schrift-platte); font-stretch: 80%; }
+.pult:not([data-viele-decks], #nie) > .master .master-messfeld .mm-zahl { font: 500 11.5px/14px var(--schrift-platte); font-variant-numeric: tabular-nums; color: var(--schrift); }
+.pult:not([data-viele-decks], #nie) > .master .mm-quittieren { position: absolute; top: 3px; left: 14px; width: 20px; height: 16px; min-width: 0; min-height: 0; padding: 0; display: grid; place-items: center; }
+
+.pult:not([data-viele-decks], #nie) > .master > .pult-verlauf { grid-area: 2 / 1; align-self: end; display: block; width: calc(100% - 20px); height: calc(100% - 178px); min-height: 0; margin: 0 6px 80px 14px; box-shadow: 0 0 0 1px var(--fuge), 0 1px 0 1px var(--fuge-licht); }
+.pult:not([data-viele-decks], #nie) > .master > .master-griffzeile { grid-area: 2 / 1; align-self: end; justify-self: end; position: static; display: grid; grid-template: 24px / repeat(5, 24px); gap: 3px; width: auto; margin: 0 6px 14px 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.pult:not([data-viele-decks], #nie) > .master > .master-griffzeile .master-griff.master-griff { position: relative; box-sizing: border-box; width: 24px; height: 24px; min-width: 0; min-height: 0; padding: 0; display: grid; place-items: center; border: 0; border-radius: 2px; background: var(--taste-hell); box-shadow: 0 0 0 1px var(--fuge); list-style: none; }
+.pult:not([data-viele-decks], #nie) > .master > .master-griffzeile .master-griff:is([aria-expanded="true"], details[open] > *) { background: var(--taste-an); color: var(--taste-schrift); }
+.pult:not([data-viele-decks], #nie) > .master > .master-griffzeile :is(.mg-wort, .mg-zustand) { display: none; }
+.pult:not([data-viele-decks], #nie) > .master > .master-griffzeile .master-griff > .mg-zustand:not([data-aus="true"], :empty) { display: block; position: absolute; inset: auto 0 0; width: auto; min-width: 0; height: 2px; margin: 0; padding: 0; border: 0; overflow: hidden; background: var(--jetzt-ton); font-size: 0; }
+.pult:not([data-viele-decks], #nie) > .master > .master-griffzeile > details { margin: 0; padding: 0; border: 0; }
+.pult:not([data-viele-decks], #nie) > .master > .master-griffzeile > :is(#master-ausgang-klappe, details[open] > .klappe-tafel), .pult:not([data-viele-decks], #nie) > .master > .master-griffzeile > details[open] > .klappe-tafel:not(:popover-open) { left: 8px; right: 8px; top: 44px; bottom: auto; }
+
+/* Der Signalweg ist breiter als der Master: Er geht auf der Seite seines Griffs auf, auf der mehr Höhe ist (bei zwei Decks
+   ab 1500 px nach unten, bei 1366 px mit dem Master in Zeile 2 nach oben), endet am Fenster und rollt erst dann in sich. */
+.pult:not([data-viele-decks], #nie) > .master > .master-griffzeile > details.signalweg[open] > .klappe-tafel:popover-open {
+  top: calc(anchor(--signalweg-griff bottom) + 6px);
+  bottom: 8px;
+  align-self: start;
+  max-height: -webkit-fill-available; /* Safari vor 27 */
+  max-height: stretch;
+  position-try: most-height flip-block;
+  overflow: hidden auto;
+}
+
+.pult:not([data-viele-decks], #nie) > .master #master-eq-klappe { grid-area: 3 / 1 / 4 / 2; display: block; box-sizing: border-box; margin: 0; padding: 10px 6px 0 6px; border: 0; background: none; box-shadow: 0 -1px 0 var(--fuge), inset 0 1px 0 var(--fuge-licht); }
+.pult:not([data-viele-decks], #nie) > .master #master-eq-klappe > .eq { display: grid; grid-template: auto / repeat(4, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0; border: 0; background: none; }
+.pult:not(#nie) .master .knopf-band > output { grid-area: 2 / 1; font: 500 11px/14px var(--schrift-platte); font-stretch: 80%; color: var(--schrift); opacity: 0; pointer-events: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pult:not(#nie) .master .knopf-band:is(:hover, :focus-within) > output { opacity: 1; }
+.pult:not([data-viele-decks], #nie) > .master .master-kopf { grid-area: 3 / 1; align-self: end; justify-self: start; z-index: 1; margin: 0 0 9px 14px; padding: 0; }
+.pult:not([data-viele-decks], #nie) > .master .master-kopf > .schalter { height: 20px; }
+
+.pult:not([data-viele-decks], #nie) > .master .fx-marke { display: none; }
+.pult:not([data-viele-decks], #nie) > .master .fx-wahl { grid-area: 4 / 1; align-self: start; display: grid; grid-template: 22px / repeat(2, 64px); gap: 3px; margin: 0; padding: 12px 0 0 14px; border: 0; background: none; box-shadow: 0 -1px 0 var(--fuge), inset 0 1px 0 var(--fuge-licht); }
+.pult:not([data-viele-decks], #nie) > .master .fx-wahl > .fx-typ { height: 22px; min-height: 0; padding: 0; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.pult:not([data-viele-decks], #nie) > .master .fx-anteil-zeile { grid-area: 4 / 1; align-self: end; display: grid; grid-template: auto / repeat(3, minmax(0, 1fr)) 58px; align-items: start; gap: 0; margin: 0; padding: 0 6px 22px; border: 0; background: none; }
+.pult:not([data-viele-decks], #nie) > .master .fx-anteil-zeile > .fx-zeit { display: grid; justify-items: stretch; gap: 4px; max-width: none; margin: 10px 0 0; padding: 0; }
+.pult:not([data-viele-decks], #nie) > .master .fx-anteil-zeile > .fx-zeit > select { width: 100%; height: 20px; }
+.pult:not([data-viele-decks], #nie) > .master .fx-zeit > output { font: 500 11px/14px var(--schrift-platte); color: var(--gedaempft); text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.pult:not([data-viele-decks], #nie) > .master .summenpegel { grid-area: 1 / 2 / 5 / 3; box-sizing: border-box; display: grid; align-items: stretch; grid-template: 40px minmax(0, 1fr) 14px / minmax(0, 1fr); gap: 0; width: auto; height: auto; min-height: 0; margin: 0; padding: 0 0 8px 8px; border: 0; background: none; box-shadow: none; }
+.pult:not([data-viele-decks], #nie) > .master .summenpegel > .pegel-fuss { grid-area: 1 / 1; display: flex; align-items: center; justify-content: flex-start; gap: 4px; margin: 0; padding: 0; position: relative; }
+.pult:not([data-viele-decks], #nie) > .master .pegel-fuss > .pegel-zahl { font: 500 11.5px/40px var(--schrift-platte); color: var(--schrift); font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 0; text-align: left; font-stretch: 85%; }
+.pult:not([data-viele-decks], #nie) > .master .pegel-fuss > .clip { position: absolute; left: 0; bottom: 1px; font: 600 9.5px/10px var(--schrift-platte); padding: 0; border: 0; background: none; box-shadow: none; color: var(--schlecht); }
+.pult:not([data-viele-decks], #nie) > .master .pegel-fuss > .clip[data-an="false"] { visibility: hidden; }
+.pult:not([data-viele-decks], #nie) > .master .summenpegel-reihe { grid-area: 2 / 1; display: grid; grid-template: minmax(0, 1fr) / 10px 10px minmax(0, 1fr); gap: 0 4px; height: auto; min-height: 0; margin: 0; padding: 0; }
+.pult:not([data-viele-decks], #nie) > .master .summenpegel-reihe > .pegel { width: 10px; height: 100%; min-height: 0; }
+.pult:not([data-viele-decks], #nie) > .master .summenpegel-reihe > .pegel-skala { position: relative; width: auto; height: 100%; margin: 0; }
+.pult:not([data-viele-decks], #nie) > .master .pegel-skala > .pegel-marke { font: 500 10.5px/12px var(--schrift-platte); color: var(--gedaempft); }
+.pult:not([data-viele-decks], #nie) > .master .summenpegel::after { content: "L" "\2003" "R"; grid-area: 3 / 1; font: 500 10px/14px var(--schrift-platte); color: var(--gedaempft); padding-left: 2px; white-space: nowrap; }
+
+/* Ist der Master breiter als ein Deck, bleiben seine Griffe links beisammen; die Breite daneben gehört dem Verlauf der Summe. */
+@container kachel (min-width: 620rlh) {
+  .pult:not([data-viele-decks], #nie) > .master .master-messfeld { width: 300px; }
+  .pult:not([data-viele-decks], #nie) > .master > .master-griffzeile { justify-self: start; margin-left: 176px; }
+  .pult:not([data-viele-decks], #nie) > .master #master-eq-klappe > .eq { width: 300px; }
+  .pult:not([data-viele-decks], #nie) > .master .fx-anteil-zeile { width: 300px; }
+  .pult:not([data-viele-decks], #nie) > .master > .pult-verlauf { grid-area: 2 / 1 / 5 / 2; align-self: stretch; justify-self: end; z-index: 1; width: calc(100% - 342px); height: auto; margin: 4px 14px 14px 0; }
+}
+
+/* Über die volle Breite ist der Master ein flacher Streifen: Messung, Isolator, Effekt, Verlauf und Summe nebeneinander. Er
+   ist so hoch wie der Rest zwischen einer Deckzeile und der angehefteten Bibliothek; Decks und Master stehen damit zusammen im
+   Bild. */
+.pult[data-master-streifen]:not([data-viele-decks], #nie) { --streifen-hoehe: clamp(176px, calc(100vh - 76px - var(--platten-hoehe)), 250px); }
+.pult[data-master-streifen]:not([data-viele-decks], #nie) > .master {
+  --platten-hoehe: var(--streifen-hoehe);
+  --rille: linear-gradient(var(--fuge), var(--fuge));
+  --rille-licht: linear-gradient(var(--fuge-licht), var(--fuge-licht));
+  align-self: stretch;
+  grid-template: 40px minmax(0, 1fr) / 264px 272px 272px minmax(0, 1fr) 84px 76px;
+  background:
+    var(--rille) 264px 0 / 1px 100% no-repeat, var(--rille-licht) 265px 0 / 1px 100% no-repeat,
+    var(--rille) 536px 0 / 1px 100% no-repeat, var(--rille-licht) 537px 0 / 1px 100% no-repeat,
+    var(--rille) 808px 0 / 1px 100% no-repeat, var(--rille-licht) 809px 0 / 1px 100% no-repeat,
+    var(--rille) calc(100% - 160px) 0 / 1px 100% no-repeat, var(--rille-licht) calc(100% - 159px) 0 / 1px 100% no-repeat,
+    var(--platte);
+}
+.pult[data-master-streifen]:not([data-viele-decks], #nie) > .master > .panel-kopf { right: auto; width: 264px; }
+.pult[data-master-streifen]:not([data-viele-decks], #nie) > .master .master-messfeld { grid-area: 2 / 1; width: auto; padding: 4px 12px 0 14px; }
+.pult[data-master-streifen]:not([data-viele-decks], #nie) > .master :is(.eq, .fx-anteil-zeile) .knopf-band { --band: 46px; }
+.pult[data-master-streifen]:not([data-viele-decks], #nie) > .master > .master-griffzeile { grid-area: 2 / 1; align-self: end; justify-self: start; grid-template-columns: repeat(5, 44px); gap: 4px; margin: 0 0 10px 14px; }
+.pult[data-master-streifen]:not([data-viele-decks], #nie) > .master > .master-griffzeile .master-griff.master-griff { width: 44px; }
+.pult[data-master-streifen]:not([data-viele-decks], #nie) > .master .master-kopf { grid-area: 1 / 2; align-self: center; margin: 0 0 0 18px; }
+.pult[data-master-streifen]:not([data-viele-decks], #nie) > .master #master-eq-klappe { grid-area: 2 / 2; align-self: center; padding: 0 10px 12px; box-shadow: none; }
+.pult[data-master-streifen]:not([data-viele-decks], #nie) > .master #master-eq-klappe > .eq { width: auto; }
+.pult[data-master-streifen]:not([data-viele-decks], #nie) > .master .fx-wahl { grid-area: 1 / 3; align-self: center; padding: 0 0 0 18px; box-shadow: none; }
+.pult[data-master-streifen]:not([data-viele-decks], #nie) > .master .fx-anteil-zeile { grid-area: 2 / 3; align-self: center; width: auto; padding: 0 18px 30px 10px; }
+.pult[data-master-streifen]:not([data-viele-decks], #nie) > .master > .pult-verlauf { grid-area: 1 / 4 / 3 / 5; align-self: center; justify-self: center; width: calc(100% - 30px); height: calc(100% - 26px); margin: 0; }
+.pult[data-master-streifen]:not([data-viele-decks], #nie) > .master .summe-band { --band: 52px; grid-area: 1 / 5 / 3 / 6; align-self: center; justify-self: center; width: 60px; margin: 0; }
+.pult[data-master-streifen]:not([data-viele-decks], #nie) > .master .summenpegel { grid-area: 1 / 6 / 3 / 7; }
+/* Die Tafeln der fünf Griffe gehen über ihrem Griff auf; liegt der Streifen ganz oben, darunter. */
+.pult[data-master-streifen]:not([data-viele-decks], #nie) > .master > .master-griffzeile > :is(#master-ausgang-klappe, details[open] > .klappe-tafel), .pult[data-master-streifen]:not([data-viele-decks], #nie) > .master > .master-griffzeile > details[open] > .klappe-tafel:not(:popover-open) { left: 14px; right: auto; width: 340px; top: auto; bottom: 42px; }
+.pult[data-master-streifen="oben"]:not([data-viele-decks], #nie) > .master > .master-griffzeile > :is(#master-ausgang-klappe, details[open] > .klappe-tafel), .pult[data-master-streifen="oben"]:not([data-viele-decks], #nie) > .master > .master-griffzeile > details[open] > .klappe-tafel:not(:popover-open) { top: calc(100% - 4px); bottom: auto; }
+
+/* Signalweg: Stufen, Messpunkte und Regelquellen als Zellen einer Platte, getrennt von Fugen statt gerahmt. */
+.pult:not(#nie) .signalweg :is(.signalweg-stufe, .signalweg-messpunkt, .signalweg-quelle) { border: 0; border-radius: 2px; background: var(--taste); }
+.pult:not(#nie) .signalweg .signalweg-stufe[data-aktiv="true"] { box-shadow: inset 0 -2px 0 var(--linie); }
+.pult:not(#nie) .signalweg .signalweg-stufe[data-wartet="true"], .pult:not(#nie) .signalweg .signalweg-stufe[data-abweichung="true"] { box-shadow: inset 0 -2px 0 var(--jetzt-ton); }
+.pult:not(#nie) .signalweg .signalweg-stufe[data-stumm="true"] { box-shadow: inset 0 -2px 0 var(--druck); }
+.pult:not(#nie) .signalweg .signalweg-quelle[data-hinweis="true"] { box-shadow: inset 0 -2px 0 var(--jetzt-ton); }
+.pult:not(#nie) .signalweg :is(.signalweg-zweige, .signalweg-rueckweg) { border: 0; padding-left: 0; }
+.pult:not(#nie) .signalweg .signalweg-inhalt { gap: 4px; }
+.pult:not(#nie) .signalweg .signalweg-quellen { grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; column-gap: 8px; border-top: 0; box-shadow: inset 0 1px 0 var(--fuge); }
+.pult:not(#nie) .signalweg .signalweg-quellen > :is(.signalweg-quellenliste, .signalweg-blind) { grid-column: 1 / -1; }
+.pult:not(#nie) .signalweg :is(.signalweg-blind, .signalweg-roh) > summary { width: max-content; padding: 0 8px; font: 500 10.5px/18px var(--schrift-platte); }
+
+/* Mehr als sechs Decks: Skala, Beatphase und Verlauf bleiben weg, dort gilt die Anordnung aus
+   Teil 2 nicht. */
+.pult[data-viele-decks] :is(.kanal-skala, .pult-phase, .pult-verlauf) { display: none; }
+/* Auch dort ist es eine Platte: Kanalzug, Passung, Kopfhörer und Effekt liegen offen, getrennt von einer Fuge. */
+.pult[data-viele-decks]:not(#nie) :is(.kanalzug, .passung, .cue, .fx) { border: 0; border-radius: 0; background: none; box-shadow: 0 -1px 0 var(--fuge), inset 0 1px 0 var(--fuge-licht); }
+.pult[data-viele-decks]:not(#nie) .deck-kopf .ablesung { padding-inline: 0; border: 0; background: none; box-shadow: none; }
+.pult[data-viele-decks]:not(#nie) .deck:not([data-zug="reihe"]) .loop-hand { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pult[data-viele-decks]:not(#nie) .deck:not([data-zug="reihe"]) .loop-hand > * { grid-column: auto; }
+.pult[data-viele-decks]:not(#nie) .deck[data-zug="reihe"] .loop-hand > .slip-knopf { grid-column: span 2; }
+.pult[data-viele-decks]:not(#nie) > .mixer > .cue { display: grid; grid-template-columns: 20px minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 6px; }
+.pult[data-viele-decks]:not(#nie) > .mixer > .cue > :is(.cue-spitze-gruppe, .cue-leer) { grid-column: 1 / -1; }

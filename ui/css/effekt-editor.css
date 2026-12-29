@@ -1,0 +1,141 @@
+/* Effekte bleiben direkt am gewählten Clip/Spur erreichbar; der Editor liegt frei über der Fläche. */
+.schnitt-fx-tuer {
+  display: grid;
+  gap: 2px 8px;
+  padding: 7px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  box-shadow: inset 0 1px 0 var(--fuge), inset 0 2px 0 var(--fuge-licht);
+}
+
+.schnitt-fx-tuer[hidden] { display: none; }
+.schnitt-fx-tuer .insp-gruppe { margin: 0; }
+.schnitt-fx-tuer > button { height: 22px; min-height: 22px; padding: 0 8px; border: 0; border-radius: 3px; background: var(--taste); box-shadow: none; font: 400 11px / 1 var(--schrift-platte); }
+.schnitt-fx-tuer > button:hover { background: var(--taste-hell); }
+.schnitt-fx-tuer > .schnitt-fx-tuer-hinweis { grid-column: 1 / -1; font-size: 10.5px; }
+.schnitt-fx-tuer > .schnitt-fx-tuer-hinweis:empty { display: none; }
+.schnitt-fx-tuer-hinweis,
+.schnitt-fx-hilfe,
+.schnitt-fx-stand,
+.schnitt-fx-quelle { margin: 0; color: var(--gedaempft); font-size: 11.5px; line-height: 1.4; }
+
+.schnitt-fx-editor {
+  position: fixed;
+  /* 88: ueber dem Studio (80) und seiner Samplewahl (85), unter der Einstellungsseite und der Kuerzelkarte (90).
+     Zu ist er nicht: Nach dem Schliessen der Seite steht er wieder da. */
+  z-index: 88;
+  left: 12px;
+  top: 12px;
+  width: min(390px, calc(100vw - 24px));
+  max-height: min(640px, calc(100vh - 24px));
+  overflow: auto;
+  display: grid;
+  /* Ohne diese Zeile wird die Spalte so breit wie ihr längstes Kind und läuft rechts aus dem Fenster. */
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--blase);
+  color: var(--schrift);
+  box-shadow: var(--lichtkante), var(--schatten-l);
+}
+
+.schnitt-fx-editor[hidden], .schnitt-fx-hilfe[hidden] { display: none; }
+.schnitt-fx-editor .insp-gruppe { margin: 0; font-size: 12px; }
+.schnitt-fx-editor .insp-schalter { display: flex; align-items: center; gap: 8px; }
+.schnitt-fx-kopf,
+.schnitt-fx-ziehgriff,
+.schnitt-fx-hinzufuegen,
+.schnitt-fx-schalter,
+.schnitt-fx-zeile { display: flex; align-items: center; gap: 8px; }
+.schnitt-fx-hinzufuegen { flex-wrap: wrap; }
+.schnitt-fx-kopf { justify-content: space-between; }
+.schnitt-fx-ziehgriff { flex: 1; min-width: 0; cursor: move; }
+.schnitt-fx-ziehgriff:focus-visible { outline: var(--fokus); outline-offset: var(--fokus-abstand); }
+.schnitt-fx-titel { margin: 0; font-size: 15px; }
+.schnitt-fx-liste { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.schnitt-fx-zeile { min-width: 0; padding: 5px; border: 1px solid var(--rand); border-radius: 4px; }
+.schnitt-fx-zeile[data-gewaehlt="true"] { border-color: var(--rand-stark); background: var(--erhoben); }
+.schnitt-fx-auswahl { flex: 1; min-width: 0; text-align: left; }
+.schnitt-fx-zustand { color: var(--gedaempft); font-size: 11px; }
+.schnitt-fx-kurz { flex: none; min-width: 30px; }
+.schnitt-fx-hinzufuegen > button { flex: 1 1 105px; }
+/* Einsetzen: Zeichen und Name auf einer Platte, drei nebeneinander. */
+.schnitt-fx-setzen { display: grid; grid-template-columns: repeat(3, minmax(max-content, 1fr)); gap: 1px; }
+.schnitt-fx-editor .schnitt-fx-setze { display: flex; align-items: center; gap: 6px; min-width: 0; height: 26px; padding: 0 6px; border: 0; border-radius: 3px; background: none; color: var(--schrift); font: 400 12px / 1 var(--schrift-platte); text-align: left; cursor: pointer; }
+.schnitt-fx-setze > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.schnitt-fx-setze > .sym { flex: none; }
+.schnitt-fx-editor .schnitt-fx-setze:hover:not(:disabled) { background: var(--taste); }
+.schnitt-fx-setze:focus-visible { outline: var(--fokus); outline-offset: -2px; }
+.schnitt-fx-setze:disabled { opacity: var(--gesperrt); cursor: default; }
+.schnitt-fx-schalter { justify-content: space-between; flex-wrap: wrap; }
+.schnitt-fx-parameter { display: grid; grid-template-columns: minmax(88px, 105px) minmax(60px, 1fr) 62px; align-items: center; gap: 8px; }
+.schnitt-fx-parameter[hidden] { display: none; }
+.schnitt-fx-parameter-wort { font-size: 12px; }
+.schnitt-fx-parameter input,
+.schnitt-fx-parameter select { min-width: 0; width: 100%; }
+.schnitt-fx-parameter input { accent-color: var(--familie-effekt-bogen, var(--signal)); }
+.schnitt-fx-parameter-hilfe { grid-column: 2 / 4; margin-top: -4px; color: var(--gedaempft); font-size: 10.5px; line-height: 1.35; }
+.schnitt-fx-parameter-wert { color: var(--gedaempft); text-align: right; font-size: 11px; }
+.schnitt-fx-leer { margin: 0; padding: 5px; color: var(--gedaempft); font-size: 12px; }
+
+/* Ein Live-Wert, den die Engine ablehnt, steht am Regler — nie still. */
+.schnitt-fx-parameter-hilfe[data-art="fehler"] { color: var(--schlecht); }
+
+/* Anzeigen des Effektfensters: Filterkurve und Schrittbild. */
+.schnitt-fx-editor { --fx-farbe: var(--fuell, var(--signal)); }
+/* Sechzehn Schritte brauchen Breite: Takttor und Sprechen. Vier Spalten sparen eine Zeile, so liegt ihr Bild im ersten Blick. */
+.schnitt-fx-editor:is([data-art="gate"], [data-art="vowel"]) { width: min(600px, calc(100vw - 24px)); }
+.schnitt-fx-editor:is([data-art="gate"], [data-art="vowel"]) .schnitt-fx-setzen { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.schnitt-fx-regler { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+/* Ein Satz, der selbst eine Zeile ist, steht nicht in den Spalten einer Reglerzeile: `2 / 4` hätte hier zwei Spalten dazu erfunden. */
+.schnitt-fx-regler > .schnitt-fx-parameter-hilfe { grid-column: 1; margin: 0; }
+.fx-bild { position: relative; overflow: hidden; border-radius: var(--radius-s); background: var(--mulde, var(--grund)); box-shadow: var(--versenkt, none); touch-action: none; -webkit-user-select: none; user-select: none; }
+.fx-bild:focus-visible, .fx-tor-schritt:focus-visible { outline: var(--fokus); outline-offset: -2px; }
+.fx-bild-leinwand { display: block; width: 100%; height: 100%; }
+.fx-bild-filter { height: 132px; cursor: crosshair; }
+.fx-bild-zahl { position: absolute; top: 6px; right: 8px; color: var(--schrift); font-size: 11.5px; font-variant-numeric: tabular-nums; pointer-events: none; }
+/* Spureffekte: dasselbe Bild wie in der Effektkette des Studios, die Farben stehen an `.fx-glas` (`seq-mixer.css`). Der
+   Schnitt lädt jenes Blatt nicht, sein Glas bekommt hier die Farbe des Themas. */
+.fx-glas { --mx-glas: var(--display); }
+.fx-bild-spur { height: 150px; border-radius: 3px; cursor: move; }
+/* Die Vokale von „Sprechen“ am Fuß des Glases, in der Effektkette und hier: ein Feld je Schritt, jedes vierte kräftiger,
+   das klingende in Bernstein. */
+.fx-bild-spur[data-folge] { height: 175px; background: var(--display); }
+:is(.mx-schirm, .fx-bild)[data-folge] > canvas { height: calc(100% - 25px); }
+.vokal-folge { --feld: var(--familie-effekt-display); --hell: color-mix(in srgb, var(--feld) 38%, #fff); position: absolute; inset: auto 0 1px; height: 22px; display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 1px; touch-action: none; }
+[data-folge] > .vokal-folge > button { min-width: 0; min-height: 0; height: 100%; padding: 0; border: 0; border-radius: var(--radius-xs); background: color-mix(in srgb, var(--feld) 16%, transparent); color: var(--feld); font-size: 11px; font-weight: 600; line-height: 22px; text-align: center; cursor: pointer; }
+[data-folge] > .vokal-folge > button:nth-child(4n + 1) { background: color-mix(in srgb, var(--feld) 30%, transparent); }
+[data-folge] > .vokal-folge > button:hover { color: var(--hell); }
+[data-folge] > .vokal-folge > button:focus-visible { outline: 1.5px solid var(--hell); outline-offset: -1.5px; }
+[data-folge] > .vokal-folge > button[data-jetzt] { background: var(--display-live); color: var(--display); }
+.schnitt-fx-parameter input[type="checkbox"] { width: auto; justify-self: start; }
+.fx-tor { display: grid; gap: 8px; }
+.fx-bild-tor { height: 112px; cursor: pointer; }
+.fx-bild-tor > canvas { position: absolute; inset: 0; pointer-events: none; }
+.fx-tor-schritt { position: relative; float: left; width: calc(100% / var(--fx-schritte, 16)); height: 100%; }
+.fx-tor-schritt[hidden], .fx-tor-marke[hidden], .fx-tor-feld[hidden], .fx-tor-vorlagen[hidden] { display: none; }
+.fx-bild-tor[data-zeiger="true"] .fx-tor-schritt:focus-visible { outline: none; }
+.fx-tor-marke { position: absolute; inset: 0 auto 0 0; width: calc(100% / var(--fx-schritte, 16)); background: var(--jetzt, var(--live)); opacity: 0.22; pointer-events: none; }
+.fx-bild-tor[data-fremd="true"] { cursor: default; }
+.fx-bild-tor[data-fremd="true"] > canvas, .fx-bild-tor[data-fremd="true"] > .fx-tor-schritt { opacity: 0.18; }
+.fx-tor-fremd { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; font-size: 12.5px; pointer-events: none; }
+.fx-tor-fremd:empty { display: none; }
+.fx-tor-leiste { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 12px; }
+.fx-tor-feld { display: flex; align-items: center; gap: 6px; }
+.fx-tor-feld input[type="number"] { width: 54px; }
+.fx-tor-feld select { max-width: 150px; }
+.fx-tor-laenge { flex: 1 1 150px; }
+.fx-tor-laenge input { flex: 1; min-width: 60px; }
+.fx-tor-zahl { min-width: 52px; color: var(--gedaempft); text-align: right; font-size: 11px; font-variant-numeric: tabular-nums; }
+.fx-tor-vorlagen { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.fx-tor-vorlage { display: grid; gap: 3px; min-width: 0; padding: 5px 6px 4px; border: 1px solid transparent; border-radius: var(--radius-s); background: var(--griff-lauf, var(--erhoben)) border-box; color: var(--schrift); font: inherit; font-size: 11px; cursor: pointer; }
+.fx-tor-vorlage:focus-visible { outline: var(--fokus); outline-offset: 1px; }
+.fx-tor-vorlage svg { width: 100%; height: 20px; }
+.fx-tor-vorlage path { fill: var(--fx-farbe); opacity: 0.75; }
+.fx-tor-vorlage span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

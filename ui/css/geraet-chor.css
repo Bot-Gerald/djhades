@@ -1,0 +1,16 @@
+/* Threnos: was die drei Zeilen des Chors (Vokal, Einsatz, Besetzung) von den gemeinsamen unterscheidet (`gi-zeilen` in
+   `geraet.css`). */
+.gf-threnos { --geraet-farbe: var(--familie-stimme); --geraet-farbe-display: var(--familie-stimme-display); --geraet-farbe-bogen: var(--familie-stimme-bogen); }
+.gi-chor .gi-spielart > canvas { inset: 5px 6px 3px; height: calc(100% - 8px); }
+.gi-chor .gi-chor-einsaetze .gi-spielart > canvas { inset: 19px 6px 4px; height: calc(100% - 23px); }
+.gi-chor-vokale .gi-wort { font-size: var(--t-m); font-weight: 600; line-height: 15px; }
+.gi-chor-vokale, .gi-chor-besetzung { cursor: ew-resize; }
+.gi-chor-vokale .gi-spielart { cursor: inherit; }
+.gi-chor-marke { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.gi-chor-besetzung { box-shadow: inset 0 0 0 1px var(--gi-gitter-fein); border-radius: var(--radius-xs); }
+.gi-chor-besetzung > canvas { position: absolute; inset: 3px 6px; width: calc(100% - 12px); height: calc(100% - 6px); }
+.gi-chor-besetzung:focus-visible { outline-offset: -2px; }
+/* Mit „Vokalspur“ und „Luft“ trägt der Chor die meisten Knöpfe aller Bänke. Jeder bekommt, was Name und Knopf brauchen, mehr nicht:
+   Was die Wand mehr nimmt, fehlt dem Feld links, und bei 1440 px Breite und darunter wäre ihr rechter Rand abgeschnitten. */
+.gf-threnos .gi-modul[data-gross] > .gf-knopf { min-width: 48px; }
+.gf-threnos .gi-modul[data-modul="vokalspur"] > .gf-knopf { min-width: 38px; }

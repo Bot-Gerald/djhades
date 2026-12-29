@@ -1,0 +1,13 @@
+{
+  "zweck": "Beispielliste des Namenswächters: erfundene Namen. Hier trägt jeder ein, welche Künstler-, Marken- und Gerätenamen in seiner Fassung nicht vorkommen sollen. Gelesen von engine/src/sperrnamen.rs, nur im Testbau.",
+  "regel": "Klein geschrieben; Groß- und Kleinschreibung zählt nicht. teil trifft auch mitten im Wort. wort trifft nur als ganzes Wort: Buchstaben und Ziffern grenzen. Eine Zahl zählt nicht als Teil einer Dezimalzahl und nicht mit einer Maßeinheit dahinter. Jede Liste braucht mindestens einen Eintrag unter teil, ein Wort ohne Ziffern und eine Zahl unter wort.",
+  "teil": [
+    "quarzelwerk",
+    "brummtron",
+    "dj beispielmann"
+  ],
+  "wort": [
+    "zwirbel",
+    "4711"
+  ]
+}

@@ -1,0 +1,19 @@
+/* Englisch: was sonst ein Stilblatt selbst schreibt. `js/sprache.js` lädt diese Datei, wenn die Oberfläche englisch spricht. */
+html[lang="en"] .wortstapel > [data-wort-en]::before { content: attr(data-wort-en); }
+html[lang="en"] .arr-kante[data-ansage-en]::after { content: attr(data-ansage-en); }
+@media (max-width: 1365.98px) {
+  html[lang="en"] .orte > .ort[data-wort-en]:is(:hover, :focus-visible)::after { content: attr(data-wort-en); }
+}
+@container kachel (max-width: 240rlh) {
+  html[lang="en"] :not(.mixer):not(.master):not([id^="deck-"][id$="-platz"]) > .panel-kopf::after { content: "too narrow"; }
+}
+@container kachel (max-width: 196rlh) { html[lang="en"] .master > .panel-kopf::after { content: "too narrow"; } }
+@container kachel (max-width: 118rlh) { html[lang="en"] .mixer > .panel-kopf::after { content: "too narrow"; } }
+html[lang="en"] .seq-spurkarte .seq-name-fuss::before { content: 'Level'; }
+html[lang="en"] .seq-arbeitsplatz #seq-klaviatur-huelle:not([open]):has(.seq-studioaufnahme > button:nth-child(3):not([hidden])) > summary::after { content: ' · recording waits'; }
+html[lang="en"] .seq-arbeitsplatz #seq-klaviatur-huelle:not([open]):has(.seq-studioaufnahme > button[aria-pressed="true"]) > summary::after { content: ' · recording'; }
+html[lang="en"] .schnitt-gruppe[data-ziel="true"]::after { content: 'Target'; }
+html[lang="en"] .pult:not([data-viele-decks], #nie) .pads > [data-pad-tafel="sprung"]::before { content: "Jump"; }
+html[lang="en"] .bib-kopf-sterne .bib-sort[aria-pressed="true"][aria-label*="ascending"]:not([aria-label*="descending"])::after { content: "↑"; margin-left: 2px; font-size: var(--t-xs); }
+html[lang="en"] .bib-kopf-sterne .bib-sort[aria-pressed="true"][aria-label*="descending"]::after { content: "↓"; margin-left: 2px; font-size: var(--t-xs); }
+html[lang="en"] .seq-geraete-menue[aria-label="Which microphone?"] > .seq-geraete-menuepunkt { font-family: var(--schrift-platte); }

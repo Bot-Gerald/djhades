@@ -1,0 +1,64 @@
+name: Bug report / Fehler melden
+description: Something does not work. / Etwas funktioniert nicht.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You can answer in English or German. / Du kannst auf Deutsch oder Englisch antworten.
+        Everything here is public. Please remove personal data such as your user name in file paths.
+        Alles hier ist öffentlich. Bitte entferne Persönliches, zum Beispiel deinen Benutzernamen in Dateipfaden.
+        **Security problem? / Sicherheitslücke?** Use the Security tab instead. / Bitte über den Reiter „Security“ melden.
+  - type: textarea
+    id: was
+    attributes:
+      label: What happened, and what did you expect? / Was ist passiert, und was hast du erwartet?
+    validations:
+      required: true
+  - type: textarea
+    id: schritte
+    attributes:
+      label: Steps to repeat it / Schritte zum Nachmachen
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: dropdown
+    id: bereich
+    attributes:
+      label: Where? / Wo?
+      options:
+        - Studio
+        - Decks and mixer / Pult
+        - Audio editor / Schnitt
+        - Library / Bibliothek
+        - Start or installation / Start oder Installation
+        - Sound output / Tonausgabe
+        - AI assistant (hades-mcp) / KI-Assistent (hades-mcp)
+        - Other / Anderes
+    validations:
+      required: true
+  - type: input
+    id: fassung
+    attributes:
+      label: Version / Fassung
+      description: The number of the release you downloaded. / Die Nummer der Veröffentlichung, die du geladen hast.
+    validations:
+      required: true
+  - type: input
+    id: rechner
+    attributes:
+      label: System and sound device / System und Tonausgabe
+      placeholder: Windows 11, macOS 15 or Ubuntu 24.04, USB headphones / USB-Kopfhörer
+    validations:
+      required: false
+  - type: textarea
+    id: anhang
+    attributes:
+      label: Screenshot or log / Bild oder Protokoll
+      description: The log files are in the data folder under daten/logs and can contain your user name. Do not attach music you do not own. / Die Protokolle liegen im Datenordner unter daten/logs und können deinen Benutzernamen enthalten. Bitte keine Musik anhängen, die dir nicht gehört.
+    validations:
+      required: false

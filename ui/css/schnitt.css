@@ -1,0 +1,6351 @@
+/*
+ * Die Schnittfläche — nur, was ausschliesslich hier gilt.
+ *
+ * Alles Übrige kommt aus `index.css`: Farbtoken, helles und dunkles Thema, die
+ * Kopfleiste, jede Bedienelement-Regel.
+ */
+
+.schnitt-seite {
+  /* Die Kopfleiste stellt es um; alles andere rechnet in dieser einen Variablen. */
+  --takt: 120px;
+  /* Die Fuellung eines Clips. Eigenes Token statt einer festen Farbe:
+     Das helle Thema braucht eine andere, und beide muessen die 3:1 aus
+     WCAG 1.4.11 gegen ihren Grund halten. */
+  --clip: var(--gedaempft);
+
+  /* Der Spurkopf ist ein Kanalzug: eine Zeile Identität (22 px), eine Zeile Zustand
+     (44 px) und eine Zeile Pegel (24 px), dazu zwei Lücken von 4 px und ein Polster
+     von 6 px oben wie unten. 22 + 44 + 24 + 2*4 + 2*6 = 110, und die Zahl steht
+     hier, weil sie genau diese Summe ist. */
+  --spur-hoehe: 110px;
+
+  /* Das Taktraster hinter den Kacheln — Vierergruppe, Takt, Schlag.
+
+     Vier Lagen in `.schnitt-spur-bahn`, alle aus `--takt` gerechnet, damit es beim Zoomen mitgeht: abwechselnde Bänder je vier
+     Takte (`--bahn-streifen`), eine kräftige Linie an jeder Vierergruppe (`--gruppe-linie`), eine Linie je Takt
+     (`--takt-linie`) und — erst ab 6 px je Schlag — eine feine je Schlag (`--schlag-linie`). */
+  --gruppe-linie: rgb(255 255 255 / 0.13);
+  --takt-linie: rgb(255 255 255 / 0.07);
+  --schlag-linie: transparent;
+  --schlag-linie-an: rgb(255 255 255 / 0.035);
+  /* Der Schlag als eigene Lage, sobald das Raster feiner ist als er (`data-schlag-fest`): zwischen Takt und
+     Rasterlinie, damit man bei 1/16 den Schlag sieht, ohne Linien zu zählen. */
+  --schlag-fest: transparent;
+  --schlag-fest-an: rgb(255 255 255 / 0.055);
+  --bahn-streifen: rgb(255 255 255 / 0.025);
+  --spur-trenner: rgb(255 255 255 / 0.07);
+}
+
+/* Die feinen Linien zeigen das Raster: `zeigeRaster` in `ui/js/schnitt.js` setzt
+   `data-schlaege` und `--raster-weite` (px je Linie); die Schwellen stehen in
+   `ui/js/schnitt-sicht.js`. Hier steht nur, was daraus folgt. */
+.schnitt-flaeche[data-schlaege="true"] {
+  --schlag-linie: var(--schlag-linie-an);
+}
+
+.schnitt-flaeche[data-schlag-fest="true"] {
+  --schlag-fest: var(--schlag-fest-an);
+}
+
+/* Die Schlagstriche im Lineal - dieselbe Schwelle, damit Lineal und Bahn
+   dasselbe Raster zeigen. Sie sitzen im Takt-Kasten und nicht als eigene
+   Knoten: 512 Takte mal vier wären 2048 Elemente, die niemand anfasst. */
+.schnitt-flaeche[data-schlaege="true"] .schnitt-takt {
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      var(--rand) 0 1px,
+      transparent 1px var(--raster-weite, calc(var(--takt) / 4))
+    );
+  background-repeat: repeat-x;
+  background-size: 100% 40%;
+  background-position: 0 100%;
+}
+
+.schnitt-seite {
+
+  /* Wie breit der Spurkopf links ist — 168 px. */
+  --kopf-breite: 168px;
+
+  /* Zwölf Pixel, dieselbe Zahl, mit der `.kanalzug-aus .pegel-hoch` in `index.css`
+     schon rechnet.
+
+     Und sie bleibt leer, kein Platzhalter. */
+  --meter-reserve: 12px;
+
+  /* Die Trefferfläche von M und S, und der Durchmesser des Panoramaknopfs.
+     Eigene Namen, weil sie zwei verschiedene Fragen beantworten und nur
+     zufällig gleich gross sind. */
+  --knopf-ms: 20px;
+  --pan-groesse: 24px;
+
+  /* Wo die Rastmarke des Spurfaders sitzt — als Anteil, ohne Einheit.
+
+     0 dB liegen auf der Skala −60…+6 bei 60/66 = 0,909091. */
+  --rast: 0.909091;
+
+  /* Die Kappenbreite eines waagerechten `.schieber` aus `index.css`.
+
+     Sie steht hier als Zahl, weil ein Pseudoelement seine Masse nicht nach aussen
+     gibt — die Rastmarke muss aber wissen, wie weit die Kappe von den Rändern
+     eingerückt läuft. */
+  --kappe: 16px;
+
+  /* Acht feste Spurfarben, kein freier Wähler.
+
+     Ein Hexwert aus einem Farbwähler lässt sich nicht in hellem und dunklem Thema messen — acht gemessene Werte je Thema schon. */
+  --spur-farbe-0: var(--stimme-kick);
+  --spur-farbe-1: var(--stimme-snare);
+  --spur-farbe-2: var(--stimme-hihat);
+  --spur-farbe-3: var(--stimme-bass);
+  --spur-farbe-4: var(--stimme-frei1);
+  --spur-farbe-5: var(--stimme-frei2);
+  --spur-farbe-6: var(--stimme-frei3);
+  --spur-farbe-7: var(--stimme-frei4);
+
+  /* Dieselben acht Farben auf einem Schirm (Übersicht, Nahansicht, Streifen des Clips). Er ist in beiden Themen dunkel, also
+     gelten dort in beiden die hellen Töne. */
+  --spur-schirm-0: #c97f58;
+  --spur-schirm-1: #74a4b7;
+  --spur-schirm-2: #c6af6a;
+  --spur-schirm-3: #86b39b;
+  --spur-schirm-4: #9c8fbd;
+  --spur-schirm-5: #c38d97;
+  --spur-schirm-6: #a4aa72;
+  --spur-schirm-7: #a8abb0;
+
+  /* So ist ein Clip gebaut: eine Titelleiste in der Spurfarbe (`--clip-titel-hoehe`, dunkle Schrift), darunter der Körper
+     in der gedämpften Farbe `--spur-koerper-N` (die Spurfarbe zu 34 % auf #0d1117 gemischt), die Welle weiss und ruhig. Der
+     Körper ist in beiden Themen dunkel — ein Clip ist ein Gegenstand auf der Bahn, kein Teil von ihr — und die weisse Welle
+     trägt dort 6,7:1 bis 7,5:1 (gemessen, alle acht Farben). */
+  --spur-koerper-0: var(--clip-koerper);
+  --spur-koerper-1: var(--clip-koerper);
+  --spur-koerper-2: var(--clip-koerper);
+  --spur-koerper-3: var(--clip-koerper);
+  --spur-koerper-4: var(--clip-koerper);
+  --spur-koerper-5: var(--clip-koerper);
+  --spur-koerper-6: var(--clip-koerper);
+  --spur-koerper-7: var(--clip-koerper);
+  /* Der Rückfall für eine Kachel ausserhalb einer Spur (eine Probe baut so eine): der Körper zu `--clip`. */
+  --clip-koerper: #252523;
+  --clip-titel-hoehe: 14px;
+  --clip-titel-schrift: var(--wf-schrift);
+
+  /* Der Saum des Auswahlrings. Er liegt direkt auf der Clipfarbe und traegt dort
+     den Kontrast, den `--signal` allein nicht traegt: gegen die acht Spurfarben oben
+     zwischen 3,81:1 (Farbe 7) und 4,87:1. */
+  --auswahl-saum: var(--display);
+
+  /* Die Auswahl: ein heller Ring um den Clip. Innen weiss auf dem dunklen Körper, aussen ein Halo in der Signalfarbe
+     auf der Bahn. */
+  --auswahl-kern: var(--display-signal);
+  --auswahl-halo: rgb(0 0 0 / 0.6);
+
+  /* Eine Spalte aus Kopfleiste und Arbeitsfläche. Das Bodenpolster der Hauptseite
+     gehört zu deren Reitern und wird hier nicht gebraucht. */
+  margin: 0;
+  padding-bottom: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--grund);
+  color: var(--schrift);
+}
+
+/*
+ * ── Die Standzeile
+ * Ein Satz, der sagt, was gerade geschieht: der Stand der Fläche, die Antwort der Engine, beim Überfahren eines Knopfes
+ * sein Name und seine Taste. In der Fußzeile bekommt sie den Rest der Zeile; `min-width` ist die Zahl, unter die sie
+ * nicht schrumpft.
+ */
+.schnitt-stand {
+  margin: 0;
+  color: var(--gedaempft);
+  font-variant-numeric: tabular-nums;
+  min-width: 240px;
+  flex: 1 1 auto;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Bibliothek links, Fläche rechts. Die Bibliothek ist schmal und fest:
+   Sie ist hier ein Vorrat, kein Arbeitsplatz. */
+.schnitt-koerper {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.schnitt-arbeitsplatz {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* `min-width: 0` ist hier Pflicht. Ein Flex-Element hat von Haus aus `min-width:
+   auto` und wird damit nie schmaler als sein breitester Inhalt — `flex-basis:
+   15rem` ist dann eine Untergrenze, keine Breite. */
+.schnitt-bib {
+  flex: 0 0 15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px 8px 6px 8px;
+  border-right: 0;
+  min-height: 0;
+  min-width: 0;
+  /* Die letzte Auffanglinie, nicht der Normalfall. Reicht die Höhe auch dann
+     nicht, wenn die Trefferliste schon auf ihrer Untergrenze steht (sehr kleines
+     Fenster), rollt die Säule — statt ihren Fuß aus dem Bild zu schieben. */
+  overflow-y: auto;
+  background: var(--platte);
+  font-family: var(--schrift-platte);
+}
+
+.schnitt-bib-stand {
+  margin: 0;
+  font-size: 10.5px;
+  color: var(--gedaempft);
+  /* Der Aufnahmenordner steht in dieser Zeile, und ein Windows-Pfad hat keine
+     Leerzeichen zum Umbrechen. Ohne das schiebt er die Säule auf — dieselbe Ursache
+     wie beim `min-width` darüber, nur an einem Text statt an einer Zeile. */
+  overflow-wrap: anywhere;
+}
+
+/* Das Suchfeld ist eine Zeile der Säule wie die anderen. */
+.schnitt-bib > input[type="search"] {
+  box-sizing: border-box;
+  height: 24px;
+  min-height: 24px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--taste);
+  box-shadow: none;
+  color: var(--schrift);
+  font: 11.5px var(--schrift-platte);
+}
+
+.schnitt-bib > input[type="search"]::placeholder {
+  color: var(--gedaempft);
+}
+
+.schnitt-bib-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+}
+
+/* Die Trefferliste gibt nach, aber nicht bis auf null. Sie ist das einzige
+   Kind der Säule, das schrumpfen darf (siehe `.schnitt-aufnahmen`); ohne
+   Untergrenze bliebe bei einem sehr kleinen Fenster eine Liste von 0 px übrig, und
+   die Säule sähe aus, als habe sie nichts gefunden. */
+.schnitt-bib > .schnitt-bib-liste {
+  min-height: 4rem;
+}
+
+.schnitt-bib-zeile {
+  padding: 3px 6px;
+  border-radius: var(--radius-xs);
+  font-size: 12px;
+  color: var(--schrift);
+  cursor: grab;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.schnitt-bib-zeile:hover,
+.schnitt-bib-zeile:focus-visible {
+  background: var(--taste-hell);
+}
+
+/* ── Die Aufnahmen in der Säule
+   Eine zweite Quelle unter der Bibliothek, mit derselben Zeile
+   (`.schnitt-bib-zeile`) und demselben Zug. Gedeckelt auf neun Zeilen und darin
+   rollend: Die Bibliothek behält `flex: 1 1 auto` und damit den Platz. */
+.schnitt-aufnahmen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  flex: 0 0 auto;
+  min-height: 0;
+  padding-top: var(--s2);
+  border-top: 0;
+  box-shadow: inset 0 1px 0 var(--fuge), inset 0 2px 0 var(--fuge-licht);
+}
+
+.schnitt-aufnahmen-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+
+.schnitt-aufnahmen-kopf > .knopf {
+  flex: none;
+  width: auto;
+  height: 20px;
+  min-height: 20px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--taste);
+  box-shadow: none;
+  color: var(--gedaempft);
+  font: 400 11px / 1 var(--schrift-platte);
+}
+
+/* Ein Kreispfeil statt „neu lesen“. */
+.schnitt-aufnahmen-kopf > .knopf {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  padding: 0;
+}
+
+/* Der Ordner in einer Zeile: Der Anfang des Pfads kürzt sich, der letzte Ordner bleibt stehen. */
+.schnitt-aufnahmen > .schnitt-bib-stand[data-pfad] {
+  display: flex;
+  min-width: 0;
+  white-space: pre;
+}
+
+.schnitt-pfad-wort { flex: none; }
+
+.schnitt-pfad-anfang {
+  flex: 0 1 auto;
+  min-width: 2ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.schnitt-pfad-ende {
+  flex: none;
+  max-width: 70%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.schnitt-aufnahmen-kopf > .knopf:hover {
+  background: var(--taste-hell);
+  color: var(--schrift);
+}
+
+.schnitt-aufnahmen-titel {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--gedaempft);
+}
+
+.schnitt-aufnahmen-liste {
+  flex: 0 1 auto;
+  max-height: 9rem;
+}
+
+/* Ein niedriges Fenster gehört den Titeln. Unter 820 px Fensterhöhe halbiert die Aufnahmenliste ihre Höhe (4,5 rem, rollend wie immer) —
+   die 72 px gehen an die Titel. */
+@media (max-height: 819px) {
+  /* Drei zweizeilige Titel: 3 × (0.8rem × 1.55 + 0.72rem × 1.2 + 9px)
+     ergeben knapp 8rem; 1px Reserve faengt die Zeilenrundung auf. */
+  .schnitt-bib > .schnitt-bib-liste {
+    min-height: calc(8rem + 1px);
+  }
+
+  .schnitt-aufnahmen-liste {
+    max-height: 4.5rem;
+  }
+}
+
+/* ── Eine fehlende Quelle zuordnen
+   Ein Block in der Säule, nur da, solange ein gewählter Clip eine Quelle hat, die die Engine nicht lesen kann; sonst
+   `hidden` und null Pixel. Die Regel mit `[hidden]` steht dabei, weil `display: flex` das Attribut sonst überstimmt (die
+   schwächste Spezifität, die es gibt). */
+.schnitt-quelle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  flex: 0 0 auto;
+  padding: 2px 0 2px 8px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+  box-shadow: inset 2px 0 0 var(--live);
+}
+
+/* Die Ableitungen eines Clips sind eine Zeile zum Aufklappen, kein Hinweis: ohne Streifen. */
+details.schnitt-quelle {
+  padding: 0;
+  box-shadow: none;
+}
+
+details.schnitt-quelle > summary {
+  min-height: 22px;
+  line-height: 22px;
+  color: var(--gedaempft);
+  cursor: pointer;
+}
+
+details.schnitt-quelle > summary:hover {
+  color: var(--schrift);
+}
+
+.schnitt-quelle[hidden] {
+  display: none;
+}
+
+.schnitt-quelle-titel {
+  margin: 0;
+  font-size: var(--t-s);
+  font-weight: 600;
+  color: var(--schrift);
+}
+
+.schnitt-quelle-text {
+  margin: 0;
+  color: var(--gedaempft);
+}
+
+.schnitt-quelle-text:empty {
+  display: none;
+}
+
+.schnitt-quelle-reichweite {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.schnitt-quelle-reichweite legend {
+  padding: 0;
+  color: var(--gedaempft);
+}
+
+.schnitt-quelle-wahl {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s1);
+  color: var(--schrift);
+  cursor: pointer;
+}
+
+.schnitt-bib-zeile[data-kandidat="true"] {
+  background: var(--erhoben);
+  outline: 2px solid var(--signal);
+  outline-offset: -2px;
+}
+
+/* Was gerade gezogen wird, hängt am Zeiger. */
+.schnitt-geist {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  padding: 3px 8px;
+  border-radius: var(--radius-s);
+  background: var(--display);
+  border: 1px solid var(--signal);
+  font-size: 0.75rem;
+  color: var(--wf-schrift);
+  white-space: nowrap;
+}
+
+/* Die Spur, über der man gerade schwebt. */
+.schnitt-spur[data-ziel="true"] .schnitt-spur-bahn {
+  background-color: var(--erhoben);
+}
+
+.schnitt-flaeche {
+  /* Ausdruecklich ein Block. `index.css` wird mitbenutzt, und dort tragen mehrere
+     Sammelregeln ein Gitter, das diese Flaeche in Spalten zerlegte. */
+  display: block;
+
+  /* Die Fläche rollt, nicht die Seite — und deshalb endet sie am
+     Fensterrand. */
+  overflow: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  /* Der eigene Summenzug folgt außerhalb dieses Scrollports. Seitliches Polster
+     richtet Spurköpfe und Summenzug weiterhin aus. */
+  /* Die Uebersicht hat ihren eigenen Rand; seitlich bleibt das Polster. */
+  padding: 0 var(--s3) 0;
+  /* Fokus und ScrollIntoView zentrieren unter den klebenden Zeitzeilen. */
+  scroll-padding-top: calc(var(--uebersicht-hoehe) + var(--regionen-hoehe)
+                           + var(--loop-hoehe) + var(--lineal-hoehe));
+}
+
+/* ── Das Lineal ───────────────────────────────────────────────────────
+ *
+ * Es klebt oben, weil es beim Rollen genau dann gebraucht wird, wenn man
+ * es sonst verlöre.
+ */
+/*
+ * ── Das Regionenband
+ *
+ * eine Bahn, feste Hoehe - das ist die Folge daraus, dass Regionen
+ * einander nicht ueberlappen. Mit Schachtelung haenge die Hoehe dieser
+ * Zeile davon ab, wie tief jemand geschachtelt hat.
+ */
+:root {
+  --regionen-hoehe: 18px;
+}
+
+.schnitt-regionenband {
+  position: sticky;
+  top: var(--uebersicht-hoehe);
+  z-index: 2;
+  margin-left: var(--kopf-breite);
+  height: var(--regionen-hoehe);
+  background: var(--grund);
+  border-bottom: 1px solid var(--rand);
+  cursor: crosshair;
+}
+
+/* Ein Knopf und kein Kasten - dieselbe Antwort wie bei der Marke: Ein
+   Rechteck waere nicht anklickbar, nicht antabbar und haette keinen Ort
+   fuer den Namen. Der Knopf traegt beides. */
+.schnitt-region {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  appearance: none;
+  margin: 0;
+  padding: 0 6px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: left;
+  border: 0;
+  border-left: 2px solid var(--signal);
+  border-right: 1px solid var(--signal);
+  background: var(--taste);
+  color: var(--schrift);
+  font: inherit;
+  font-size: var(--t-xs);
+  line-height: calc(var(--regionen-hoehe) - 1px);
+  cursor: grab;
+}
+
+/* Zwei Toenungen statt eines Farbfelds im Modell. Was ein Farbfeld loesen
+   soll, ist ein einziges Problem: zwei angrenzende Regionen muessen unterscheidbar
+   sein. */
+.schnitt-region:nth-child(even) {
+  background: var(--taste-hell);
+}
+
+.schnitt-region:hover {
+  background: var(--taste-an);
+  color: var(--taste-schrift);
+}
+
+/* Waehrend des Zugs: gestrichelt, wie der Schleifenbogen. Sie ist noch
+   nicht gesetzt, und das soll man sehen. */
+.schnitt-region[data-zieht="true"] {
+  border-style: dashed;
+  cursor: grabbing;
+}
+
+/* Die zwei Kantengriffe. Sie liegen IM Knopf und fangen den Zeiger vor
+   ihm ab - `cursor: ew-resize` sagt, dass hier die Kante wandert und
+   nicht die ganze Region. */
+.schnitt-region-griff {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: ew-resize;
+}
+
+.schnitt-region-griff[data-seite="links"] { left: 0; }
+.schnitt-region-griff[data-seite="rechts"] { right: 0; }
+
+/* Der Bereich, der beim Aufziehen einer neuen Region entsteht - noch
+   ohne Namen und ohne Knopf. */
+.schnitt-region-zug {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  border: 1px dashed var(--signal);
+  background: color-mix(in srgb, var(--signal) 20%, transparent);
+  pointer-events: none;
+}
+
+/* Das Feld zum Benennen sitzt genau dort, wo die Region steht - eine
+   Sache, ein Ort. Dieselbe Antwort wie beim Markennamen. */
+.schnitt-region-feld {
+  position: absolute;
+  top: 0;
+  z-index: 3;
+  width: 14ch;
+  height: var(--regionen-hoehe);
+  padding: 0 4px;
+  border: 1px solid var(--signal);
+  background: var(--karte);
+  color: var(--schrift);
+  font: inherit;
+  font-size: var(--t-xs);
+}
+
+/* ── Die Schleifenleiste ──────────────────────────────────────────────
+ *
+ * Eine eigene Bahn zwischen Regionenband und Lineal. Sie klebt genauso, sonst
+ * verlöre man beim Rollen genau die Marke, an der man arbeitet.
+ */
+:root {
+  --loop-hoehe: 14px;
+}
+
+.schnitt-loopleiste {
+  position: sticky;
+  top: calc(var(--uebersicht-hoehe) + var(--regionen-hoehe));
+  z-index: 2;
+  margin-left: var(--kopf-breite);
+  height: var(--loop-hoehe);
+  background: var(--grund);
+  cursor: ew-resize;
+}
+
+.schnitt-loop {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  background: color-mix(in srgb, var(--kopf-farbe) 28%, transparent);
+  border-left: 2px solid var(--kopf-farbe);
+  border-right: 2px solid var(--kopf-farbe);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+/* Waehrend des Zugs ist der Bereich noch nicht gesetzt - er sieht anders
+   aus als der, den die Engine bestaetigt hat. */
+.schnitt-loop[data-zieht="true"] {
+  background: color-mix(in srgb, var(--kopf-farbe) 14%, transparent);
+  border-style: dashed;
+}
+
+/* Die 22 px stehen als Variable da. Die Nahansicht klebt unter dem Lineal und
+   muss dessen Höhe kennen; eine zweite 22 in ihrem Block wäre eine zweite
+   Wahrheit. */
+:root {
+  --lineal-hoehe: 24px;
+}
+
+.schnitt-lineal {
+  position: sticky;
+  /* unter der Uebersicht, dem Regionenband und der Schleifenleiste */
+  top: calc(var(--uebersicht-hoehe) + var(--regionen-hoehe) + var(--loop-hoehe));
+  z-index: 2;
+  display: flex;
+  margin-left: var(--kopf-breite);
+  height: var(--lineal-hoehe);
+  background: var(--platte);
+  border-bottom: 1px solid var(--fuge);
+}
+
+.schnitt-takt {
+  flex: 0 0 var(--takt);
+  /* `min-width: 0`, sonst ist ein Takt so breit wie seine Zahl. Ein Flex-Kind
+     schrumpft ohne das nie unter seinen Inhalt. */
+  min-width: 0;
+  white-space: nowrap;
+  position: relative;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--gedaempft);
+  font-variant-numeric: tabular-nums;
+  /* Der Strich gehört zur Zahl und steht deshalb links von ihr, nicht
+     zwischen zwei Zahlen. */
+  border-left: 1px solid var(--rand);
+  padding-left: 4px;
+  line-height: var(--lineal-hoehe);
+  -webkit-user-select: none;
+  user-select: none;
+  font-family: var(--schrift-platte);
+}
+
+/* Nur jeder n-te Takt trägt Zahl und Strich, wenn der Platz nicht für alle
+   reicht. `schnitt.js` rechnet n aus der Taktweite (`linealTeilung` in
+   `schnitt-sicht.js`: eine Zahl bekommt mindestens 38 px) und schreibt es je
+   Kasten in `data-zahl`. */
+.schnitt-takt[data-zahl="false"] {
+  font-size: 0;
+  padding-left: 0;
+  border-left-color: transparent;
+}
+
+/* Jeder vierte Takt ist ein Takt mit Gewicht — dieselbe Vierergruppe, in
+   der auch der Sequenzer zählt. Heller, nicht andersfarbig: Farbe allein
+   trägt keine Information (WCAG 1.4.1). */
+.schnitt-takt[data-schwer="true"] {
+  color: var(--schrift);
+  font-weight: 600;
+  border-left-color: var(--rand-stark);
+}
+
+/* ── Die Spuren ──────────────────────────────────────────────────────── */
+
+/* `min-height` und nicht `height` — der Unterschied ist genau ein Pixel,
+   und der Pixel ist der Grund.
+
+   Alles im Haus rechnet mit `box-sizing: border-box`. */
+.schnitt-spur {
+  display: flex;
+  /* So breit wie Kopf plus Bahn, nicht wie das Fenster. */
+  min-width: max-content;
+  align-items: stretch;
+  min-height: var(--spur-hoehe);
+  border-bottom: 1px solid var(--spur-trenner);
+}
+
+/*
+ * ── Der Spurkopf ist der Kanalzug
+ *
+ * 168 px breit und von jeder Höhe zwischen 28 und 300 px. Ein Raster aus fünf Spalten — Nummer (20 px), schmal (20),
+ * biegsam (`1fr`, 45 px bei 168 breit), schmal (22), schmal (22) — mit dem Farbstreifen links daneben.
+ */
+.schnitt-spur-kopf {
+  flex: 0 0 var(--kopf-breite);
+  position: sticky;
+  left: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 20px 20px minmax(0, 1fr) 22px 22px;
+  /* Die mittlere Zeile (M, S, Zahl, Panorama) nimmt, was die Höhe übrig lässt — bei 96 px sind es 32, bei 110 sind es 46 — und wächst
+     darüber nicht weiter: Eine hohe Spur trägt ihre Bedienelemente oben beisammen und lässt den Rest leer, statt sie
+     auseinanderzuziehen. */
+  grid-template-rows: 24px minmax(30px, 46px) 22px;
+  align-content: start;
+  align-items: center;
+  column-gap: 5px;
+  row-gap: 3px;
+  /* 11 px links = der Streifen (5) und seine Luft (6); die Trennlinie rechts liegt innerhalb der 168 (`border-box`). */
+  padding: 6px 8px 6px 11px;
+  --pan-groesse: 24px;
+  background: var(--platte);
+  border-right: 1px solid var(--fuge);
+  font-size: 11px;
+  color: var(--gedaempft);
+  /* Ein Griffbrett, kein Fliesstext. Was hier steht — Spurnummer, „M“, „S“, „0,0 dB“ — ist Beschriftung eines Griffs. */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Das Polster links der Fläche gehört den klebenden Köpfen. Die Fläche ist links um `--s3` gepolstert, die
+   Köpfe kleben an der Kante dahinter. */
+.schnitt-spur-kopf,
+.schnitt-spurzahl-kopf,
+.schnitt-auto-kopf,
+.schnitt-zeitachse-feld {
+  box-shadow: calc(-1 * var(--s3)) 0 0 0 var(--platte);
+}
+
+.schnitt-spur-kopf input,
+.schnitt-spur-kopf textarea,
+.schnitt-spur-kopf select {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Identität und Zustand sind keine Kästen, sondern Gruppen im Baum: ihre Kinder liegen im Raster des Kopfes. */
+.schnitt-spur-kopfzeile,
+.schnitt-spur-schalter {
+  display: contents;
+}
+
+/* Der Farbstreifen über die volle Kopfhöhe, am linken Rand. Reine Zierde für das Auge — die Farbe steht zusätzlich in der
+   Titelleiste der Clips, und der Nummernknopf schaltet sie weiter —, deshalb nimmt er sich kein Rasterfeld. */
+.schnitt-spur-farbe {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: var(--spur-farbe, var(--clip));
+}
+
+/*
+ * ── Der Griff, an dem eine Spur umzieht
+ *
+ * Er liegt auf dem Farbstreifen und der Luft daneben — 11 px breit, über die ganze Höhe des Kopfes. Kein Feld des
+ * Rasters geht dafür weg, und er ist in jeder Stufe da (auch in der einzeiligen von 36 px).
+ */
+.schnitt-spur-zug {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 11px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--gedaempft);
+  cursor: grab;
+  touch-action: none;
+  /* Über dem Streifen (er ist Zierde und liegt im selben Kasten), unter dem Höhengriff an der Unterkante (z-index 2). */
+  z-index: 1;
+}
+
+/* Die Riffel: vier Punkte übereinander, 2 px gross, im Abstand von 4 px — mittig in der Höhe des Kopfes. */
+.schnitt-spur-zug::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  width: 4px;
+  height: 16px;
+  transform: translateY(-50%);
+  background-image: radial-gradient(circle at center, currentColor 1px, transparent 1.3px);
+  background-size: 4px 4px;
+  opacity: 0.7;
+}
+
+.schnitt-spur-zug:hover,
+.schnitt-spur-zug:focus-visible {
+  color: var(--schrift);
+  background: color-mix(in srgb, var(--schrift) 10%, transparent);
+}
+
+.schnitt-spur-zug:hover::before,
+.schnitt-spur-zug:focus-visible::before {
+  opacity: 1;
+}
+
+.schnitt-spur-zug:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: -2px;
+}
+
+.schnitt-spur-zug:active {
+  cursor: grabbing;
+}
+
+/* Im Zug: Die Spur, die man hält, tritt zurück — ihr Kopf bekommt einen Rahmen in der Signalfarbe, ihre Bahn wird
+   blass. Sie bleibt an ihrem Platz stehen, bis man loslässt (ein Abbruch hinterlässt nichts); wo sie landete, zeigt die
+   Linie. */
+.schnitt-spur[data-zug="quelle"] > .schnitt-spur-kopf {
+  background: var(--erhoben);
+  box-shadow: inset 0 0 0 2px var(--signal), calc(-1 * var(--s3)) 0 0 0 var(--grund);
+}
+
+.schnitt-spur[data-zug="quelle"] > .schnitt-spur-bahn {
+  opacity: 0.45;
+}
+
+/* Die Linie an der Kante, an der die Spur landete: fest im Fenster, über Kopf und Bahn, mit einem Knopf am linken
+   Ende — Form und Farbe, nicht Farbe allein. Über dem Geist eines gezogenen Clips (50); sie fängt keinen Zeiger. */
+.schnitt-spurzug-linie {
+  position: fixed;
+  z-index: 60;
+  height: 3px;
+  margin-top: -2px;
+  border-radius: 2px;
+  background: var(--signal);
+  box-shadow: 0 0 0 1px var(--grund);
+  pointer-events: none;
+}
+
+.schnitt-spurzug-linie::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: -4px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 0 1px var(--grund);
+}
+
+/* Zeile 1: Nummer, Name, EQ, Automation. */
+.schnitt-spur-nummer {
+  grid-column: 1;
+  grid-row: 1;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--gedaempft);
+  line-height: 20px;
+}
+
+.schnitt-spur-kopf input.schnitt-spur-name {
+  grid-column: 2 / 4;
+  grid-row: 1;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.schnitt-spur-eq {
+  grid-column: 4;
+  grid-row: 1;
+}
+
+.schnitt-spur-auto {
+  grid-column: 5;
+  grid-row: 1;
+}
+
+/* Zeile 2: M und S (und die Zahl in dB, der Fader, das Panorama). */
+.schnitt-ms-stumm {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.schnitt-ms-solo {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+/* ── Die Stufen ─────────────────────────────────────────────────────────────────────────────── */
+
+/* mittel: zwei Zeilen. M, S, Fader und ein kleiner Panoramaknopf stehen in der zweiten. */
+.schnitt-spur-kopf[data-stufe="mittel"] {
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  align-content: stretch;
+  row-gap: 0;
+  padding-top: 2px;
+  padding-bottom: 2px;
+  --pan-groesse: 22px;
+}
+
+.schnitt-spur-kopf[data-stufe="mittel"] .schnitt-spur-fader {
+  grid-column: 3 / 5;
+  grid-row: 2;
+}
+
+.schnitt-spur-kopf[data-stufe="mittel"] .schnitt-spur-db,
+.schnitt-spur-kopf[data-stufe="mittel"] .schnitt-spur-pan-name,
+.schnitt-spur-kopf[data-stufe="mittel"] .schnitt-spur-pan-wert {
+  display: none;
+}
+
+/* klein: eine Zeile — Streifen, Nummer, Name, M, S. Fader, Panorama, EQ und Automation stehen erst darüber da (der
+   Baum behält sie). */
+.schnitt-spur-kopf[data-stufe="klein"] {
+  grid-template-rows: minmax(0, 1fr);
+  align-content: stretch;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.schnitt-spur-kopf[data-stufe="klein"] .schnitt-ms-stumm {
+  grid-column: 4;
+  grid-row: 1;
+}
+
+.schnitt-spur-kopf[data-stufe="klein"] .schnitt-ms-solo {
+  grid-column: 5;
+  grid-row: 1;
+}
+
+.schnitt-spur-kopf[data-stufe="klein"] .schnitt-spur-eq,
+.schnitt-spur-kopf[data-stufe="klein"] .schnitt-spur-auto,
+.schnitt-spur-kopf[data-stufe="klein"] .schnitt-spur-db,
+.schnitt-spur-kopf[data-stufe="klein"] .schnitt-spur-fader,
+.schnitt-spur-kopf[data-stufe="klein"] .schnitt-spur-pan-name,
+.schnitt-spur-kopf[data-stufe="klein"] .schnitt-spur-pan,
+.schnitt-spur-kopf[data-stufe="klein"] .schnitt-spur-pan-wert {
+  display: none;
+}
+
+/* Die gewählte Spur: Ein Klick auf den Kopf wählt sie, und der Inspektor zeigt ihren Kanalzug. Angehoben und mit einer
+   Linie in der Signalfarbe an der Kante zur Bahn, der Name in voller Schrift — Fläche, Form und Schrift, nicht Farbe
+   allein. */
+.schnitt-seite:not([data-inspektor="zu"]) .schnitt-spur-kopf[data-gewaehlt="true"] {
+  background: var(--taste-hell);
+  box-shadow: inset -2px 0 0 var(--signal), calc(-1 * var(--s3)) 0 0 0 var(--platte);
+}
+
+.schnitt-seite:not([data-inspektor="zu"]) .schnitt-spur-kopf[data-gewaehlt="true"] input.schnitt-spur-name {
+  color: var(--schrift);
+  font-weight: 600;
+}
+
+/* Der Nummernknopf. Er trägt die Spurnummer und schaltet die Farbe weiter — 20 x 20 px, also unter der Hausnorm von 24 px
+   (WCAG 2.5.8). */
+.schnitt-spur-nummer {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--gedaempft);
+  font: inherit;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.schnitt-spur-nummer:hover {
+    color: var(--schrift);
+  background: var(--taste-hell);
+}
+
+/* Der Name als echtes Textfeld — kein Bearbeitungsmodus, und er sieht aus wie Schrift: Der Rahmen erscheint erst beim
+   Überfahren und beim Tippen (so liest sich eine Spurliste wie eine Liste und nicht wie ein Formular). Ein Modus, in dem T und
+   Entf plötzlich etwas anderes bedeuten als „teilen“ und „löschen“, ist auf einer Schnittfläche gefährlich; ein `<input>` fängt
+   seine Tasten selbst ab, solange der Fokus darin steht. */
+.schnitt-spur-kopf input.schnitt-spur-name {
+  width: auto;
+  min-width: 0;
+  height: 22px;
+  min-height: 22px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--schrift);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  box-shadow: none;
+}
+
+.schnitt-spur-kopf input.schnitt-spur-name:hover,
+.schnitt-spur-kopf input.schnitt-spur-name:focus {
+  border-color: transparent;
+  background: var(--display);
+}
+
+/* Zeile 2: der Zustand. M und S, je volle 44 x 44 px. */
+/*
+ * ── Die Klappe „EQ + Filter" im Spurkopf
+ *
+ * Sie liegt IN Zeile 1 und ihr Feld ueber der Bahn.
+ */
+.schnitt-spur-eq {
+  flex: 0 0 auto;
+  /* `static` und nicht `relative`. Das Feld unten haengt am Kopf, der
+     `sticky` ist und damit der Bezugsrahmen; an dieser Klappe waeren
+     `left: 100%` nur 26 px statt der vollen Kopfbreite. */
+  position: static;
+}
+
+.schnitt-spur-eq-griff {
+  display: block;
+  width: 100%;
+  height: 18px;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--taste);
+  box-shadow: none;
+  color: var(--schrift);
+  font-size: 10px;
+  line-height: 18px;
+  text-align: center;
+  letter-spacing: 0;
+  cursor: pointer;
+  /* Kein Dreieck. Auf 26 px ist es breiter als die zwei Buchstaben, und
+     der Zustand steht schon am Rahmen. */
+  list-style: none;
+}
+
+.schnitt-spur-eq-griff::-webkit-details-marker {
+  display: none;
+}
+
+.schnitt-spur-eq-griff:hover {
+  background: var(--taste-hell);
+}
+
+.schnitt-spur-eq-griff:focus-visible {
+  outline: var(--fokus);
+  outline-offset: var(--fokus-abstand);
+}
+
+/* Offen: nur der Rahmen, keine Fuellung.
+
+   Der Rahmen reicht als Quittung fuer den Klick. */
+.schnitt-spur-eq[open] > .schnitt-spur-eq-griff {
+  border-color: var(--schrift);
+  font-weight: 700;
+}
+
+/* Eine gestellte Kette wird auch zugeklappt sichtbar.
+
+   Ueber Schriftschnitt und Rahmen, nicht ueber Farbe allein (WCAG 1.4.1): Der
+   Rahmen wird zur vollen Schriftfarbe, die zwei Buchstaben werden fett. */
+.schnitt-spur-eq[data-gestellt="true"] > .schnitt-spur-eq-griff {
+  border-color: var(--schrift);
+  color: var(--schrift);
+  font-weight: 700;
+}
+
+/* Der gezogene Kill, nur in diesem Feld umgefaerbt.
+
+   `.seq-zug-kill[aria-pressed="true"]` aus `index.css` fuellt mit `--marke-hell`
+   und schreibt `--auf-marke` darauf. */
+.schnitt-spur-eq-feld .seq-zug-kill[aria-pressed="true"] {
+  background: var(--schrift);
+  border-color: var(--schrift);
+  color: var(--karte);
+}
+
+.schnitt-spur-eq-feld {
+  /* Bezug ist `.schnitt-spur-kopf` (position: sticky). `left: 100%` ist
+     damit genau dessen rechte Kante. */
+  position: absolute;
+  left: 100%;
+  top: 0;
+  width: 300px;
+  z-index: 30;
+  border: 1px solid transparent;
+  /* Der Kasten muss sich vom Wellenbild darunter abheben - `.seq-zug-feld`
+     bringt nur eine sehr leise Fuellung mit, und die reicht ueber einer
+     Kachel nicht. */
+  background: var(--blase);
+  box-shadow: var(--lichtkante), var(--schatten-l);
+}
+
+/* Die Zahl am rechten Ende der Zustandszeile.
+
+   `margin-left: auto` und nicht eine dritte Rasterspalte: M und S sind feste
+   44 px, die Zahl nimmt, was bleibt (161 − 44 − 44 − 2*4 = 65 px). */
+.schnitt-spur-db {
+  grid-column: 3 / 5;
+  grid-row: 2;
+  justify-self: end;
+  font-family: var(--zahl);
+  font-size: var(--t-xs);
+  font-variant-numeric: tabular-nums;
+  /* `--schrift` und nicht `--gedaempft`. Der Kopf setzt `--gedaempft` für seine
+     Beschriftungen; ein abgelesener Wert ist aber kein Beiwerk, sondern das, wonach
+     man schaut. */
+  color: var(--schrift);
+  white-space: nowrap;
+}
+
+/* Zeile 3: der Fader. `.schieber` bringt Bahn, Kappe und Fokusring aus
+   dem Haus mit — hier steht nur, wo er liegt. */
+.schnitt-spur-fader {
+  grid-column: 1 / 5;
+  grid-row: 3;
+  align-self: center;
+  min-width: 0;
+}
+
+/* Eine Rastmarke, die nicht in der Mitte sitzt.
+
+   `.schieber-mitte` zeichnet seinen Strich auf 50 %, und das stimmt für jeden
+   bipolaren Regler im Haus — Crossfader, Pitch, Filter. */
+.schnitt-seite .schieber-rast::-webkit-slider-runnable-track {
+  background-image:
+    linear-gradient(var(--rand-stark), var(--rand-stark)),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0 2px, transparent 2px),
+    linear-gradient(var(--erhoben), var(--erhoben)),
+    linear-gradient(var(--rand), var(--rand));
+  background-size: 2px 14px, 100% 8px, 100% 8px, 100% 10px;
+  background-position:
+    calc(var(--rast) * 100% + (0.5 - var(--rast)) * var(--kappe)
+         + (var(--rast) - 0.5) * 2px) 50%,
+    50% 50%, 50% 50%, 50% 50%;
+}
+
+.schnitt-seite .schieber-rast::-moz-range-track {
+  background-image:
+    linear-gradient(var(--rand-stark), var(--rand-stark)),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0 2px, transparent 2px),
+    linear-gradient(var(--erhoben), var(--erhoben)),
+    linear-gradient(var(--rand), var(--rand));
+  background-size: 2px 14px, 100% 8px, 100% 8px, 100% 10px;
+  background-position:
+    calc(var(--rast) * 100% + (0.5 - var(--rast)) * var(--kappe)
+         + (var(--rast) - 0.5) * 2px) 50%,
+    50% 50%, 50% 50%, 50% 50%;
+}
+
+/*
+ * ── Spalte 3: das Panorama
+ *
+ * Drei Zeilen übereinander, wie beim Isolator der Hauptseite: Name, Knopf,
+ * Wert. Die Klassen `.eq-name` und `.dreh.dreh-mitte` kommen aus
+ * `index.css` — hier steht nur, wo die drei liegen und wie gross der Knopf
+ * ist.
+ */
+/* Das Wort „Pan“ über dem Knopf ist Zierde (`aria-hidden`); der Knopf heisst im `aria-label` ganz, und der Wert steht darunter. */
+.schnitt-spur-pan-name {
+  display: none;
+}
+
+/* `.schnitt-spur-kopf .schnitt-spur-pan` und nicht `.schnitt-spur-pan`.
+
+   `index.css` setzt `--groesse` für `.dreh` in drei Medienabfragen neu (44, 38, 34
+   px), und zwar mit derselben Spezifität wie eine blosse Klasse. */
+.schnitt-spur-kopf .schnitt-spur-pan {
+  --groesse: var(--pan-groesse);
+  grid-column: 5;
+  grid-row: 2;
+  align-self: center;
+  justify-self: center;
+}
+
+/* Der abgelesene Wert unter dem Knopf — `M`, `L 35`, `R 100`.
+
+   Dieselben drei Regeln wie bei der Dezibelzahl in Zeile 2, und aus
+   denselben Gründen: `--zahl` und `tabular-nums`, damit die Ziffern beim
+   Drehen nicht wandern, und `--schrift` statt `--gedaempft`, weil ein
+   abgelesener Wert kein Beiwerk ist, sondern das, wonach man schaut. */
+.schnitt-spur-pan-wert {
+  grid-column: 5;
+  grid-row: 3;
+  align-self: center;
+  text-align: center;
+  font-family: var(--zahl);
+  font-size: var(--t-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--schrift);
+  white-space: nowrap;
+}
+
+/* Gefüllt gegen leer und fett gegen normal.
+   Farbe allein trägt keine Information (WCAG 1.4.1): Wer sie nicht
+   unterscheidet, sieht am ausgefüllten Kasten und am fetten Buchstaben
+   trotzdem, was an ist. */
+.schnitt-ms {
+  width: 100%;
+  min-width: 0;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--taste);
+  color: var(--gedaempft);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.schnitt-ms:hover {
+    color: var(--schrift);
+  background: var(--taste-hell);
+}
+
+.schnitt-ms[aria-pressed="true"] {
+  font-weight: 600;
+  color: var(--auf-signal);
+}
+
+.schnitt-ms-stumm[aria-pressed="true"] {
+  background: var(--schlecht);
+  border-color: var(--schlecht);
+}
+
+.schnitt-ms-solo[aria-pressed="true"] {
+  background: var(--live);
+  border-color: var(--live);
+}
+
+/* Was nur wegen fremdem Solo schweigt, sieht anders aus als was steht. Der abgeleitete Zustand ist der, den man sonst
+   eine halbe Stunde sucht: Eine Spur ist stumm, ihr eigener M-Knopf ist aus, und niemand sieht warum. */
+.schnitt-spur[data-hoerbar="false"] .schnitt-clip {
+  filter: saturate(0.25) brightness(0.72);
+}
+
+.schnitt-spur[data-hoerbar="false"] .schnitt-spur-farbe {
+  background: var(--rand);
+}
+
+/*
+ * ── Die Knopfzeile unter der letzten Spur
+ *
+ * Spuren anlegen und wegnehmen — unten, wo beides geschieht:
+ *
+ *   ┌──────────────────────────────┬─────────────────────────────────
+ *   │ [ + Spur ] [ − Spur ]   8/16 │   (leer)
+ *   └──────────────────────────────┴─────────────────────────────────
+ *   168 px
+ */
+.schnitt-spurzahl {
+  display: flex;
+  align-items: stretch;
+  min-height: 32px;
+}
+
+.schnitt-spurzahl-kopf {
+  flex: 0 0 var(--kopf-breite);
+  position: sticky;
+  left: 0;
+  /* Dieselbe Stufe wie der Spurkopf darüber (Lineal 2, Marke 3,
+     Masterleiste 6) — sie gehört in dieselbe Ebene. */
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  /* 6 px wie im Spurkopf: Damit steht der erste Knopf auf derselben
+     Senkrechten wie dort der Farbbalken. */
+  padding: 0 6px;
+  background: var(--platte);
+  border-right: 1px solid var(--fuge);
+}
+
+/* 24 px hoch — die Hausnorm aus WCAG 2.5.8. Die Breite folgt dem Wort: Zwei Knöpfe zu je 72 px und der Zähler passen nicht in
+   die 168 px des Kopfes, also kein `min-width`. */
+.schnitt-spurzahl-knopf {
+  flex: 0 0 auto;
+  min-width: 0;
+  height: 20px;
+  padding: 0 var(--s2);
+  border: 0;
+  border-radius: 3px;
+  background: var(--taste);
+  box-shadow: none;
+  color: var(--schrift);
+  font: inherit;
+  font-size: var(--t-xs);
+  cursor: pointer;
+}
+
+.schnitt-spurzahl-knopf:hover:not(:disabled) {
+  background: var(--taste-hell);
+}
+
+/* Ein gesperrter Knopf muss gesperrt aussehen — dieselbe Regel und dieselben
+   zwei Signale wie bei `.ansicht-knopf:disabled` in `index.css`: halbe Deckkraft
+   und kein Zeigerwechsel. Den Grund sagt hier der Titel — auf einer Fläche mit
+   sechzehn Spuren sieht sonst niemand, dass ganz unten noch ein Clip liegt. */
+.schnitt-spurzahl-knopf:disabled {
+  opacity: var(--gesperrt);
+  cursor: default;
+}
+
+/* Der Zählerstand am rechten Ende der Zeile — `margin-left: auto` wie bei
+   der Dezibelzahl im Spurkopf, und aus demselben Grund `tabular-nums`:
+   Aus 8/16 wird 16/16, und das „/16" soll dabei stillstehen. */
+.schnitt-spurzahl-stand {
+  margin-left: auto;
+  font-family: var(--zahl);
+  font-size: var(--t-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--gedaempft);
+  white-space: nowrap;
+}
+
+.schnitt-spur-bahn {
+  position: relative;
+  flex: 0 0 auto;
+  /* Das Taktraster als Hintergrund statt als Elemente: Bei 512 Takten wären
+     das 512 Knoten je Spur, die niemand anfasst. Ein Verlauf kostet nichts
+     und rollt mit. */
+  /* Das Raster (Tokens oben bei `--gruppe-linie`): die kräftige Linie an jeder Vierergruppe, die Taktlinie, die feine
+     Rasterlinie und darunter abwechselnde Bänder je vier Takte. Die Reihenfolge ist weiter Pflicht — die gröbere Linie liegt
+     oben —, und alles rechnet in `--takt`, damit es beim Zoomen mitgeht. */
+  background-image:
+    repeating-linear-gradient(to right, var(--gruppe-linie) 0 1px, transparent 1px calc(var(--takt) * max(4, var(--raster-takte, 1)))),
+    repeating-linear-gradient(to right, var(--takt-linie) 0 1px, transparent 1px calc(var(--takt) * var(--raster-takte, 1))),
+    repeating-linear-gradient(to right, var(--schlag-fest) 0 1px, transparent 1px calc(var(--takt) / 4)),
+    repeating-linear-gradient(to right, var(--schlag-linie) 0 1px, transparent 1px var(--raster-weite, calc(var(--takt) / 4))),
+    repeating-linear-gradient(
+      to right,
+      transparent 0 calc(var(--takt) * max(4, var(--raster-takte, 1))),
+      var(--bahn-streifen) calc(var(--takt) * max(4, var(--raster-takte, 1))) calc(var(--takt) * 2 * max(4, var(--raster-takte, 1)))
+    );
+  /* Mit GPU-Rasterung (sichtbares Chrome, wie das WebView2-Fenster) kostet es kaum Fadenzeit. */
+}
+
+/* ── Ein Clip ─────────────────────────────────────────────────────────── */
+
+.schnitt-clip > .grafik-ladezustand {
+  position: absolute;
+  bottom: 0;
+  max-width: min(640px, calc(100vw - 280px));
+  max-height: 100%;
+  overflow: auto;
+  /* Ein Druck im Clip, kein Schild davor: Die Welle dahinter ist schon zu sehen, nur gröber. */
+  padding: 1px 6px;
+  background: var(--clip-koerper);
+  color: var(--wf-gedaempft);
+  font: 400 10.5px / 14px var(--schrift-platte);
+}
+.schnitt-clip > .grafik-ladezustand > span {
+  max-height: 3.9em;
+  overflow: auto;
+}
+/* 46 px). */
+.schnitt-clip:has(> .schnitt-clip-anker) > .grafik-ladezustand {
+  left: 48px;
+}
+.spektrum-ladezustand { position: absolute; left: 0; bottom: 0; max-width: 100%; }
+.nah-ladezustand { position: absolute; left: 0; bottom: 0; max-width: 100%; }
+
+.schnitt-clip {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  border-radius: 2px;
+  /* Der Körper ist die Spurfarbe, gedämpft: `--spur-koerper` (34 % Spurfarbe auf #0d1117, fester Hexwert). Die helle Spurfarbe
+     steht in der Titelleiste (`.schnitt-clip-name`) und im Rand. */
+  background: var(--spur-koerper, var(--clip-koerper));
+  /* Ein dunkler Schirm mit einer 2-px-Kante oben in der Spurfarbe (1 px Rand und 1 px Schatten darin), sonst nur ein leiser
+     Rand. */
+  border: 1px solid rgb(255 248 235 / 0.14);
+  border-top-color: var(--spur-schirm, var(--spur-farbe, var(--clip)));
+  box-shadow: inset 0 1px 0 var(--spur-schirm, var(--spur-farbe, var(--clip)));
+  overflow: hidden;
+  padding: 0;
+  font-size: 10.5px;
+  color: var(--schrift);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: default;
+  font-family: var(--schrift-platte);
+}
+
+.schnitt-clip {
+  cursor: grab;
+  touch-action: none;
+  /* Ein eigener Stacking-Context je Kachel: An ihm haengt die Ueberblendung.
+
+     `.schnitt-clip` selbst hat keinen `z-index`, erzeugte also sonst keinen
+     Stacking-Context. */
+  isolation: isolate;
+}
+
+.schnitt-clip[data-zieht="true"] {
+  cursor: grabbing;
+  /* Waehrend des Zuges nach vorn, sonst verschwindet er unter dem
+     Nachbarn, sobald er ihn ueberlappt. */
+  z-index: 3;
+  opacity: 0.85;
+}
+
+/* Der Griff an der rechten Kante.
+
+   Sichtbar, nicht nur fuehlbar. */
+.schnitt-clip-kante {
+  position: absolute;
+  /* Die obersten zwoelf Pixel der rechten Kante gehoeren der Ausblende. Oben Ecke
+     ist Blende, Kante darunter ist Laenge - die Aufteilung, die man aus verbreiteten
+     Schnittprogrammen blind trifft. */
+  top: 12px;
+  right: 0;
+  bottom: 0;
+  width: 12px;
+  cursor: ew-resize;
+  border-left: 1px solid rgb(255 248 235 / 0.3);
+  background: rgb(255 248 235 / 0.08);
+}
+
+.schnitt-clip:hover .schnitt-clip-kante,
+.schnitt-clip:focus-visible .schnitt-clip-kante {
+  background: rgb(255 248 235 / 0.18);
+}
+
+/* Der Griff für den Slip: ein Streifen am unteren Rand, in drei Dingen getrennt von den beiden anderen Griffen des Clips — Lage (unten;
+   die Kante steht rechts, die Blenden in den oberen Ecken), Bild (ein gestrichelter Rand mit einer Punktreihe: der Inhalt, der verschoben
+   wird; die Kante ist ein heller Verlauf, die Blende ein Dreieck) und Zeiger (`col-resize`; Kante und Blende sind `ew-resize`). Er hört nach
+   12 px vor dem rechten Rand auf, dort beginnt die Kante. */
+.schnitt-clip-slip {
+  position: absolute;
+  left: 0;
+  right: 12px;
+  bottom: 0;
+  height: 10px;
+  z-index: 2;
+  cursor: col-resize;
+  border-top: 1px dashed rgb(255 255 255 / 0.45);
+  background:
+    repeating-linear-gradient(to right, rgb(255 255 255 / 0.55) 0 2px, transparent 2px 5px) 0 6px / 100% 2px no-repeat,
+    linear-gradient(to top, rgb(0 0 0 / 0.32), rgb(0 0 0 / 0));
+  /* Ein Ziehgriff und kein Fliesstext. */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.schnitt-clip:hover .schnitt-clip-slip,
+.schnitt-clip:focus-visible .schnitt-clip-slip {
+  border-top-color: rgb(255 255 255 / 0.8);
+  background:
+    repeating-linear-gradient(to right, rgb(255 255 255 / 0.9) 0 2px, transparent 2px 5px) 0 6px / 100% 2px no-repeat,
+    linear-gradient(to top, rgb(0 0 0 / 0.42), rgb(0 0 0 / 0));
+}
+
+/*
+ * ── Die Griffe erscheinen, wenn man sie braucht
+ *
+ * Die Kante, der Slip-Streifen, die Pegellinie, der Anker, der Warp-Knopf und die Blendendreiecke sind erst zu sehen, wenn der
+ * Zeiger über dem Clip steht oder er gewählt ist — und mit der Tastatur, sobald der Clip oder ein Griff darin den Fokus hat.
+ * Sonst ist ein Clip eine ruhige Fläche mit einer Welle und nicht ein Widget mit elf Kindern.
+ */
+.schnitt-clip .schnitt-clip-kante,
+.schnitt-clip .schnitt-clip-kante-links,
+.schnitt-clip .schnitt-clip-slip,
+.schnitt-clip .schnitt-clip-pegel,
+.schnitt-clip .schnitt-clip-anker,
+.schnitt-clip .schnitt-blende-griff {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.schnitt-clip:hover .schnitt-clip-kante,
+.schnitt-clip:hover .schnitt-clip-kante-links,
+.schnitt-clip:hover .schnitt-clip-slip,
+.schnitt-clip:hover .schnitt-clip-pegel,
+.schnitt-clip:hover .schnitt-clip-anker,
+.schnitt-clip:hover .schnitt-blende-griff,
+.schnitt-clip:focus-within .schnitt-clip-kante,
+.schnitt-clip:focus-within .schnitt-clip-kante-links,
+.schnitt-clip:focus-within .schnitt-clip-slip,
+.schnitt-clip:focus-within .schnitt-clip-pegel,
+.schnitt-clip:focus-within .schnitt-clip-anker,
+.schnitt-clip:focus-within .schnitt-blende-griff,
+.schnitt-clip[data-gewaehlt="true"] .schnitt-clip-kante,
+.schnitt-clip[data-gewaehlt="true"] .schnitt-clip-kante-links,
+.schnitt-clip[data-gewaehlt="true"] .schnitt-clip-slip,
+.schnitt-clip[data-gewaehlt="true"] .schnitt-clip-pegel,
+.schnitt-clip[data-gewaehlt="true"] .schnitt-clip-anker,
+.schnitt-clip[data-gewaehlt="true"] .schnitt-blende-griff,
+.schnitt-clip[data-zieht] .schnitt-clip-kante,
+.schnitt-clip[data-zieht] .schnitt-clip-kante-links,
+.schnitt-clip[data-zieht] .schnitt-clip-slip,
+.schnitt-clip[data-zieht] .schnitt-clip-pegel,
+.schnitt-clip[data-zieht] .schnitt-clip-anker,
+.schnitt-clip[data-zieht] .schnitt-blende-griff {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .schnitt-clip .schnitt-clip-kante,
+  .schnitt-clip .schnitt-clip-kante-links,
+  .schnitt-clip .schnitt-clip-slip,
+  .schnitt-clip .schnitt-clip-pegel,
+  .schnitt-clip .schnitt-clip-anker,
+  .schnitt-clip .schnitt-blende-griff {
+    transition: none;
+  }
+}
+
+/*
+ * ── Die Pegellinie im Clip
+ *
+ * Eine waagerechte Linie quer ueber den Clip, auf der Hoehe seines
+ * Pegels. Ihre Stellung ist die Anzeige - das ist die Konvention
+ * jedes Schnittprogramms und braucht keine Zahl im Bild; den Wert sagen
+ * der Titel der Kachel und `aria-valuetext`.
+ */
+.schnitt-clip-pegel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--live);
+  box-shadow: 0 1px 0 var(--grund), 0 -1px 0 var(--grund);
+  /* Ueber der Welle (0), unter dem Namensschild (3). */
+  z-index: 2;
+  /* Anfassbar erst am gewaehlten Clip - sonst finge sie jeden
+     Verschiebe-Zug ab, der eigentlich den Clip meint, und zwar genau in
+     der Mitte, wo man ihn packt. Das ist die eine Regel, an der dieser
+     Griff haengt; die zweite Sperre steht als `aktiv` in `schnitt.js`. */
+  pointer-events: none;
+}
+
+.schnitt-clip[data-gewaehlt="true"] .schnitt-clip-pegel {
+  pointer-events: auto;
+  cursor: ns-resize;
+}
+
+/* 16 px Greifflaeche um die 2 px Linie. WCAG 2.5.8 verlangt 24 px fuer
+   eigenstaendige Ziele; dieser Griff hat mit den Pfeiltasten einen
+   gleichwertigen Weg (`ziehe()` meldet ihn mit an) und faellt unter
+   dieselbe Ausnahme wie der Kantengriff daneben. */
+.schnitt-clip-pegel::before {
+  content: '';
+  position: absolute;
+  inset: -7px 0;
+}
+
+/* In der einzeiligen Spur ist die Linie mit der Maus kein Griff, nur Anzeige.
+
+   Bei 0 dB sitzt die Linie bei 90,9 % der Höhe; mit ihren 16 px Greiffläche belegt sie am gewählten Clip die obersten 17 px. */
+.schnitt-spur:has(> .schnitt-spur-kopf[data-stufe="klein"]) .schnitt-clip[data-gewaehlt="true"] .schnitt-clip-pegel {
+  pointer-events: none;
+  cursor: inherit;
+}
+
+/* Der Fokusring. Er sitzt aussen, sonst verschluckte ihn die 2 px hohe
+   Linie selbst. */
+.schnitt-clip-pegel:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+/*
+ * ── Die Blenden am Clip
+ *
+ * Zwei Griffe in den oberen Innenecken, und im SVG darunter das Dreieck,
+ * das jeder kennt: eine Linie von der unteren Ecke zur oberen Kante, und
+ * die weggenommene Flaeche darueber abgedunkelt.
+ *
+ * Zwoelf Pixel, und die WCAG-Ausnahme dazu.
+ */
+.schnitt-blende-griff {
+  position: absolute;
+  top: 0;
+  width: 12px;
+  height: 12px;
+  /* Ueber der Welle (0), dem Namensschild (1) und der Pegellinie (2):
+     Er ist der oberste Griff der Kachel, und das ist genau die Aussage
+     "oben Ecke ist Blende". */
+  z-index: 4;
+  cursor: ew-resize;
+
+  /* Kern und Saum, und der Saum ist ein festes Schwarz.
+
+     Der Griff liegt nicht auf der Karte. */
+  /* Der Griff sitzt in der Ecke der Titelleiste (kräftige Spurfarbe, der schwarze Saum trägt dort 3,7:1 bis 5,2:1), und die Kachel
+     darunter ist dunkel. Weiss trägt gegen jeden der sechzehn Körper über 9:1 und gegen den schwarzen Saum 21:1. */
+  --griff-kern: var(--wf-schrift);
+  background-image:
+    linear-gradient(to bottom right, var(--griff-kern) 0 50%, transparent 50%),
+    linear-gradient(to bottom right, var(--display) 0 50%, transparent 50%);
+  /* Der Kern sitzt 2 px innen und ist 6 px gross: Damit bleibt an der
+     Hypotenuse und an beiden Aussenkanten ein 2-px-Saum stehen. */
+  background-size: 6px 6px, 12px 12px;
+  background-position: 2px 2px, 0 0;
+  background-repeat: no-repeat;
+}
+
+.schnitt-blende-griff-ein { left: 0; }
+
+.schnitt-blende-griff-aus {
+  right: 0;
+  /* Gespiegelt: Das Dreieck zeigt zur anderen Ecke - und der Kern rueckt
+     mit, sonst laege er ausserhalb des Saums. */
+  background-image:
+    linear-gradient(to bottom left, var(--griff-kern) 0 50%, transparent 50%),
+    linear-gradient(to bottom left, var(--display) 0 50%, transparent 50%);
+  background-position: right 2px top 2px, 0 0;
+}
+
+/*
+ * ── Schmale Clips
+ *
+ * Drei Griffe zu je zwölf Pixeln decken einen Clip unter 36 px zu.
+ *
+ * Die Griffe teilen sich die Breite, statt sie zu nehmen.
+ */
+.schnitt-clip {
+  container-type: inline-size;
+}
+
+@container (max-width: 39px) {
+  .schnitt-clip-kante {
+    width: 33.4cqw;
+  }
+
+  /* Der Slip-Griff hört dort auf, wo die Kante beginnt. */
+  .schnitt-clip-slip {
+    right: 33.4cqw;
+  }
+
+  .schnitt-blende-griff {
+    width: 33.4cqw;
+    height: min(12px, 33.4cqw);
+    background-size: 50% 50%, 100% 100%;
+    background-position: 33.4% 33.4%, 0 0;
+  }
+
+  .schnitt-blende-griff-aus {
+    background-position: 66.6% 33.4%, 0 0;
+  }
+}
+
+/* Ein Griff, an dem schon jemand gezogen hat, sieht anders aus als einer bei 0.
+   `--live` ist dieselbe Farbe wie die Pegellinie. */
+.schnitt-blende-griff[data-gesetzt="true"] {
+  --griff-kern: var(--live);
+}
+
+.schnitt-clip:hover .schnitt-blende-griff,
+.schnitt-blende-griff:focus-visible {
+  --griff-kern: var(--signal);
+}
+
+.schnitt-blende-griff:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 1px;
+}
+
+/* Die weggenommene Flaeche. */
+.schnitt-blende-flaeche {
+  fill: rgb(0 0 0 / 0.35);
+}
+
+/* Die Huellkurve selbst - sie traegt den Kontrast, das Dreieck traegt
+   das Wiedererkennen.
+
+   Gerechnet gegen die tatsaechlich gezeichneten Farben: Die abgedunkelte
+   Clipfuellung ist im dunklen Thema #35455b und im hellen #3e546f; Weiss darauf
+   steht bei 9,8:1 bzw. 7,8:1, weit ueber den 3,0:1 aus WCAG 1.4.11. */
+.schnitt-blende-linie {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.95);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+/*
+ * ── Das gekreuzte Fadepaar
+ *
+ * Wo zwei Clips derselben Spur einander ueberlappen, blenden sie ineinander - und
+ * die Ueberlappung ist die Ueberblendung, es gibt kein gespeichertes Feld dafuer.
+ * Gezeichnet wird sie vom spaeteren Clip, weil der obenauf liegt: sein eigener
+ * Anstieg und der Abfall des Vorgaengers, gekreuzt bei 0,7071.
+ */
+.schnitt-ueberblend-feld {
+  fill: rgb(255 255 255 / 0.10);
+}
+
+/* Die Schraffur ueber der Ueberlappung.
+
+   Ein `div` in Pixeln, kein SVG-`pattern`. */
+.schnitt-ueberblend-schraffur {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: var(--radius-s) 0 0 var(--radius-s);
+  background: repeating-linear-gradient(
+    45deg,
+    rgb(255 255 255 / 0.08) 0 2px,
+    transparent 2px 8px
+  );
+}
+
+/* Die Zahl waehrend des Zugs am Blendengriff.
+
+   Kein `title`. */
+.schnitt-blende-zug {
+  position: absolute;
+  top: 14px;
+  z-index: 5;
+  pointer-events: none;
+  white-space: nowrap;
+  padding: 1px 5px;
+  border-radius: var(--radius-s);
+  font-family: var(--zahl);
+  font-size: 0.75rem;
+  color: var(--taste-schrift);
+  background: rgb(0 0 0 / 0.82);
+}
+
+/* Am linken Griff nach rechts, am rechten nach links - so bleibt das
+   Schild immer in der Kachel und verdeckt nie den Griff, an dem gezogen
+   wird. */
+.schnitt-blende-zug[data-seite="ein"] {
+  left: 2px;
+}
+
+.schnitt-blende-zug[data-seite="aus"] {
+  right: 2px;
+}
+
+/* Die beiden Kurven - Kern und Saum, wie bei der Pegellinie. */
+.schnitt-ueberblend-saum {
+  fill: none;
+  stroke: rgb(0 0 0 / 0.85);
+  stroke-width: 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.schnitt-ueberblend-linie {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.95);
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Die fallende Kurve gehoert dem Nachbarn, nicht dieser Kachel - sie wird
+   gestrichelt, damit man beide auseinanderhaelt. Ohne diesen Unterschied
+   waere das Kreuz zwei gleiche Striche, und niemand wuesste, welcher
+   welcher ist. */
+.schnitt-ueberblend-ab.schnitt-ueberblend-linie {
+  stroke-dasharray: 5 3;
+}
+
+/* Die zwei Zahlenfelder in der Bearbeiten-Gruppe.
+
+   Sie stehen neben "teilen" und "loeschen", weil sie zur selben Auswahl
+   gehoeren und mit ihnen zusammen grau werden. */
+.schnitt-blende-feld {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* `.schnitt-blende-feld input[type="number"]` und nicht `.schnitt-blende-zahl`.
+
+   `index.css` setzt `input[type="number"] { width: 100% }`, und ein
+   Typ-plus-Attribut-Selektor schlaegt eine blosse Klasse. */
+.schnitt-blende-feld input[type="number"] {
+  width: 4.25rem;
+  min-height: 26px;
+  flex: 0 0 auto;
+  padding: 2px var(--s1);
+  text-align: right;
+  font-family: var(--zahl);
+  font-size: var(--t-s);
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+
+.schnitt-blende-feld input[type="number"]::-webkit-outer-spin-button,
+.schnitt-blende-feld input[type="number"]::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+/* Derselbe Wert wie bei `.schieber:disabled` - ein gesperrtes Feld sieht
+   ueberall gleich aus. Das gilt auch fuer die Kurvenwahl daneben. */
+.schnitt-blende-feld input:disabled,
+.schnitt-blende-feld select:disabled {
+  opacity: var(--gesperrt);
+}
+
+/* Die Kurvenwahl je Kante.
+
+   Schmaler als das Zahlenfeld, weil der laengste Eintrag "gleiche Leistung" ist
+   und die Kopfleiste bei 1600 px voll ist. */
+.schnitt-blende-feld select {
+  min-height: 26px;
+  max-width: 7.5rem;
+  flex: 0 1 auto;
+  padding: 2px var(--s1);
+}
+
+/* Die Wellenform im Clip.
+
+   An der Welle erkennt man die Stelle im Stueck. */
+.schnitt-welle {
+  position: absolute;
+  /* Unter der Titelleiste: Welle, Blenden und Überblendung beginnen dort, wo der Körper beginnt. */
+  inset: var(--clip-titel-hoehe) 0 0 0;
+  width: 100%;
+  height: calc(100% - var(--clip-titel-hoehe));
+  /* 0,80: Die Welle traegt die Information. */
+  fill: rgb(216 210 195 / 0.82);
+  pointer-events: none;
+}
+
+/* Der Name ist die Titelleiste des Clips: 14 px hoch, die kräftige Spurfarbe, die Schrift dunkel (`--clip-titel-schrift`; auf
+   den Stimmfarben 6,62:1 bis 12,82:1 dunkel, im hellen Thema weisse Schrift 5,18:1 bis 8,34:1).
+
+   Das Schild ist nur so breit wie der Text (`fit-content`, höchstens die Kachelbreite) und in der Leistenfarbe deckend; die
+   Leiste über die ganze Breite ist die oberste Hintergrundlage der Kachel (`.schnitt-clip`). */
+.schnitt-clip-name {
+  position: absolute;
+  top: 1px;
+  right: auto;
+  left: 0;
+  z-index: 3;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  height: calc(var(--clip-titel-hoehe) - 1px);
+  margin: 0;
+  padding: 0 6px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: var(--spur-koerper, var(--clip-koerper));
+  color: var(--clip-titel-schrift);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: calc(var(--clip-titel-hoehe) - 1px);
+}
+
+/* In der kompakten Spur trägt der Clip keine Titelleiste, sondern ein Namensschild.
+
+   Die Spurfarbe bleibt im Rand, im Körper und im Schild lesbar. */
+.schnitt-spur:has(> .schnitt-spur-kopf[data-stufe="klein"]) {
+  --clip-titel-hoehe: 0px;
+}
+
+/* In einer kompakten Spur stehen Anker und Angleich unter dem Titel statt halb darin; die Griffläche bleibt darum herum groß. */
+.schnitt-spur:has(> .schnitt-spur-kopf[data-stufe="klein"]) .schnitt-clip-anker { bottom: 1px; min-width: 18px; height: 12px; font-size: 10px; }
+.schnitt-spur:has(> .schnitt-spur-kopf[data-stufe="klein"]) .schnitt-clip-anker::after { content: ""; position: absolute; inset: -4px -3px; }
+/* Am gewählten Clip sitzt links oben der Griff der Einblende; der Name rückt daneben. */
+.schnitt-spur:has(> .schnitt-spur-kopf[data-stufe="klein"]) .schnitt-clip[data-gewaehlt="true"] > .schnitt-clip-name { padding-left: 14px; }
+.schnitt-spur:has(> .schnitt-spur-kopf[data-stufe="klein"]) .schnitt-clip-name {
+  height: 12px;
+  padding: 0 5px;
+  border-bottom-right-radius: 2px;
+  line-height: 12px;
+  background: color-mix(in srgb, var(--spur-koerper, var(--clip-koerper)) 86%, transparent);
+}
+
+/* Und er trägt keinen Slip-Streifen. Der Streifen ist zehn Pixel hoch und liegt am unteren Rand; in einer Kachel von 29
+   px beginnt er 18 px unter der Oberkante, und am gewählten Clip nimmt die Greiffläche der Pegellinie die obersten zehn. */
+.schnitt-spur:has(> .schnitt-spur-kopf[data-stufe="klein"]) .schnitt-clip-slip {
+  display: none;
+}
+
+/* Die Auswahl ist ein heller Ring: ein Rand und ein Schatten in `--auswahl-kern` (innen, auf dem dunklen Körper) und ein
+   Halo in `--auswahl-halo` (aussen, auf der Bahn). Der Ring liegt damit auf jeder Seite auf einem Untergrund, gegen den er
+   trägt: weiss gegen den dunklen Körper, die Signalfarbe gegen die Bahn. */
+.schnitt-clip[data-gewaehlt="true"] {
+  border-color: var(--auswahl-kern);
+  box-shadow: 0 0 0 1px var(--auswahl-kern), 0 0 0 2px var(--auswahl-halo);
+}
+
+/*
+ * ── Die Schnittmarke ─────────────────────────────────────────────────
+ *
+ * Wo geteilt wird. Sie muss sichtbar sein, bevor geschnitten wird.
+ */
+.schnitt-marke {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--signal);
+  /* Ein Saum in der Grundfarbe: Ohne ihn laege Blau auf Blau. */
+  box-shadow: 1px 0 0 var(--grund), -1px 0 0 var(--grund);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/*
+ * Der Griff an der Marke - zwoelf Pixel breit, und zwar nur hier.
+ *
+ * Der Strich bleibt zwei Pixel und `pointer-events: none`.
+ */
+.schnitt-marke-griff {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  margin-left: -6px;
+  width: 12px;
+  cursor: col-resize;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+/* Ein feiner Schimmer beim Ueberfahren - genug, um zu sagen "das hier
+   kann man fassen", zu wenig, um die Welle darunter zu verdecken. */
+.schnitt-marke-griff:hover {
+  background: color-mix(in srgb, var(--signal) 22%, transparent);
+}
+
+/*
+ * ── Die Einfügestelle: Ein Cursor
+ *
+ * Die „Schnittmarke“ darüber ist die Einfügestelle: die eine Stelle, an der abgespielt, eingefügt und geteilt wird.
+ */
+.schnitt-stelle-kopf {
+  position: absolute;
+  bottom: 0;
+  /* Neun Pixel: Ein breiterer Kopf verdeckte den Anfang der Taktzahl rechts der Linie. */
+  width: 9px;
+  height: 13px;
+  margin-left: -4.5px;
+  background: var(--signal);
+  clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.schnitt-flaeche[data-kopf-laeuft="true"] .schnitt-marke {
+  background: repeating-linear-gradient(to bottom, var(--signal) 0 6px, transparent 6px 11px);
+}
+
+.schnitt-spur-kopf[data-stelle-ziel="true"]::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  margin-top: -6px;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-left: 7px solid var(--signal);
+  pointer-events: none;
+}
+
+/*
+ * ── Der Zeitbereich
+ *
+ * Eine Auswahl aus Zeit: ein Band im Lineal (dort wird sie gezogen) und ein Schleier über allen Spuren (dort wirkt
+ * sie). Beide in der Farbe der Einfügestelle — der Bereich beginnt an ihr und gehört zur selben Familie; die Schleife
+ * darüber trägt die Farbe des Abspielkopfs, die Region ihr Namensschild.
+ */
+.schnitt-zeitbereich-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  border-left: 2px solid var(--signal);
+  border-right: 2px solid var(--signal);
+  background: color-mix(in srgb, var(--signal) 26%, transparent);
+  pointer-events: none;
+}
+
+.schnitt-zeitbereich-band[hidden],
+.schnitt-zeitbereich-schleier[hidden],
+.schnitt-zeitbereich-etikett[hidden] {
+  display: none;
+}
+
+/* Vierzehn Pixel, nicht zehn. Die Kante ist der einzige Mausgriff für Anfang und Ende. */
+.schnitt-zeitbereich-griff {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  appearance: none;
+  background: transparent;
+  cursor: ew-resize;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.schnitt-zeitbereich-griff[data-seite="links"] {
+  left: -10px;
+}
+
+.schnitt-zeitbereich-griff[data-seite="rechts"] {
+  right: -10px;
+}
+
+/* Unter dem Zeiger und mit Fokus zeigt die Kante, dass sie ein Griff ist: Sie wird breit und hell. Der helle
+   Streifen liegt um die Linie (ihre Mitte steht neun Pixel von aussen), nicht um die Mitte der Trefferfläche. */
+.schnitt-zeitbereich-griff[data-seite="links"]:hover,
+.schnitt-zeitbereich-griff[data-seite="links"]:focus-visible {
+  background: linear-gradient(to right, transparent 6px, var(--signal) 6px 12px, transparent 12px);
+  outline: none;
+}
+
+.schnitt-zeitbereich-griff[data-seite="rechts"]:hover,
+.schnitt-zeitbereich-griff[data-seite="rechts"]:focus-visible {
+  background: linear-gradient(to left, transparent 6px, var(--signal) 6px 12px, transparent 12px);
+  outline: none;
+}
+
+/* Der Fokusring liegt um den hellen Streifen (sechs Pixel auf der Linie), nicht um die ganze Trefferfläche: Um die
+   vierzehn Pixel gelegt, reichte er zwölf Pixel über die Linie und deckte die Taktzahl daneben zu. So sind es
+   sechs. */
+.schnitt-zeitbereich-griff:focus-visible::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  width: 6px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--karte), 0 0 0 3px var(--signal);
+  pointer-events: none;
+}
+
+.schnitt-zeitbereich-griff[data-seite="links"]:focus-visible::after {
+  left: 6px;
+}
+
+.schnitt-zeitbereich-griff[data-seite="rechts"]:focus-visible::after {
+  right: 6px;
+}
+
+/* Das Etikett: die Länge des Bereichs, ein Griff zum Verschieben des Inhalts und die Tür zu seinen Befehlen.
+   Gefüllt in `--signal` mit `--auf-signal` darauf — dasselbe Paar wie der gedrückte Knopf im Band. */
+.schnitt-zeitbereich-etikett {
+  position: absolute;
+  top: calc(-1 * var(--loop-hoehe));
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--loop-hoehe);
+  margin: 0;
+  padding: 0 8px 0 6px;
+  border: 0;
+  border-radius: var(--radius-s) var(--radius-s) 0 0;
+  appearance: none;
+  background: var(--signal);
+  color: var(--auf-signal);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: var(--loop-hoehe);
+  white-space: nowrap;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Der Reiter bleibt so hoch wie die Schleifenleiste, in der er sitzt; gegriffen wird er auch fünf Pixel darüber
+   und je fünf daneben. Nach unten nicht: Dort beginnt das Lineal, und sein Klick gehört der Einfügestelle. */
+.schnitt-zeitbereich-etikett::before {
+  content: '';
+  position: absolute;
+  inset: -5px -5px 0;
+}
+
+.schnitt-zeitbereich-etikett[data-knapp="true"] {
+  padding: 0 5px;
+}
+
+.schnitt-zeitbereich-etikett[data-knapp="true"] > span {
+  display: none;
+}
+
+.schnitt-zeitbereich-etikett:active {
+  cursor: grabbing;
+}
+
+.schnitt-zeitbereich-etikett:focus-visible {
+  outline: 2px solid var(--schrift);
+  outline-offset: 1px;
+}
+
+.schnitt-zeitbereich-etikett > svg {
+  flex: none;
+}
+
+/* Der Schleier über allen Spuren. Rang 3: über den Kacheln (Rang auto), unter der Linie des Kopfes (4) und unter den
+   klebenden Spurköpfen (5) — beim waagerechten Rollen wandert er unter den Kopf, wie die Linie. */
+.schnitt-zeitbereich-schleier,
+.schnitt-zeitbereich-ursprung {
+  position: absolute;
+  top: 0;
+  z-index: 3;
+  box-sizing: border-box;
+  border-left: 2px solid var(--signal);
+  border-right: 2px solid var(--signal);
+  /* Ein Schleier aus der Mitte zwischen Schrift und Karte, nicht `--signal` und nicht die Schriftfarbe. Ein
+     mittleres Grau zieht jede Fläche zur Mitte: Dunkles wird heller, Helles dunkler. */
+  --zeitbereich-schleier: color-mix(in srgb, var(--schrift) 50%, var(--karte));
+  background: color-mix(in srgb, var(--zeitbereich-schleier) 28%, transparent);
+  pointer-events: none;
+}
+
+.schnitt-zeitbereich-ursprung[hidden] {
+  display: none;
+}
+
+/* Im Zug gilt der Bereich noch nicht: gestrichelt und blasser, wie der Schleifenbogen im Zug. */
+.schnitt-zeitbereich-band:not([data-zieht=""]),
+.schnitt-zeitbereich-schleier:not([data-zieht=""]) {
+  border-left-style: dashed;
+  border-right-style: dashed;
+}
+
+.schnitt-zeitbereich-band:not([data-zieht=""]) {
+  background: color-mix(in srgb, var(--signal) 12%, transparent);
+}
+
+.schnitt-zeitbereich-schleier:not([data-zieht=""]) {
+  background: color-mix(in srgb, var(--zeitbereich-schleier) 16%, transparent);
+}
+
+/* Wird der Inhalt verschoben, sagt das Bild es mit einer Schraffur: Hier landet er. Woher er kommt, bleibt als
+   blasser Schleier ohne Kanten stehen (`.schnitt-zeitbereich-ursprung`) — man sieht beides, bis man loslässt. */
+.schnitt-zeitbereich-schleier[data-zieht="schieben"] {
+  background:
+    repeating-linear-gradient(135deg, color-mix(in srgb, var(--signal) 40%, transparent) 0 2px, transparent 2px 10px),
+    color-mix(in srgb, var(--zeitbereich-schleier) 12%, transparent);
+}
+
+.schnitt-zeitbereich-ursprung {
+  border-left: 1px dashed var(--signal);
+  border-right: 1px dashed var(--signal);
+  background: color-mix(in srgb, var(--zeitbereich-schleier) 22%, transparent);
+}
+
+/* Der Zettel waehrend des Zugs: Takt.Zaehlzeit, Sekunde, Samplenummer.
+ *
+ * `position: fixed`, damit ihn kein Rollcontainer abschneidet - dieselbe
+ * Begruendung wie beim Ziehgeist (`.schnitt-geist`). */
+.schnitt-marke-zug {
+  position: fixed;
+  z-index: 40;
+  padding: 2px var(--s2);
+  border: 1px solid var(--signal);
+  border-radius: var(--radius-s);
+  background: var(--grund);
+  color: var(--schrift);
+  font-size: var(--t-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/*
+ * Die Stelle der Marke in der Kopfleiste.
+ *
+ * Sie steht vor der Standzeile und nicht darin.
+ */
+.schnitt-markenstand,
+.schnitt-marke-feld {
+  flex: 0 0 auto;
+  margin-left: 0;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--t-s);
+}
+
+.schnitt-markenstand {
+  /* 32 px wie jeder Kopfknopf. */
+  box-sizing: border-box;
+  height: 26px;
+  padding: 0 var(--s2);
+  line-height: 26px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--display);
+  /* `--text` und nicht `--signal`. Der Rahmen traegt die Zugehoerigkeit zum
+     blauen Strich, die Schrift traegt die Lesbarkeit. */
+  color: var(--wf-schrift);
+  cursor: text;
+  /* Das Einzige in der Kopfleiste, das nachgeben darf. Reicht die Leiste nicht, wird
+     die Stelle der Marke gekürzt — der volle Text steht im `title` und im `aria-label`. */
+  flex: 0 1 auto;
+  min-width: 8ch;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  box-shadow: 0 0 0 1px var(--fuge);
+}
+
+.schnitt-markenstand:hover {
+  background: var(--display);
+  color: var(--display-live);
+}
+
+/* Steht die Marke da, wo nicht geteilt werden kann, sagt es der Rahmen -
+   und der `title` sagt warum. Ein Strich, der still auf eine unmoegliche
+   Stelle zeigt, hilft niemandem. */
+.schnitt-markenstand[data-geht="false"] {
+  border-color: var(--live);
+  box-shadow: 0 0 0 1px var(--live);
+}
+
+.schnitt-marke-feld {
+  width: 11ch;
+  padding: 2px var(--s2);
+}
+
+/* Ein Symbol und ein Satz. Das Bild steht links, der Satz daneben; beides in der gedämpften Schrift der Seite — es ist eine
+   Auskunft, kein Alarm. */
+.schnitt-leer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  /* In der Zeile von „+ Spur“ (32 px) statt darunter: So nimmt der Satz den Spuren keine Höhe, und wenn er mit dem ersten
+     Clip geht, springt keine Zeile. */
+  position: relative;
+  min-height: 32px;
+  margin: -32px var(--s3) 0 var(--kopf-breite);
+  pointer-events: none;
+  padding: 0 var(--s4);
+  border: 0;
+  border-radius: var(--radius);
+  /* Der Satz bricht nicht um (ein Satz, eine Zeile); in einem schmalen Fenster kürzt ihn die Ellipse. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--gedaempft);
+  font: 500 12px/1.3 var(--schrift-platte);
+}
+
+.schnitt-leer[hidden] {
+  display: none;
+}
+
+/* Was nach dem Rendern mit dem Ergebnis geschehen kann.
+
+   Versteckt wird über `hidden` und eine eigene Regel. */
+.schnitt-danach {
+  display: flex;
+  gap: var(--s1);
+  /* `flex: none`, wie an jeder anderen Knopfgruppe dieser Leiste. Nachgeben darf
+     stattdessen die Stelle der Marke (`.schnitt-markenstand`), die ihre Ellipse und
+     ihren `title` hat. */
+  flex: none;
+}
+
+.schnitt-danach[hidden] {
+  display: none;
+}
+
+.schnitt-datei {
+  display: flex;
+  gap: var(--s1);
+}
+
+/* Das Dateifeld ist da, aber nicht zu sehen.
+
+   Nicht `display: none`: Ein Feld ohne Kasten lässt sich in manchen Browsern
+   nicht über `click()` öffnen, und dann tut der Knopf daneben wortlos nichts. */
+.schnitt-datei-feld {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Das Projekttempo in der Kopfleiste ───────────────────────────────────
+   Ein Anzeigefeld: die Zahl gross in der Bernsteinfarbe des Displays, daneben klein „BPM“. Die Anzeige bleibt dunkel, auch
+   im hellen Thema (`--display`): ein Gerät mit heller Frontplatte hat trotzdem ein dunkles Display. */
+.schnitt-tempo {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  height: 26px;
+  padding: 0 8px;
+  background: var(--display);
+  border: 0;
+  border-radius: 2px;
+  color: var(--wf-gedaempft);
+  white-space: nowrap;
+  margin-left: 2px;
+  box-shadow: 0 0 0 1px var(--fuge);
+}
+
+.schnitt-tempo:focus-within {
+  border-color: var(--signal);
+}
+
+.schnitt-tempo-wort {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.schnitt-tempo-einheit {
+  font-size: 10.5px;
+}
+
+/* `input.feld` mit zwei Klassen und nicht `.schnitt-tempo input`. `index.css` setzt `input[type="number"]` auf `width:
+   100%` und `min-height: 32px` (Spezifität 0,1,1). */
+.schnitt-tempo input.feld {
+  width: 4.2ch;
+  flex: 0 0 auto;
+  min-height: 0;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--display-signal);
+  font: 500 15px var(--schrift-platte);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  appearance: textfield;
+}
+
+.schnitt-tempo input.feld::-webkit-outer-spin-button,
+.schnitt-tempo input.feld::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+/*
+ * ── Die Masterleiste — der Summenzug
+ *
+ * Ein Raster aus vier Spalten, und die erste ist genau `--kopf-breite`:
+ *
+ * Der Summenzug steht in einer eigenen Schlusszeile des Arbeitsplatzes.
+ */
+.schnitt-master {
+  position: relative;
+  flex: 0 0 auto;
+  margin-inline: 0;
+  z-index: 6;
+  display: grid;
+  /* Spalte 3 bleibt leer — die Reserve fuers Live-Meter. Ihre Begruendung steht
+     oben bei `--meter-reserve`. */
+  grid-template-columns: var(--kopf-breite) minmax(120px, 420px) var(--meter-reserve) 1fr;
+  /* Kein `gap`. Mit einer Luecke von 12 px links und rechts waere aus der
+     12-px-Reserve ein 36 px breites Loch geworden. */
+  gap: 0;
+  align-items: center;
+  min-height: 32px;
+  background: var(--platte);
+  /* `--rand-stark` und nicht `--rand`: Diese Linie trennt nicht zwei
+     Zeilen derselben Sache, sondern die Spuren von der Summe. */
+  border-top: 1px solid var(--fuge);
+  padding-inline: var(--s3);
+  box-shadow: inset 0 1px 0 var(--fuge-licht);
+}
+
+/* Spalte 1. Das Polster von 6 px ist dasselbe wie im Spurkopf — damit
+   steht das Wort Master auf derselben Senkrechten wie dort der
+   Farbbalken. */
+.schnitt-master-name {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 0 6px;
+  min-width: 0;
+}
+
+/* Dieselben drei Regeln wie bei der Dezibelzahl am Spurkopf, aus
+   denselben Gruenden: `--zahl` und `tabular-nums`, damit die Ziffern beim
+   Ziehen nicht wandern, und `--schrift` statt `--gedaempft`, weil ein
+   abgelesener Wert kein Beiwerk ist, sondern das, wonach man schaut. */
+.schnitt-master-db {
+  margin-left: auto;
+  font-family: var(--zahl);
+  font-size: var(--t-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--schrift);
+  white-space: nowrap;
+}
+
+/* Spalte 2. `.schieber` bringt Bahn, Kappe und Fokusring aus dem Haus mit,
+   `.schieber-rast` die Kerbe auf 0 dB — dieselbe Skala und dieselbe Marke wie an
+   jedem Spurfader. */
+.schnitt-master-fader {
+  grid-column: 2;
+  align-self: center;
+}
+
+/* Spalte 4 — ausdruecklich, nicht automatisch. Siehe oben. */
+.schnitt-master-rest {
+  grid-column: 4;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  /* Kein `min-width: 0` hier. Die Spalte 4 ist `1fr`, und ihre Mindestbreite ist die ihres Inhalts. */
+  padding: 0 var(--s3);
+}
+
+/* Der Loescher fuer jedes Solo.
+
+   Er ist kein Dauerbedienelement, sondern ein Ausweg, und der darf auffallen. */
+/* Solo zurücknehmen in der Farbe von Solo an der Spur: `--live` mit `--auf-signal`, das Bild `x` und das Wort „Solo“ ohne
+   Versalien und Sperrung. */
+.schnitt-solo-aus {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 var(--s3);
+  border: 1px solid var(--live);
+  border-radius: var(--radius-s);
+  background: var(--live);
+  color: var(--auf-signal);
+  font: inherit;
+  font-size: var(--t-xs);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.schnitt-solo-aus:hover {
+  background: var(--griff-lauf-hoch) border-box;
+}
+
+/* Versteckt wird ueber `hidden` und eine eigene Regel. `[hidden]` ist nur
+   `display: none` mit der schwaechsten Spezifitaet. */
+.schnitt-solo-aus[hidden] {
+  display: none;
+}
+
+/* Taktweite und Lineal-Format rechts in der Summenzeile: zwei kleine Segmentleisten, 22 px hoch. `margin-left: auto`
+   schiebt sie ans rechte Ende; links davon stehen die Blenden des gewählten Clips und der SOLO-Knopf. */
+.schnitt-master-ansicht {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--s2);
+  margin-left: auto;
+}
+
+.schnitt-master-ansicht .ansicht {
+  margin-left: 0;
+  height: 22px;
+  border-radius: 3px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.schnitt-master-ansicht .ansicht-knopf {
+  min-height: 0;
+  height: 20px;
+  padding: 0 9px;
+  font-size: 10.5px;
+  font-weight: 500;
+  font-family: var(--schrift-platte);
+}
+
+.schnitt-master-ansicht .ansicht-knopf[aria-pressed="true"] {
+  border-radius: 3px;
+  background: var(--taste-an);
+  box-shadow: none;
+  color: var(--taste-schrift);
+}
+
+/* Im hellen Thema ist der Grund #eef1f5; dieselbe Fuellung waere dort
+   4,7:1 dunkel und damit ein schwarzer Balken. Gemessen: 3,55:1 gegen den
+   Grund, dunkler Text darauf 4,52:1. */
+:root[data-thema="hell"] .schnitt-seite {
+  --clip: var(--gedaempft);
+
+  /* Dieselben acht Plätze, eigene Werte: Im hellen Thema liegen Streifen und Titelleiste auf Weiss und `--grund` (#eef1f5).
+     Die Farben sind so weit abgedunkelt (Leuchtdichte 0,215), dass die dunkle Titelschrift 4,75:1 bis 4,83:1 trägt (WCAG
+     1.4.3, gemessen alle acht) und der Streifen auf der weissen Karte 3,9:1 bis 4,0:1 (WCAG 1.4.11). */
+  --spur-farbe-0: var(--stimme-kick);
+  --spur-farbe-1: var(--stimme-snare);
+  --spur-farbe-2: var(--stimme-hihat);
+  --spur-farbe-3: var(--stimme-bass);
+  --spur-farbe-4: var(--stimme-frei1);
+  --spur-farbe-5: var(--stimme-frei2);
+  --spur-farbe-6: var(--stimme-frei3);
+  --spur-farbe-7: var(--stimme-frei4);
+  --clip-titel-schrift: var(--wf-schrift);
+
+  /* Der Körper ist in beiden Themen derselbe neutrale Schirm: Die Welle darauf hat dieselben Farben. */
+  --spur-koerper-0: var(--clip-koerper);
+  --spur-koerper-1: var(--clip-koerper);
+  --spur-koerper-2: var(--clip-koerper);
+  --spur-koerper-3: var(--clip-koerper);
+  --spur-koerper-4: var(--clip-koerper);
+  --spur-koerper-5: var(--clip-koerper);
+  --spur-koerper-6: var(--clip-koerper);
+  --spur-koerper-7: var(--clip-koerper);
+  --clip-koerper: #252523;
+
+  /* Das Raster: dunkle Linien statt heller, auf hellem Grund. */
+  --gruppe-linie: rgb(16 22 30 / 0.16);
+  --takt-linie: rgb(16 22 30 / 0.09);
+  --schlag-linie-an: rgb(16 22 30 / 0.05);
+  --schlag-fest-an: rgb(16 22 30 / 0.07);
+  --bahn-streifen: rgb(16 22 30 / 0.035);
+  --spur-trenner: rgb(16 22 30 / 0.10);
+
+  /* Der Ring um den gewählten Clip: innen weiss auf dem dunklen Körper, aussen die Signalfarbe (#0757ba) auf der hellen Bahn. */
+  --auswahl-halo: rgb(40 36 28 / 0.5);
+
+  /* Derselbe Saum, dieselbe Rechnung wie im dunklen Thema. */
+  --auswahl-saum: var(--display);
+}
+
+/* ── Der Abspielkopf
+   Eine Linie über alle Spuren und eine Marke im Lineal, beide aus
+   `status.schnitt.takt` gestellt. Die Linie hängt in `.schnitt-spuren`, nicht in der
+   Fläche: Sie soll mit den Spuren rollen und hinter dem klebenden Spurkopf
+   verschwinden; sie beginnt erst hinter `--kopf-breite`. */
+:root {
+  --kopf-farbe: var(--display-live);
+}
+
+.schnitt-spuren {
+  position: relative;
+}
+
+/* Kern und Saum, dieselbe Lösung wie beim Blendengriff.
+
+   `--kopf-farbe` (#ff3d3d) trägt gegen den dunklen Grund der Bahn, aber nicht gegen eine Kachel: gemessen 1,58:1 dunkel, 1,15:1 hell gegen
+   die Füllung, statt der 3,0:1 aus WCAG 1.4.11. */
+.schnitt-kopf-linie {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  margin-left: 0;
+  background: var(--kopf-farbe);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.55);
+  pointer-events: none;
+  /* 4: ueber den Kacheln (isolation: isolate, Rang auto), ueber dem Zug (3),
+     gleichauf mit dem Blendengriff (4) und im DOM dahinter - und unter den klebenden
+     Spurkoepfen (5): Beim waagerechten Rollen wandert die Linie unter den Kopf, und
+     dort muss sie verschwinden, nicht darueberziehen. */
+  z-index: 4;
+}
+
+.schnitt-kopf-marke {
+  position: absolute;
+  top: 0;
+  width: 0;
+  height: 0;
+  margin-left: -6px;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 9px solid var(--kopf-farbe);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Ein Klick ins Lineal setzt den Kopf — der Zeiger sagt es. */
+.schnitt-lineal {
+  cursor: pointer;
+}
+
+/* ── Die Kopfleiste: 40 px, dieselbe wie im Pult
+   Links das Zeichen und die drei Orte, daneben der Abspielkopf mit Uhr und Tempo, rechts Projekt und Export. Der Transport
+   sind eckige Tasten wie am Deck: Abspielen breiter, im Lauf bernstein mit einer Linie darunter. */
+.topleiste .ansicht,
+.schnitt-transport {
+  flex: none;
+}
+
+.schnitt-seite .topleiste {
+  flex: none;
+}
+
+.schnitt-seite .topleiste .schnitt-transport {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 14px;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  background: none;
+  box-shadow: none;
+  /* Die Gruppe darf nachgeben, und zwar durch die Uhr: `schnitt.js` schreibt in Wartezuständen einen ganzen Satz in sie. */
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.schnitt-seite .topleiste .schnitt-transport > .ansicht-knopf {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 26px;
+  min-width: 28px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--taste);
+  box-shadow: 0 0 0 1px var(--fuge);
+  color: var(--schrift);
+}
+
+.schnitt-seite .topleiste .schnitt-transport > .ansicht-knopf:hover {
+  background: var(--taste-hell);
+}
+
+.schnitt-seite .topleiste .schnitt-transport > .ansicht-knopf:focus-visible {
+  outline: var(--fokus);
+  outline-offset: 2px;
+}
+
+.schnitt-seite .topleiste .schnitt-transport > #schnitt-play {
+  width: 46px;
+}
+
+.schnitt-seite .topleiste .schnitt-transport > #schnitt-play[aria-pressed="true"] {
+  color: var(--live);
+  box-shadow: 0 0 0 1px var(--fuge), inset 0 -2px 0 var(--live);
+}
+
+/* Das Bild des Abspielen-Knopfs: zwei Symbole im HTML, `aria-pressed` wählt. `schnitt.js` schreibt keinen Text. */
+.schnitt-play-bild {
+  display: inline-flex;
+}
+
+.schnitt-play-bild-pause,
+#schnitt-play[aria-pressed="true"] .schnitt-play-bild-spiel {
+  display: none;
+}
+
+#schnitt-play[aria-pressed="true"] .schnitt-play-bild-pause {
+  display: inline-flex;
+}
+
+/* Die Schleife, wenn sie an ist: gewählt, also die Linie in Knochen. */
+.schnitt-seite .topleiste .schnitt-transport > [data-band="schleife"][aria-pressed="true"] {
+  background: var(--taste-hell);
+  box-shadow: 0 0 0 1px var(--fuge), inset 0 -2px 0 var(--signal);
+  color: var(--schrift);
+}
+
+/* Die Uhr ist ein Display. Immer da, damit die Leiste nicht springt, wenn der erste Kopf steht. */
+.schnitt-seite .topleiste .schnitt-zeit {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 116px;
+  max-width: 360px;
+  height: 26px;
+  margin-left: 8px;
+  padding: 0 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--display);
+  border: 0;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--fuge);
+  color: var(--display-signal);
+  font: 500 15px/26px var(--schrift-platte);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.schnitt-zeit:empty::before {
+  content: "– · –:––";
+  color: var(--wf-gedaempft);
+  font-weight: 400;
+}
+
+/* Und schmaler als 1440 px bricht sie um.
+
+   Bei 1280 px belegt sie 1369 px. */
+/* Unter 1280 px liegt das Polster der Leiste bei `--s2` statt `--s5`. Ab 1280 px
+   ändert sich kein Pixel. */
+@media (max-width: 1279px) {
+  .schnitt-seite .topleiste {
+    padding-inline: var(--s2);
+    padding-block: var(--s1);
+    flex-wrap: wrap;
+    height: auto;
+    min-height: var(--kopf-hoehe);
+  }
+}
+
+/* Unter 1280 px ist der Umbruch noetig. */
+
+/* Der Abspielen-Knopf trägt im Lauf das Pausenzeichen auf seiner Markenfläche (siehe `.schnitt-play-bild`); die Farbe des
+   Kopfes (`--kopf-farbe`) steht nur an der Linie in der Fläche. */
+
+/* ── Die Uebersichtsleiste
+   Ein Canvas, das oben und links klebt: `top: 0` haelt es beim senkrechten Rollen, `left: 0` beim waagerechten - als Blockkind der Flaeche ist
+   es so breit wie das Fenster, nicht wie die Bahn. Das Lineal rueckt darunter (`top: var(--uebersicht-hoehe)`). z-index 9: ueber dem Lineal
+   (2) und ueber allem, was darunter durchrollt (Koepfe 5, Summenleiste 6). */
+:root {
+  --uebersicht-hoehe: 28px;
+}
+
+/* Das Kleben sitzt an der Leiste, nicht am Canvas. */
+.schnitt-uebersicht {
+  display: block;
+  width: 100%;
+  height: var(--uebersicht-hoehe);
+  background: var(--display);
+  border-bottom: 1px solid var(--fuge);
+  cursor: pointer;
+}
+
+/* ── Die Detailwelle in der Kachel
+   Ein Canvas unter dem Blenden-SVG: Huelle (min/max) durchscheinend, der
+   RMS-Kern heller - so liest man Anschlaege und Dichte. Die Farben stehen
+   als Variablen, weil `zeichneDetail` sie zur Zeichenzeit liest. */
+:root {
+  /* Die Bandfarben kommen aus `index.css` — auf dem dunklen, farblosen Körper liest sich dieselbe Welle wie auf dem Deck.
+     Die Welle ist weiss und ruhig: Hülle 0,55, Kern 0,9 — dieselben Zahlen, die `schnitt-welle.js` für die farbige Welle
+     verwendet. */
+  /* Die drei Bandfarben der Clips: `bandFarbe` teilt durch die größte Komponente, ein sattes Blau wird dabei grell.
+     Entsättigt bleiben Bass, Mitten und Höhen zu unterscheiden und liegen ruhig auf dem Schirm. */
+  --wf-tief: #6482b8;
+  --wf-mitte: #c4965c;
+  --wf-hoch: #e2ddd0;
+  --welle-detail: rgb(216 210 195 / 0.5);
+  --welle-detail-kern: rgb(236 232 221 / 0.95);
+}
+
+.schnitt-welle-detail {
+  position: absolute;
+  inset: var(--clip-titel-hoehe) 0 0 0;
+  width: 100%;
+  height: calc(100% - var(--clip-titel-hoehe));
+  /* Ruhiger als die Zahlen der Hülle: Eine laute Quelle füllt den Körper bis an den Rand, und weiss mit 0,9 Kern ist
+     dann ein heller Block mit kleinen dunklen Lücken. Mit 0,72 darüber scheint der Körper durch (7,5:1 auf Blau bleiben es
+     auch so), und die Form liest sich als Form. */
+  opacity: 0.88;
+  pointer-events: none;
+}
+
+/* ── Die Beatgrid-Striche des Clips
+   Ein eigenes Canvas ueber dem der Welle, im selben Rechteck. Dunkel und
+   nicht hell: Die Farbwelle darunter ist fast weiss, ein weisser Strich
+   verschwaende darauf - dieselbe Messung, die schon die Pegellinie und die
+   Ueberblendkurven einen dunklen Saum tragen laesst. */
+:root {
+  /* Leiser: Auf der ruhigen Welle sind sie ein Raster, kein Strichcode. */
+  --clip-grid-schlag: rgb(0 0 0 / 0.16);
+  --clip-grid-takt: rgb(0 0 0 / 0.42);
+}
+
+/* ── Die Onset-Ticks am oberen Kachelrand
+   Kurze Striche oben, Hoehe nach der Staerke des Anschlags, gezeichnet auf
+   dasselbe Canvas wie die Welle (`zeichneTicks` in `schnitt-welle.js`).
+
+   Kern und Saum, wie bei den Blendengriffen. */
+:root {
+  /* Die Striche liegen auf dem Canvas der Welle, und das trägt 0,72 Deckkraft. Der Kern trägt gegen den dunklen
+     Körper und der Saum gegen die helle Welle; leise bleiben sie, weil sie kurz sind, nicht weil sie fehlen. */
+  --wf-onset: rgb(236 232 221 / 0.9);
+}
+
+.schnitt-grid {
+  position: absolute;
+  inset: var(--clip-titel-hoehe) 0 0 0;
+  width: 100%;
+  height: calc(100% - var(--clip-titel-hoehe));
+  pointer-events: none;
+}
+
+/* Pegelmarken in der Clipwelle: Übersteuerung über 0 dBFS nach dem Clippegel, auf Wunsch ein dB-Gitter. Im selben
+   Rechteck wie die Detailwelle, aber volle Deckkraft — die Welle trägt 0,72, und eine Warnung, die durchscheint, ist
+   keine. */
+:root {
+  --clip-ueber: var(--display-schlecht);
+  --clip-pegelgitter: rgb(0 0 0 / 0.42);
+  --clip-pegelgitter-null: rgb(255 59 48 / 0.85);
+}
+
+.schnitt-pegelmarke {
+  position: absolute;
+  inset: var(--clip-titel-hoehe) 0 0 0;
+  width: 100%;
+  height: calc(100% - var(--clip-titel-hoehe));
+  pointer-events: none;
+}
+
+/* ── Der Ankerknopf am Clip
+   Anzeige und Schalter: Das Zeichen sagt, dass die Eins dieses Clips rastet, der
+   Klick schaltet es ab. Er sitzt unten links - oben rechts liegt die Ausblende,
+   oben links die Beschriftung, unten rechts der Kuerzungsgriff. */
+.schnitt-clip-anker {
+  position: absolute;
+  left: 2px;
+  bottom: 2px;
+  min-width: 20px;
+  height: 16px;
+  padding: 0 3px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6875rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  /* Kern und Saum — dieselbe Lösung wie beim Blendengriff, und aus demselben Grund.
+
+     Die Kante trägt 3,77:1 gegen die Karte — nur liegt der Knopf nicht auf der
+     Karte, sondern auf einer der acht Spurfarben. */
+  /* Der Knopf liegt auf dem dunklen Körper (und der hellen Welle darin): der schwarze Saum trägt gegen die Welle, ein heller Ring
+     (`--wf-schrift`, 6:1 und mehr gegen jeden Körper) gegen den Körper. */
+  border: 1px solid var(--display);
+  box-shadow: inset 0 0 0 1px var(--wf-schrift);
+  border-radius: var(--radius-s);
+  background: rgb(0 0 0 / 0.82);
+  /* `--wf-schrift` und nicht `--schrift`: Die Platte ist in beiden Themen dunkel (45
+     % Schwarz auf der Clipfuellung), also braucht das Zeichen eine Farbe, die mit
+     dem Thema nicht kippt - dieselbe Ueberlegung wie bei `.schnitt-geist` daruber. */
+  color: var(--wf-schrift);
+  cursor: pointer;
+}
+
+/* Aus heisst blass und ohne Rahmenfarbe - nicht unsichtbar: Wer ihn
+   abgeschaltet hat, muss ihn wiederfinden. */
+/* Aus heisst blass und ohne Kernfarbe - nicht unsichtbar: Wer ihn
+   abgeschaltet hat, muss ihn wiederfinden.
+
+   Der Saum bleibt schwarz und die Deckkraft steigt von 0,45 auf 0,7. */
+.schnitt-clip-anker[data-an="false"] {
+  opacity: 0.7;
+  box-shadow: inset 0 0 0 1px var(--rand);
+}
+
+/* Der Warp-Knopf sitzt rechts neben dem Ankerknopf und teilt sich dessen Klasse -
+   eine Gestalt, ein Stil, ein Ort. 26 px sind die 20 px Mindestbreite des Nachbarn
+   plus 2 px Rand und 4 px Luft. */
+.schnitt-clip-warp {
+  left: 26px;
+}
+
+/* An, tut aber nichts: Der Knopf traegt dann "<->!" und wird blass wie ein
+   abgeschalteter - der Grund steht in seinem Titel. Blass und nicht rot: Es ist
+   kein Fehler, sondern eine Grenze, und die Kachel ist kein Ort fuer Alarmfarben. */
+.schnitt-clip-warp[data-an="true"][data-wirkt="false"] {
+  opacity: 0.7;
+  box-shadow: inset 0 0 0 1px var(--rand);
+}
+
+/* ── Das Projekt in der Kopfleiste und seine Karte
+
+   Ein Kasten, ein Knopf, und er trägt den Namen — ein Namensfeld daneben wäre ein Element mehr in einer Leiste, die
+   eine Zeile hoch bleiben soll. Daneben, solange es etwas zu sagen gibt, der Stand der Sicherung. */
+.schnitt-projekt {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  flex: none;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  box-shadow: none;
+}
+
+.schnitt-projekt #schnitt-projekt-knopf {
+  width: auto;
+  min-height: 0;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--schrift);
+  font-weight: 500;
+  max-width: 18ch;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border-radius: 3px;
+  font-size: 12px;
+}
+
+/* Der Pfeil zeigt, dass der Knopf eine Karte öffnet. */
+.schnitt-projekt #schnitt-projekt-knopf::after {
+  content: "";
+  display: inline-block;
+  margin-left: 8px;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid var(--gedaempft);
+  vertical-align: middle;
+}
+
+/* Der Sicherungsstand. Klein und ruhig: Er ist eine Beruhigung, keine Meldung. */
+.schnitt-projekt-stand {
+  font-size: var(--t-xs);
+  color: var(--gut);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.schnitt-projekt-stand::before {
+  content: "●";
+  margin-right: 4px;
+  font-size: 0.8em;
+}
+
+.schnitt-projekt-stand:empty {
+  display: none;
+}
+
+/* Ungesichert ist kein Fehler, aber es soll auffallen. Dieselbe Warnfarbe wie überall im Haus, keine eigene. */
+.schnitt-projekt-stand[data-ungesichert="true"] {
+  color: var(--live);
+}
+
+/* Was neben der gesicherten Fläche noch offen ist: dieselbe Schrift wie der Stand, dieselbe Warnfarbe wie „ungesichert“
+   — und ein Punkt auf halber Höhe davor statt eines zweiten Kreises, damit es als Zusatz zum Stand liest, nicht als
+   zweiter Stand. `:empty` nimmt es ganz weg, solange nichts offen ist. */
+.schnitt-projekt-offen {
+  font-size: var(--t-xs);
+  color: var(--live);
+  white-space: nowrap;
+}
+
+.schnitt-projekt-offen::before {
+  content: "·";
+  margin-right: 4px;
+}
+
+.schnitt-projekt-offen:empty {
+  display: none;
+}
+
+/* Exportieren — neutral wie `.knopf`. Farben, Rand und Überfahren kommen aus `.knopf`; hier stehen nur Maß und Bild
+   (`export` vor dem Wort, `data-sym`). */
+.schnitt-haupt-knopf {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  height: 26px;
+  min-height: 0;
+  padding: 0 10px;
+  font-weight: 500;
+  font-size: 12px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--taste);
+  box-shadow: 0 0 0 1px var(--fuge);
+}
+
+/* ── Die Karte ─────────────────────────────────────────────────────────── */
+
+.schnitt-projekt-fehlen {
+  margin: var(--s2) 0 0;
+  color: var(--schlecht);
+  font-size: var(--t-s);
+}
+
+.schnitt-projekt-fehlen:empty {
+  display: none;
+}
+
+/* Die Liste. Ein Raster aus vier Bahnen: Name, Zeit, Öffnen, Löschen — damit die
+   Knöpfe zweier Zeilen untereinander fluchten. */
+.schnitt-projekt-liste {
+  list-style: none;
+  margin: var(--s3) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  gap: var(--s1) var(--s3);
+  align-items: center;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+.schnitt-projekt-zeile {
+  display: contents;
+}
+
+.schnitt-projekt-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.schnitt-projekt-zeile[data-offen="true"] .schnitt-projekt-name {
+  font-weight: 600;
+  color: var(--signal);
+}
+
+.schnitt-projekt-zeit {
+  color: var(--gedaempft);
+  font-size: var(--t-s);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Der zweite Klick fragt. Solange er aussteht, sieht der Knopf anders aus. */
+.schnitt-projekt-weg[data-warnt="true"] {
+  color: var(--schlecht);
+  border-color: var(--schlecht);
+}
+
+/* Gelöscht, mit dem Weg zurück. Ein Knopf ist sonst so breit wie sein Kasten. */
+.schnitt-projekt-geloescht p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin: var(--s2) 0 0;
+  font-size: var(--t-s);
+}
+
+.schnitt-projekt-geloescht .knopf {
+  width: auto;
+  flex: 0 0 auto;
+}
+
+/* Der ganze Papierkorb kann lang sein; die Karte bleibt im Fenster. */
+.schnitt-projekt-geloescht[data-alle="true"] {
+  max-height: 24vh;
+  padding-right: var(--s1);
+  overflow-y: auto;
+}
+
+.schnitt-projekt-neu {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin-top: var(--s4);
+}
+
+.schnitt-projekt-neu .feld {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Export und Import stehen abgesetzt: Sie tun etwas anderes als alles
+   darüber — sie fassen eine Datei an, nicht die Ablage der Engine. */
+.schnitt-datei {
+  align-items: center;
+  margin-top: var(--s4);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--rand);
+}
+
+/* ── Ein Clip, dessen Quelle die Engine nicht lesen kann ──────────────────
+
+   Rote Schraffur statt einer Farbfläche: Die Kachel behält ihre Spurfarbe
+   und ihre Welle, sie bekommt nur ein Muster darüber. Eine eingefärbte
+   Kachel sähe aus wie eine andere Spur, und der Clip bleibt ja liegen —
+   vielleicht ist nur ein Laufwerk nicht eingehängt. */
+.schnitt-clip-fehlt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 1px solid var(--schlecht);
+  border-radius: inherit;
+  background: repeating-linear-gradient(
+    45deg,
+    color-mix(in srgb, var(--schlecht) 34%, transparent) 0 6px,
+    transparent 6px 12px
+  );
+}
+
+/*
+ * ── Die Werkzeuge
+ *
+ * Rastenleiste, Marken im Lineal, Auswahlrahmen, Hoehengriff, Slip.
+ * Alle Farben aus den Tokens von `index.css` - eine zweite Sammlung fuer
+ * dasselbe Aussehen waere eine zweite Wahrheit darueber.
+ */
+
+/* Die Schalterleiste fuer die Magnete. Sie steht in der Bibliothekssaeule, weil
+   die Kopfleiste bei 1600 px voll ist; die Begruendung steht bei
+   `baueRastenleiste` in `schnitt-werkzeuge.js`. */
+.schnitt-rasten {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1);
+  margin-top: var(--s2);
+}
+
+.schnitt-rasten-name {
+  flex: 0 0 100%;
+  font-size: var(--t-xs);
+  color: var(--gedaempft);
+}
+
+/* Derselbe Zustands-Griff wie bei `.ansicht-knopf`: „an" ist gefuellt und
+   hell, „aus" ist leer und gedaempft. Ein Zustand, den nur ein Farbton
+   traegt, ist fuer rund 8 % der Maenner keiner (WCAG 1.4.1). */
+.schnitt-rasten-knopf {
+  appearance: none;
+  border: 1px solid var(--rand-stark);
+  border-radius: 4px;
+  background: none;
+  color: var(--gedaempft);
+  font: inherit;
+  font-size: var(--t-xs);
+  font-weight: 600;
+  padding: 2px var(--s2);
+  min-height: 24px;
+  cursor: pointer;
+}
+
+.schnitt-rasten-knopf:hover {
+  color: var(--schrift);
+}
+
+.schnitt-rasten-knopf[aria-pressed="true"] {
+  background: var(--erhoben);
+  border-color: var(--signal);
+  color: var(--schrift);
+}
+
+/*
+ * ── Die Marken im Lineal ──────────────────────────────────────────────
+ *
+ * Ein Knopf mit einer Kante, kein Strich neben einem Wort. Der Strich
+ * ist die linke Kante des Knopfes; damit gibt es genau ein Element je
+ * Marke, und was man sieht, ist auch das, was man anklickt.
+ */
+.schnitt-marken-fahne {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  appearance: none;
+  margin: 0;
+  padding: 0 4px 0 5px;
+  max-width: 12ch;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border: 0;
+  border-left: 3px solid var(--signal);
+  background: var(--karte);
+  color: var(--schrift);
+  font: inherit;
+  font-size: var(--t-xs);
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.schnitt-marken-fahne:hover {
+  background: var(--erhoben);
+}
+
+/* Eine Marke ohne Namen ist ein Strich - kein leerer Kasten.
+
+   Die restlichen 7 px bleiben als Klickflaeche stehen - durchsichtig, damit die
+   Zahl darunter lesbar ist. */
+.schnitt-marken-fahne:empty {
+  background: none;
+  padding: 0;
+  width: 10px;
+}
+
+/* Das Feld zum Benennen sitzt genau dort, wo die Fahne steht - eine Sache,
+   ein Ort. Dieselbe Antwort wie beim Spurnamen: ein echtes Feld statt
+   eines fremden Dialogs. */
+.schnitt-marken-feld {
+  position: absolute;
+  top: 0;
+  z-index: 3;
+  width: 12ch;
+  height: 22px;
+  padding: 0 4px;
+  border: 1px solid var(--signal);
+  background: var(--karte);
+  color: var(--schrift);
+  font: inherit;
+  font-size: var(--t-xs);
+}
+
+/* ── Der Auswahlrahmen ─────────────────────────────────────────────────
+ *
+ * `pointer-events: none`, sonst faenge er die Zeigerereignisse ab, die ihn
+ * gerade aufspannen - dieselbe Falle wie bei `.schnitt-marke`.
+ *
+ * Gestrichelt und gefuellt: Die Fuellung sagt „hier ist etwas", der
+ * Strich sagt „das ist eine Auswahl und kein Clip". */
+.schnitt-rahmen {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  border: 1px dashed var(--signal);
+  background: color-mix(in srgb, var(--signal) 14%, transparent);
+}
+
+/*
+ * ── Der Griff fuer die Spurhoehe ──────────────────────────────────────
+ *
+ * An der Unterkante des Spurkopfs, sechs Pixel hoch. Er liegt absolut und
+ * bekommt damit kein Feld im Raster des Kopfes - die 168 px und die Zeilen
+ * bleiben, wie sie sind.
+ */
+.schnitt-hoehe-griff {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  cursor: ns-resize;
+  z-index: 2;
+}
+
+.schnitt-hoehe-griff:hover,
+.schnitt-hoehe-griff:focus-visible {
+  background: var(--signal);
+}
+
+/* ── Slip: der Inhalt wandert, die Kanten bleiben ──────────────────────
+ *
+ * Die Kachel ruehrt sich beim Slip nicht - genau das ist der Punkt, und
+ * genau deshalb braucht es ein Zeichen dafuer, dass ueberhaupt etwas
+ * geschieht. Ein Ring, kein Versatz: Ein Versatz waere die Luege, die der
+ * Slip gerade nicht ist. */
+.schnitt-clip[data-zieht="slip"] {
+  outline: 2px dashed var(--signal);
+  outline-offset: -2px;
+}
+
+/*
+ * ── Hell und Dunkel auf der Schnittseite
+ *
+ * Hier steht nur, wo der Schalter sitzt, und die eine Farbe, deren Kontrast sonst
+ * nicht reicht.
+ */
+
+/*
+ * Der Rahmen des Sichtfensters in der Uebersichtsleiste.
+ *
+ * Weiss waere dort auf beinahe Weiss nicht zu sehen.
+ */
+/*
+ * Zwei Farben statt einer.
+ *
+ * Ein Token, das mit dem Thema kippt, hilft hier nicht: Die Spurfarben kippen mit.
+ */
+:root {
+  --uebersicht-rahmen-saum: rgb(0 0 0 / 0.9);
+  --uebersicht-rahmen-kern: rgb(255 255 255 / 0.9);
+}
+
+/* Im hellen Thema dieselben zwei Farben. Sie liegen auf denselben
+ * Spurfarben, und die sind in beiden Themen Mitteltöne — ein Tausch
+ * brächte nichts und wäre eine zweite Regel für dieselbe Sache. */
+:root[data-thema="hell"] {
+  --uebersicht-rahmen-saum: rgb(0 0 0 / 0.9);
+  --uebersicht-rahmen-kern: rgb(255 255 255 / 0.9);
+}
+
+/* ── Die Exportkarte
+
+   Vier Fragen in zwei Gruppen, ein Balken, eine Liste. Sie liegt im
+   `kuerzel-schirm` wie die Projektkarte und erbt von dort Grund, Rahmen
+   und Schatten — was hier steht, ist nur ihr Innenleben. */
+
+.export-gruppe {
+  margin: var(--s4) 0 0;
+  padding: var(--s3);
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+}
+
+.export-gruppe legend {
+  padding: 0 var(--s2);
+  color: var(--gedaempft);
+  font-size: var(--t-s);
+}
+
+/* Eine Zeile mit Kästchen oder Knopf davor. `align-items: baseline` und
+   nicht `center`: Bei zweizeiligem Text rutschte das Kästchen sonst in die
+   Mitte des Absatzes statt neben seine erste Zeile. */
+.export-zeile {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+  padding: var(--s1) 0;
+  cursor: pointer;
+}
+
+.export-zeile input {
+  flex: 0 0 auto;
+  accent-color: var(--signal);
+}
+
+/* Der Nachsatz sagt, was die Wahl gerade bedeutet — „Takt 2 bis 4“,
+   „3 Marken“. Er ist leer, solange es nichts zu sagen gibt. */
+.export-nebensatz {
+  color: var(--gedaempft);
+  font-size: var(--t-s);
+}
+
+.export-nebensatz:empty {
+  display: none;
+}
+
+/* Der Klang-Satz: der Zusatz zu „Mastermix und Stems zugleich“ steht unter den beiden Wahlen, eingerückt auf die
+   Höhe ihres Textes (Kästchenbreite plus Lücke, wie `.export-unterzeile`). */
+.export-ziel-stems {
+  margin: var(--s1) 0 0 var(--s5);
+}
+
+/* Die Felder unter einer Auswahlzeile, eingerückt auf die Höhe des Textes
+   daneben (Kästchenbreite plus Lücke). */
+.export-unterzeile {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: var(--s1) 0 var(--s2) var(--s5);
+  color: var(--gedaempft);
+  font-size: var(--t-s);
+}
+
+/* Feste Breite, sonst frisst das Feld die Karte. `index.css` setzt
+   `input[type="number"] { width: 100% }` — Spezifität (0,1,1). */
+input.export-zahl {
+  width: 5.5rem;
+  flex: 0 0 auto;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dieselbe Regel trifft `select` — hier ist die Breite erwünscht, aber sie
+   muss schrumpfen dürfen, sonst schiebt der längste Markenname die Zeile
+   auf. */
+.export-unterzeile select.feld {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+}
+
+/* Nichts in dieser Karte schiebt sie waagerecht auf. Ein Dialog, der zur
+   Seite rollt, versteckt Bedienelemente hinter seiner eigenen Kante — und
+   `overflow-y: auto` an der Karte macht daraus von selbst ein `auto` auch
+   in der Waagerechten. */
+#schnitt-export-schirm .kuerzel-karte {
+  overflow-x: hidden;
+  /* Der klebende Fuss (siehe `.export-fuss` weiter unten) deckt den unteren Rand des Rollbereichs: Eine Zeile, die die Karte ins Bild holt
+     (`zeigeImBild` in `schnitt-export.js`: Lauf, Absage, Ergebnis), muss über ihm landen, nicht dahinter. Die Höhe misst die Karte selbst
+     (`--export-fuss`); die Zahl dahinter ist nur der Rückfall, bevor jemand sie gemessen hat. */
+  scroll-padding-bottom: var(--export-fuss, 80px);
+}
+
+/* Eine Zeile, deren Auswahlknopf nicht steht, wird blass statt zu
+   verschwinden: Wer sie sucht, findet sie an derselben Stelle wieder. */
+.export-unterzeile[data-ruht="true"] {
+  opacity: 0.45;
+}
+
+/* ── Das Ausgabeformat */
+
+/* Zugeklappt eine Zeile. */
+.export-format-klappe > summary {
+  margin: var(--s1) 0 0 var(--s5);
+  color: var(--gedaempft);
+  font-size: var(--t-s);
+  cursor: pointer;
+}
+
+/* Fünf Felder in einer Zeile, die umbricht statt die Karte zu
+   verbreitern: `#schnitt-export-schirm .kuerzel-karte` hat
+   `overflow-x: hidden`, und was hier zu breit wäre, wäre danach
+   unerreichbar. */
+.export-format-zeile {
+  flex-wrap: wrap;
+  row-gap: var(--s1);
+}
+
+.export-format-feld,
+.export-format-haken {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  white-space: nowrap;
+}
+
+/* Die Namensvorlage darf mitwachsen, aber nie über die Karte hinaus. */
+.export-format-zeile input[type="text"] {
+  flex: 1 1 12ch;
+  min-width: 10ch;
+  max-width: 100%;
+}
+
+/* Ein Dither-Haken ohne Reduktion tut nichts — und sieht auch so aus. */
+.export-format-haken input:disabled,
+.export-format-haken:has(input:disabled) {
+  opacity: var(--gesperrt);
+}
+
+/* ── Der Lauf ────────────────────────────────────────────────────────── */
+
+.export-lauf {
+  margin-top: var(--s4);
+}
+
+.export-balken {
+  height: 8px;
+  border-radius: var(--radius-s);
+  background: var(--mulde);
+  box-shadow: var(--versenkt);
+  border: 1px solid transparent;
+  overflow: hidden;
+}
+
+/* Breite statt `transform`. Ein `scaleX` auf einem 2-px-Rest sieht verzerrt
+   aus, und gemessen wird hier ohnehin die Breite. */
+.export-balken-fuellung {
+  height: 100%;
+  width: 0;
+  background: var(--signal);
+  transition: width 120ms linear;
+}
+
+.export-laufzeile {
+  margin: var(--s2) 0 0;
+  color: var(--gedaempft);
+  font-size: var(--t-s);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Das Ergebnis ────────────────────────────────────────────────────── */
+
+/* Drei Bahnen: Name, Dauer, Spitze — damit die Zahlen zweier Zeilen untereinander
+   fluchten. Mit `flex` je Zeile täten sie das nur bei gleich langen Namen. */
+.export-liste {
+  list-style: none;
+  margin: var(--s4) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--s1) var(--s3);
+  align-items: baseline;
+  max-height: 30vh;
+  overflow-y: auto;
+}
+
+.export-liste:empty {
+  display: none;
+}
+
+.export-zeile-datei {
+  display: contents;
+}
+
+.export-datei-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.export-datei-zahl {
+  color: var(--gedaempft);
+  font-size: var(--t-s);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Übersteuert: dieselbe Farbe wie die Aufnahme und die fehlende Quelle. */
+.export-datei-zahl[data-laut="true"] {
+  color: var(--schlecht);
+  font-weight: 600;
+}
+
+/* Der Kopfsatz des Ergebnisses — was die Engine gerendert hat — und die Kopie je Tondatei. Die Kopie steht in einer
+   eigenen Zeile unter ihrer Datei, über alle drei Spalten: Knopf und Satz, der Satz bricht um. */
+.export-ergebnis-kopf {
+  margin: var(--s3) 0 0;
+}
+.export-ergebnis-kopf:empty {
+  display: none;
+}
+.export-ergebnis-kopf[data-abweichung="true"] {
+  color: var(--schlecht);
+  font-weight: 600;
+}
+.export-kopie {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s3);
+  margin: 0 0 var(--s2);
+}
+.export-kopie-satz {
+  color: var(--gedaempft);
+  font-size: var(--t-s);
+  min-width: 0;
+}
+.export-kopie[data-phase="gespeichert"] .export-kopie-satz {
+  color: var(--gut, var(--text));
+}
+.export-kopie[data-phase="fehler"] .export-kopie-satz {
+  color: var(--schlecht);
+}
+
+.export-warnung {
+  margin: var(--s3) 0 0;
+  color: var(--schlecht);
+  font-size: var(--t-s);
+}
+
+.export-warnung:empty {
+  display: none;
+}
+
+/* Der Startknopf spannt die Karte, und das ist die Sprache des Hauses:
+   `.knopf` ist in `index.css` `width: 100%`, und wer schmal will, nimmt
+   `.knopf-schmal`. Hier ist er die einzige Haupthandlung der Karte — ein
+   rechtsbündiger Knopf neben viel Leere sähe aus wie einer von mehreren. */
+.export-fuss {
+  margin-top: var(--s4);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--rand);
+}
+
+/* Der Startknopf bleibt im Bild. Die Karte ist an ihrer Höhe (die Klappe unter „Format“ hält dort den Knopf in der Karte); die
+   Gruppe „Klang“ schöbe ihn sonst bei 1600×900 hinter die Kante. */
+#schnitt-export-schirm .export-fuss {
+  position: sticky;
+  bottom: calc(-1 * var(--s5));
+  z-index: 1;
+  margin: var(--s4) calc(-1 * var(--s5)) 0;
+  padding: var(--s3) var(--s5);
+  background: var(--karte);
+}
+
+/* „Schliessen" bleibt im Bild, wenn die Karte rollt. Nach einem Export rollt die Karte zum Ergebnis. */
+.kuerzel-schirm .kuerzel-karte > .kuerzel-kopf {
+  position: sticky;
+  top: calc(-1 * var(--s5));
+  z-index: 2;
+  margin: calc(-1 * var(--s5)) calc(-1 * var(--s5)) 0;
+  padding: var(--s5) var(--s5) 0;
+  background: var(--karte);
+}
+
+/* Zwei Knöpfe im Fuss, wenn der eigene Export läuft. Ohne das zweite Kind ändert sich nichts. */
+#schnitt-export-schirm .export-fuss {
+  display: flex;
+  gap: var(--s3);
+  align-items: stretch;
+}
+
+#schnitt-export-schirm .export-fuss .knopf {
+  flex: 1 1 auto;
+  width: auto;
+}
+
+#schnitt-export-schirm .export-fuss #schnitt-export-abbrechen {
+  flex: 0 1 auto;
+  white-space: nowrap;
+}
+
+#schnitt-export-abbrechen[hidden] {
+  display: none;
+}
+
+/* Der Knopf „Exportieren…“ in der Kopfleiste bleibt bedienbar, solange ein Export läuft (`setzeRendernKnopf`); er zeigt den Lauf als Punkt —
+   kein Pixel Layout, und der Name für den Vorleser sagt es. Dieselbe Bauart wie der Stand am Rückgängig-Knopf im Band. */
+#schnitt-rendern[data-laeuft="true"] {
+  position: relative;
+}
+
+#schnitt-rendern[data-laeuft="true"]::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--signal);
+}
+
+/* ── Was bei der Engine läuft und nicht von diesem Fenster kommt */
+
+.export-fremde {
+  margin-top: var(--s3);
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--signal);
+  border-radius: var(--radius-s);
+  background: var(--erhoben);
+}
+
+.export-fremde[hidden] {
+  display: none;
+}
+
+.export-fremde-titel {
+  margin: 0 0 var(--s1);
+  font-size: var(--t-s);
+  font-weight: 600;
+}
+
+.export-fremde-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s1);
+}
+
+.export-fremd {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.export-fremd-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--t-s);
+  font-variant-numeric: tabular-nums;
+}
+
+/* `.knopf` ist im Haus `width: 100%`; wer schmal will, nimmt `.knopf-schmal` — und hier darf der Knopf nie die Zeile verdrängen. */
+.export-fremd .knopf {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+/*
+ * ══ Die Werkzeugleiste
+ *
+ * Oben steht, was eingestellt ist. Hier steht, was man tut — in einer Zeile, 44 px hoch: Knöpfe von 32 px, mit je einem
+ * Bild aus `symbole.js`; die fünf Hauptbefehle (Teilen, Löschen, Kopieren, Einfügen, Doppeln) tragen ein Wort, ab genug
+ * Breite auch ihre Taste als Schild.
+ */
+.schnitt-band {
+  /* `flex: none` ist hier Pflicht: `.schnitt-seite` ist eine Flex-Spalte von genau einem Bild Höhe, und ein Kind mit
+     `flex-shrink: 1` wird darin zusammengedrückt. */
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1px;
+  min-height: 34px;
+  padding: 4px 10px;
+  background: var(--platte);
+  border-bottom: 0;
+
+  /* Über der Fläche, unter der Kopfleiste (70). Ein eigener Stacking-Context, damit der Fokusring nicht unter dem Lineal (2)
+     oder der Übersicht (9) landet. */
+  position: relative;
+  z-index: 5;
+  box-shadow: 0 1px 0 var(--fuge), 0 2px 0 var(--fuge-licht);
+  font-family: var(--schrift-platte);
+}
+
+/* Keine Gruppe schrumpft. */
+.schnitt-band-gruppe,
+.schnitt-band-blende {
+  flex: none;
+}
+
+/* Jedes Kind des Bandes ist genau einen Knopf hoch — sonst hinge die Höhe der Leiste an ihrem Inhalt. */
+.schnitt-band > * {
+  height: 26px;
+}
+
+/* Keine Gruppe bringt ihren eigenen Abstand mit. `.ansicht` trägt in `index.css` ein `margin-left: var(--s5)` — dort
+   richtig, wo zwei oder drei Segmentleisten in einer Kopfleiste stehen; hier stehen acht. */
+.schnitt-band > .ansicht {
+  margin-left: 0;
+}
+
+/* Eine Gruppe ist kein Rahmen, sondern eine Reihe: die Knöpfe tragen ihre Form selbst. Zwischen zwei Gruppen steht ein
+   feiner Strich. */
+.schnitt-band > .schnitt-band-gruppe {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  background: none;
+  box-shadow: none;
+}
+
+.schnitt-band > .schnitt-band-gruppe + .schnitt-band-gruppe {
+  margin-left: 6px;
+  padding-left: 8px;
+  border-left: 0;
+  box-shadow: inset 1px 0 0 var(--fuge), inset 2px 0 0 var(--fuge-licht);
+}
+
+/* Die Klappen und der Deckgriff stehen rechts: das Seltenere hinter dem Häufigen. */
+.schnitt-band > .schnitt-band-gruppe + .schnitt-band-klappe {
+  margin-left: auto;
+}
+
+/*
+ * ── „Mehr“: der Überlauf der Zeile
+ *
+ * Reicht eine Zeile nicht, wandern die letzten Gruppen von hinten in ein Fach hinter dem Knopf „Mehr“ (`ruesteUeberlauf` in
+ * `schnitt-band.js`), statt dass das Band umbricht und die Fläche darunter wegrutscht. Reicht der Platz, ist der Knopf nicht da
+ * (`hidden`) und nichts bewegt sich.
+ */
+.schnitt-band-mehr {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+.schnitt-band-mehr[hidden] {
+  display: none;
+}
+
+/* Wie eine Gruppe: Abstand und ein feiner Strich davor. */
+.schnitt-band > .schnitt-band-mehr {
+  margin-left: 6px;
+  padding-left: 8px;
+  border-left: 0;
+  box-shadow: inset 1px 0 0 var(--fuge), inset 2px 0 0 var(--fuge-licht);
+}
+
+/* Die Klappen stehen weiter rechts, auch wenn zwischen der letzten Gruppe und ihnen „Mehr“ steht. */
+.schnitt-band > .schnitt-band-mehr + .schnitt-band-klappe {
+  margin-left: auto;
+}
+
+.schnitt-band-mehr-knopf[aria-expanded="true"] {
+  border-color: var(--rand);
+  background: var(--erhoben-hoch);
+}
+
+/* Kompakt: erst die Wörter und Tastenschilder, dann die Gruppen. `ruesteUeberlauf` setzt `data-kompakt` am Band, wenn die Zeile
+   mit allen Gruppen umbräche; das Bild trägt dann allein (wie unter 1480 px), und erst danach wandern Gruppen hinter „Mehr“. */
+.schnitt-band[data-kompakt="true"] .schnitt-band-wort,
+.schnitt-band[data-kompakt="true"] .schnitt-band-taste {
+  display: none;
+}
+
+/* Ein Wort in jeder Breite, auch kompakt: „Teilen“ steht neben dem Werkzeug „Klinge 2“ mit demselben Bild. */
+.schnitt-band .schnitt-band-wort.schnitt-band-wort-immer,
+.schnitt-band[data-kompakt="true"] .schnitt-band-wort.schnitt-band-wort-immer {
+  display: inline;
+}
+
+/* Die Griffe rechts mit Bild: Bild + Wort wie die Hauptbefehle — das Wort ab 1480 px und nicht kompakt, darunter trägt das
+   Bild allein. */
+.schnitt-band-griff-bild {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.schnitt-band-griff-bild > svg {
+  flex: none;
+}
+
+/* Stufen vor „kompakt“ (`rechne` in `schnitt-band.js`): `data-enger="griffe"` nimmt die Wörter der Griffe, `"tasten"` dazu
+   die Tastenschilder — die Wörter der Taten bleiben, bis auch das nicht reicht (`data-kompakt`). */
+.schnitt-band[data-enger] .schnitt-band-griff-bild .schnitt-band-wort,
+.schnitt-band[data-enger="tasten"] .schnitt-band-taste {
+  display: none;
+}
+
+/* Das Fach ist ein Popover (Top-Layer, `position: fixed`): `top` und `left` setzt `ruesteUeberlauf` beim Öffnen. */
+.schnitt-band-mehr-feld {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  overflow: visible;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+  width: max-content;
+  max-width: min(46rem, calc(100vw - 2 * var(--s2)));
+  padding: var(--s2) var(--s3);
+  border: 0;
+  border-radius: 4px;
+  background: var(--blase);
+  box-shadow: 0 0 0 1px var(--fuge), var(--schatten-l);
+}
+
+.schnitt-band-mehr-feld:not(:popover-open) {
+  display: none;
+}
+
+.schnitt-band-mehr-feld > .schnitt-band-gruppe {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  background: none;
+}
+
+/* Der Knopf. 32 px hoch, ein Bild und — wo die Breite reicht — ein Wort und ein Tastenschild. */
+.schnitt-band-knopf,
+.schnitt-band-knopf:first-child {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 28px;
+  min-height: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--gedaempft);
+  font-size: 11.5px;
+  font-weight: 400;
+  font-family: var(--schrift-platte);
+}
+
+.schnitt-band-knopf:hover {
+  border-color: var(--rand);
+  background: var(--taste-hell);
+  color: var(--schrift);
+}
+
+.schnitt-band-zeichen {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+
+/* Das Wort der Hauptbefehle — erst ab 1480 px; darunter trägt das Bild allein (ein Name steht beim Überfahren in der
+   Fußzeile). */
+.schnitt-band-wort {
+  display: none;
+  white-space: nowrap;
+}
+
+@media (min-width: 1480px) {
+  .schnitt-band-wort {
+    display: inline;
+  }
+}
+
+/* Die Taste als Schild (`<kbd>`) — nur hinter einem Wort und erst ab 1760 px. Aus `--gedaempft`: auf `--erhoben` 5,25:1
+   dunkel und 5,2:1 hell, beides über den 4,5:1 aus WCAG 1.4.3. */
+.schnitt-band-taste {
+  display: none;
+  margin-left: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--gedaempft);
+  font: 10px/1 var(--schrift-platte);
+  letter-spacing: 0;
+}
+
+@media (min-width: 1760px) {
+  .schnitt-band-wort + .schnitt-band-taste {
+    display: inline-block;
+  }
+}
+
+/* Der Wirkbereich des Teilens: drei Wörter in einem Rahmen, einer gefüllt. Er sagt, worauf der Schnitt wirkt, und
+   steht deshalb vor den Knöpfen, die ihn benutzen. */
+.schnitt-band-knopf[data-band^="teilWirkung"] {
+  min-width: 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 0;
+  margin-left: 1px;
+  font-size: 11px;
+  background: var(--taste);
+}
+
+.schnitt-band-knopf[data-band="teilWirkungAuswahl"] {
+  margin-left: 0;
+  border-radius: 3px 0 0 3px;
+}
+
+.schnitt-band-knopf[data-band="teilWirkungAlle"] {
+  border-radius: 0 3px 3px 0;
+}
+
+/* Und der Schnitt selbst steht mit Abstand dahinter. */
+.schnitt-band-knopf[data-trenner="vor"] {
+  margin-left: 8px;
+}
+
+/* Bis 1399 px enger — damit es bei 1200 px in eine Zeile passt. */
+@media (max-width: 1399px) {
+  .schnitt-band {
+    padding-inline: 6px;
+  }
+
+  .schnitt-band-knopf,
+  .schnitt-band-knopf:first-child {
+    min-width: 28px;
+    padding: 0 5px;
+  }
+
+  .schnitt-band-knopf[data-band^="teilWirkung"] {
+    padding: 0 6px;
+  }
+
+  .schnitt-band > .schnitt-band-gruppe + .schnitt-band-gruppe {
+    margin-left: 4px;
+    padding-left: 5px;
+  }
+
+  .schnitt-band-knopf[data-trenner="vor"] {
+    margin-left: 4px;
+  }
+
+  .schnitt-band .schnitt-band-klappe-griff,
+  .schnitt-band .schnitt-decks-griff .ansicht-knopf {
+    padding: 0 6px;
+    font-size: 11.5px;
+  }
+}
+
+/*
+ * Grau, aber nicht stumm.
+ *
+ * Zwei Signale, weil eines davon (die Helligkeit) im hellen Thema schwächer trägt — dieselbe Zahl wie
+ * `.ansicht-knopf:disabled`.
+ */
+.schnitt-band-knopf[data-aus="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Und kein Aufleuchten beim Darüberfahren: Das wäre ein Versprechen. */
+.schnitt-band-knopf[data-aus="true"]:hover {
+  border-color: transparent;
+  background: none;
+  color: var(--schrift);
+}
+
+/* Die Vorschau des Ripples: Beim Überfahren oder Tabben von „Wegnehmen, die Spur rückt nach“ und „… alle Spuren rücken nach“ liegt
+   die entfernte Zeit schraffiert über der Bahn und jeder Folgeclip als gestrichelter Umriss an seiner neuen Stelle. */
+.schnitt-ripple-weg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: repeating-linear-gradient(135deg, var(--schlecht) 0 2px, transparent 2px 9px);
+  box-shadow: inset 0 0 0 1px var(--schlecht);
+  opacity: 0.7;
+}
+
+/* Die Splitlinie: Beim Überfahren oder Tabben von „Am Abspielkopf teilen“ und „An der blauen Marke teilen“ steht eine gestrichelte
+   Linie an der Stelle — nur auf den Spuren, auf denen der Schnitt etwas teilt (`data-split-vorschau` trägt die Spur). Ein Kind der
+   Bahn wie die Ripple-Vorschau: ohne Zeiger, ohne Eintrag im Modell; das nächste Zeichnen nimmt sie mit. */
+.schnitt-split-linie {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 4;
+  width: 0;
+  pointer-events: none;
+  border-left: 2px dashed var(--schrift);
+  filter: drop-shadow(1px 0 0 var(--karte)) drop-shadow(-1px 0 0 var(--karte));
+}
+
+.schnitt-ripple-geist {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  z-index: 4;
+  pointer-events: none;
+  box-sizing: border-box;
+  border: 2px dashed var(--signal);
+  border-radius: var(--radius-s);
+  background: color-mix(in srgb, var(--signal) 14%, transparent);
+  color: var(--signal);
+  font-size: var(--t-s);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 var(--s1);
+}
+
+/* Der Stand des letzten Schrittes: ein Punkt an „Rückgängig“. Ein Textfeld daneben hätte das Band wachsen lassen (keine Gruppe
+   schrumpft, jede Reihe hat ihre Höhe) — der Punkt kostet kein Pixel Layout: Er sitzt oben rechts im Knopf. */
+.schnitt-band-knopf[data-band="rueckgaengig"] {
+  position: relative;
+}
+
+.schnitt-band-knopf[data-band="rueckgaengig"][data-stand]::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gedaempft);
+}
+
+.schnitt-band-knopf[data-band="rueckgaengig"][data-stand="ausstehend"]::after {
+  background: var(--signal);
+}
+
+.schnitt-band-knopf[data-band="rueckgaengig"][data-stand="gesichert"]::after {
+  background: var(--gut);
+}
+
+.schnitt-band-knopf[data-band="rueckgaengig"][data-stand="kein Projekt"]::after {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--gedaempft);
+}
+
+/* Knöpfe des Bandes mit einem Zustand. `--auf-signal` auf `--signal`: 6,3:1 dunkel, 6,8:1 hell. */
+.schnitt-band-knopf[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--taste-an);
+  box-shadow: none;
+  color: var(--taste-schrift);
+  font-weight: 500;
+}
+
+/* ── Die Ecke der Zeitachse: Ansicht, Zoom und Rasten
+   Die Ecke reicht auch über die Zeile der Übersicht nach oben (deren Streifen beginnt erst hinter ihr, siehe
+   `.schnitt-uebersicht-leiste`), denn vier Zeilen zu 18 px passen nicht in die 56 px der drei Zeitzeilen. Null Pixel im
+   Fluss — die Ecke klebt und hat die Höhe 0, ihr Feld liegt absolut darin; nichts darunter rückt. */
+.schnitt-zeitachse-ecke {
+  position: sticky;
+  top: var(--uebersicht-hoehe);
+  left: 0;
+  z-index: 8;
+  width: var(--kopf-breite);
+  height: 0;
+  /* Die Ecke selbst fängt nichts; das Feld darin tut es. */
+  pointer-events: none;
+}
+
+.schnitt-zeitachse-feld {
+  position: absolute;
+  top: calc(-1 * var(--uebersicht-hoehe));
+  left: 0;
+  box-sizing: border-box;
+  width: var(--kopf-breite);
+  /* Genau die vier Zeilen der Zeitachse daneben: Übersicht (28), Regionenband (18), Schleifenleiste (14) und Lineal (24). */
+  height: calc(var(--uebersicht-hoehe) + var(--regionen-hoehe) + var(--loop-hoehe) + var(--lineal-hoehe));
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  align-content: center;
+  align-items: center;
+  gap: 2px 6px;
+  padding: 2px 6px;
+  background: var(--platte);
+  border-right: 1px solid var(--fuge);
+  border-bottom: 1px solid var(--rand);
+  pointer-events: auto;
+}
+
+.schnitt-zeitachse-zoom,
+.schnitt-zeitachse-rasten {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.schnitt-zeitachse-zoom { grid-column: 1 / -1; }
+/* Rechts daneben steht die Überlappung (`.schnitt-kollision`). */
+.schnitt-zeitachse-rasten { grid-column: 1; }
+
+/* Die Segmentleisten der Ecke (Taktweite, Format, Zoom): klein, 20 px hoch, 10,5 px Schrift. Der Zustand steht als Fläche
+   (`index.css`: `.ansicht-knopf[aria-pressed="true"]`) und nicht als Farbe allein. */
+.schnitt-zeitachse-feld .ansicht {
+  margin-left: 0;
+  height: 20px;
+  border-radius: 3px;
+}
+
+.schnitt-zeitachse-feld .ansicht-knopf {
+  min-height: 0;
+  height: 18px;
+  padding: 0 6px;
+  font-size: 10.5px;
+  line-height: 1;
+}
+
+/* Der Zoom: dieselbe Gruppe wie im Band (aus derselben Tabelle), nur eine Reihe kleiner und ohne Wort. */
+.schnitt-zeitachse-zoom .schnitt-band-gruppe {
+  display: flex;
+  gap: 1px;
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.schnitt-zeitachse-zoom .schnitt-band-knopf,
+.schnitt-zeitachse-zoom .schnitt-band-knopf:first-child {
+  min-width: 26px;
+  min-height: 0;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-left: 0;
+  border-radius: 0;
+  background: var(--taste);
+}
+
+/* Das Rasten: sechs Schalter in zwei Zeilen, ohne das Wort davor (der Name steht im `aria-label` der Gruppe). */
+.schnitt-zeitachse-rasten .schnitt-rasten {
+  flex-wrap: wrap;
+  margin-top: 0;
+  gap: 2px;
+}
+
+.schnitt-zeitachse-rasten .schnitt-rasten-name {
+  display: none;
+}
+
+.schnitt-zeitachse-rasten .schnitt-rasten-knopf {
+  padding: 0 5px;
+  min-height: 0;
+  height: 18px;
+  border-radius: 3px;
+  font-size: 10.5px;
+  line-height: 1;
+}
+
+/* Ein empfohlener Knopf (der Weg, den die Fläche gerade nennt: „Zoom auf die Auswahl“ bei einem Clip, der zu schmal zum Anfassen ist) trägt es als
+   Rand in `--signal` — kein Farbton allein (WCAG 1.4.1), und anders als der gedrückte Zustand ohne gefüllte Fläche. */
+.schnitt-band-knopf[data-empfohlen="true"] {
+  box-shadow: inset 0 0 0 1px var(--signal);
+  color: var(--schrift);
+}
+
+/*
+ * ── Die Blenden des gewählten Clips ─────────────────────────────────────
+ *
+ * Ohne Clip ist die Gruppe weg, nicht grau.
+ *
+ * `data-leer` und nicht `[hidden]`: Das Attribut ist nur `display: none` mit der
+ * schwächsten Spezifität im Haus, und jede Klassenregel schlägt es.
+ */
+.schnitt-blende-feld[data-leer="ja"] {
+  display: none;
+}
+
+/* Im Band ist die Zeile knapp: Das Zahlenfeld kommt mit 3,5 rem aus, weil „0,25"
+   das Längste ist, was darin steht. */
+.schnitt-master-rest .schnitt-blende-feld input[type="number"] {
+  width: 3.5rem;
+  min-height: 24px;
+  height: 24px;
+  font-size: var(--t-s);
+}
+
+/* Und die Kurvenwahl mit 5,5 rem.
+
+   Dass der längste Eintrag („gleiche Leistung") breiter ist als der Kasten, macht
+   nichts: Ein `select` zeigt seine Liste ungekürzt, auch wenn der zugeklappte
+   Kasten schmaler ist. */
+.schnitt-master-rest .schnitt-blende-kurve {
+  width: 5.5rem;
+  min-width: 0;
+  min-height: 24px;
+  height: 24px;
+  font-size: var(--t-s);
+}
+
+/* ── Der Konflikt in der Projektkarte
+
+   Warum ein eigener Kasten und keine Zeile im Hinweis. Der Hinweis sagt, was
+   offen ist und wie viele Projekte es gibt; er wird bei jedem Zeichnen neu
+   geschrieben. */
+.schnitt-projekt-konflikt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  align-items: center;
+  margin: var(--s3) 0 0;
+  padding: var(--s3);
+  border: 1px solid var(--live);
+  border-radius: var(--radius);
+  color: var(--live);
+  font-size: var(--t-s);
+  line-height: 1.5;
+}
+
+.schnitt-projekt-konflikt > span {
+  flex: 1 0 100%;
+}
+
+/* Ein Knopf im Konfliktkasten waechst nicht auf die volle Breite: `.knopf`
+   ist in `index.css` `width: 100%`, und `.knopf-schmal` allein reicht in
+   einem Flex-Container nicht immer. */
+.schnitt-projekt-konflikt .knopf {
+  width: auto;
+  flex: 0 0 auto;
+}
+
+/* Die Liste sagt es auch, wenn sie nicht frisch ist. */
+#schnitt-projekt-hinweis[data-fehler="true"] {
+  color: var(--schlecht);
+}
+
+/*
+ * ── Die Auswahl: keine zweite, blaue
+ *
+ * Ohne das markiert der Browser beim Aufziehen des Auswahlrahmens zugleich die
+ * Texte der Spurköpfe blau, und diese Auswahl gehört keinem Werkzeug dieser Seite.
+ */
+.schnitt-flaeche,
+.schnitt-band,
+.schnitt-seite .topleiste {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.schnitt-flaeche input,
+.schnitt-flaeche textarea,
+.schnitt-flaeche select,
+.schnitt-flaeche [contenteditable],
+.schnitt-band input,
+.schnitt-band textarea,
+.schnitt-band select,
+.schnitt-seite .topleiste input,
+.schnitt-seite .topleiste textarea,
+.schnitt-seite .topleiste select {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/*
+ * Die Fläche nimmt den Fokus selbst (`tabindex="-1"`, gesetzt in
+ * `schnitt.js`).
+ *
+ * Kein Ring dazu: `tabindex="-1"` steht nicht in der Tabulatorkette, es gibt also
+ * keinen Tastaturweg hierher, den ein Ring anzeigen müsste — und ein Rahmen um die
+ * ganze Fläche nach jedem Klick wäre ein Blinken ohne Aussage.
+ */
+.schnitt-spuren:focus {
+  outline: none;
+}
+
+/* Der Auswahlrahmen liegt über allem, was er einsammelt, und fängt selbst
+   nichts ab (`pointer-events: none` steht oben bei `.schnitt-rahmen`).
+   Waehrend er läuft, zeigt der Zeiger ein Kreuz statt der Greifhand — die
+   Hand würde behaupten, man schiebe etwas. */
+.schnitt-spuren[data-rahmen="true"],
+.schnitt-spuren[data-rahmen="true"] .schnitt-clip {
+  cursor: crosshair;
+}
+
+/* ── Die Bibliothekssäule wird eine Bibliothek */
+
+.schnitt-bib-kopf {
+  display: grid;
+  gap: 0 2px;
+  margin: 1px 0 0;
+  /* Kein Umbruch: Vier Wörter in einer 212-px-Säule passen, und eine
+     Kopfzeile, die je nach Pfeil auf zwei Zeilen springt, verschöbe die
+     Liste bei jedem Klick. */
+    grid-template-columns: minmax(0, 1fr) 36px 36px 32px;
+  padding: 0 4px;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+}
+
+.schnitt-bib-sort {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 3px 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  box-shadow: none;
+  color: var(--gedaempft);
+  font: inherit;
+  font-size: 10.5px;
+  line-height: 1.1;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  /* Ein Kopf ist ein Griff, kein Fliesstext: Ein Doppelklick soll die Richtung
+     drehen und kein Wort markieren. */
+  -webkit-user-select: none;
+  user-select: none;
+  font-stretch: 80%;
+}
+
+.schnitt-bib-sort:first-child {
+  text-align: left;
+}
+
+.schnitt-bib-sort:hover {
+  color: var(--schrift);
+    background: var(--taste-hell);
+}
+
+/* Der aktive Kopf trägt seinen Zustand doppelt: im Pfeil (er steht im
+   Text, also auch für eine Vorlesung da) und in der Farbe. Farbe allein
+   wäre keine Aussage (WCAG 1.4.1), Pfeil allein wäre auf einen Blick nicht
+   zu finden. */
+.schnitt-bib-sort[aria-pressed="true"] {
+  color: var(--schrift);
+    background: none;
+  box-shadow: inset 0 -1px 0 var(--signal);
+  border-radius: 0;
+}
+
+/* ── Zwei Zeilen je Treffer ─────────────────────────────────────────── */
+
+.schnitt-bib-zeile {
+  display: grid;
+    gap: 4px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  box-sizing: border-box;
+  height: 22px;
+  padding: 0 4px;
+}
+
+.schnitt-bib-titel {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+}
+
+/* Die drei Zahlen unter dem Titel. `tabular-nums`, damit 90,0 und 174,0
+   dieselbe Breite haben — sonst zappelt die Spalte beim Umsortieren. */
+.schnitt-bib-werte {
+  display: grid;
+  gap: 2px;
+  font-size: 10.5px;
+  color: var(--gedaempft);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  grid-template-columns: 36px 36px 32px;
+  text-align: right;
+  font-stretch: 80%;
+}
+
+/* Feste Breiten, damit die drei Werte untereinander stehen — auch wenn
+   einer fehlt. Ein Track ohne Tempo darf seine Tonart nicht dorthin
+   schieben, wo bei allen anderen das Tempo steht. */
+.schnitt-bib-bpm { min-width: 0; }
+.schnitt-bib-tonart { min-width: 0; }
+.schnitt-bib-dauer { min-width: 0; }
+
+/* ── Haken als Zeichen, Vorlauf, Überlappung */
+.schnitt-ansicht-bild {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  margin-right: 4px;
+}
+
+.schnitt-bildwahl {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 22px;
+  border-radius: 3px;
+  color: var(--gedaempft);
+  cursor: pointer;
+}
+
+.schnitt-bildwahl:hover { background: var(--taste-hell); color: var(--schrift); }
+
+/* Der Haken liegt unsichtbar über seinem Bild; an ist er gefüllt. */
+.schnitt-bildwahl > input[type="checkbox"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.schnitt-bildwahl > [data-sym] { display: grid; place-items: center; }
+.schnitt-bildwahl:has(input:checked) { background: var(--taste-an); color: var(--taste-schrift); }
+.schnitt-bildwahl:has(input:focus-visible) { outline: var(--fokus); outline-offset: var(--fokus-abstand); }
+
+/* Der Vorlauf ist ein Anzeigefeld wie das Tempo links daneben: Uhr und Zahl. */
+.schnitt-vorlauf {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  margin-right: auto;
+  padding: 0 7px;
+  background: var(--display);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--fuge);
+  color: var(--wf-gedaempft);
+}
+
+.schnitt-vorlauf > [data-sym] { display: grid; place-items: center; }
+.schnitt-vorlauf:focus-within { box-shadow: 0 0 0 1px var(--fuge), inset 0 -2px 0 var(--display-signal); }
+
+/* Zwei Ziffern ohne Drehpfeile; `input.feld` mit zwei Klassen aus demselben Grund wie beim Tempo. */
+.schnitt-vorlauf input.feld {
+  flex: none;
+  width: 2ch;
+  height: 26px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--display-signal);
+  font: 500 15px var(--schrift-platte);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  appearance: textfield;
+}
+
+.schnitt-vorlauf input.feld::-webkit-outer-spin-button,
+.schnitt-vorlauf input.feld::-webkit-inner-spin-button { appearance: none; margin: 0; }
+
+/* Die Überlappung: ein Zeichen, darüber unsichtbar die Auswahl des Browsers. „Absagen“ steht gefüllt da — die Abweichung von
+   der Vorgabe ist das, was man sehen will. */
+.schnitt-kollision {
+  position: relative;
+  grid-column: 2;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 20px;
+  border-radius: 3px;
+  background: var(--taste);
+  color: var(--gedaempft);
+  cursor: pointer;
+}
+
+.schnitt-kollision > [data-sym] { display: grid; place-items: center; }
+.schnitt-kollision:hover { background: var(--taste-hell); color: var(--schrift); }
+.schnitt-kollision:has(option[value="absagen"]:checked) { background: var(--taste-an); color: var(--taste-schrift); }
+.schnitt-kollision:has(select:focus-visible) { outline: var(--fokus); outline-offset: var(--fokus-abstand); }
+
+.schnitt-kollision > select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/*
+ * ── Die Übersicht ist ein Bedienelement
+ *
+ * Der Zweifarb-Rahmen steckt im Canvas, nicht hier (`zeichneUebersicht`):
+ * Er wird gezeichnet, nicht gestylt. Hier steht, was ihn umgibt.
+ */
+
+.schnitt-uebersicht-leiste {
+  position: sticky;
+  top: 0;
+  /* Der Streifen beginnt hinter der Ecke der Zeitachse: `left` und `margin-left` zusammen — das Polster der Fläche
+     (`--s3`) liegt schon links davon. Die Ecke reicht dafür über diese Zeile nach oben (`.schnitt-zeitachse-feld`). */
+  left: var(--kopf-breite);
+  margin-left: calc(var(--kopf-breite) - var(--s3));
+  /* 9 und nicht 3. Die Uebersicht ist ein Bedienelement und liegt am oberen Rand der Flaeche; die Spurkoepfe (5), die Kopflinie (4) und die
+     Summenleiste (6) rollen darunter durch. */
+  z-index: 9;
+  display: block;
+  /* Der Bezug fuer das absolut gesetzte Schild - `sticky` stellt ihn zwar
+     auch her, aber nur solange die Leiste klebt. */
+  isolation: isolate;
+}
+
+/* Das Schild trägt ein Wort. Der ganze Satz („Klick springt, Ziehen
+   schiebt den Ausschnitt") steht im `aria-label` und beim Überfahren in der
+   Standzeile; 28 px Höhe tragen kein Satzzeichen mehr. */
+.schnitt-uebersicht-name {
+  position: absolute;
+  /* Ueber dem Canvas - er ist der einzige Nachbar in diesem Stapel. */
+  z-index: 2;
+  top: 50%;
+  left: 4px;
+  transform: translateY(-50%);
+  z-index: 1;
+  padding: 0 4px;
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--gedaempft);
+  font-size: 10.5px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.schnitt-uebersicht {
+  /* Ein Griff, kein Fliesstext. */
+  -webkit-user-select: none;
+  user-select: none;
+  /* Jeder Ziehgriff: Ein Wischen soll den Ausschnitt schieben und nicht die Seite. */
+  touch-action: none;
+}
+
+/* Der Fokusring gehört hierher, weil es einen Tastaturweg gibt. `:focus-visible`
+   und nicht `:focus`: Nach einem Mausklick will niemand einen Ring sehen, nach
+   einem Tabulator schon. */
+.schnitt-uebersicht:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: -2px;
+}
+
+/* Die leere Übersicht ist kein Eingabefeld: Ohne Clip gibt es nichts zu überblicken; Rand und der gezeichnete Strich
+   gehen (der Canvas bleibt da und bedienbar, nur unsichtbar), „Übersicht“ steht gedämpft ohne Schildgrund. */
+.schnitt-flaeche:has(#schnitt-leer:not([hidden])) .schnitt-uebersicht {
+  border-bottom-color: transparent;
+  opacity: 0;
+}
+
+.schnitt-flaeche:has(#schnitt-leer:not([hidden])) .schnitt-uebersicht-name {
+  background: none;
+}
+
+/* Während eines Zuges zeigt der Zeiger, dass geschoben wird — und nicht die
+   Greifhand, die behauptete, man nähme etwas mit. */
+/* Mit Clips spricht die Leiste für sich; das Wort stünde quer über ihren Strichen. */
+.schnitt-flaeche:has(#schnitt-leer[hidden]) .schnitt-uebersicht-name { display: none; }
+
+.schnitt-uebersicht[data-zieht="true"] {
+  cursor: grabbing;
+}
+
+/* Der Rahmen hat Griffenden. `schnitt.js` schreibt in `data-griff`, was unter
+   dem Zeiger liegt: An einer Kante zieht man den Ausschnitt auf oder zu (das ist
+   Zoomen), in der Mitte schiebt man ihn. */
+.schnitt-uebersicht[data-griff="mitte"]:not([data-zieht="true"]) {
+  cursor: grab;
+}
+
+.schnitt-uebersicht[data-griff="links"],
+.schnitt-uebersicht[data-griff="rechts"] {
+  cursor: ew-resize;
+}
+
+/* Schwenken mit der mittleren Maustaste: Die Fläche hängt an der Hand. Auf
+   der Fläche und allem darin, sonst behielte ein Clip unter dem Zeiger
+   seinen eigenen Zeiger. */
+.schnitt-flaeche[data-schwenkt="true"],
+.schnitt-flaeche[data-schwenkt="true"] * {
+  cursor: grabbing;
+}
+
+/*
+ * ── Die Fläche nimmt den Platz
+ */
+
+/* Der Knopf an der Kante der Säule. Er bleibt sichtbar, wenn sie weg ist —
+   sonst führte der einzige Weg zurück über den Speicher. */
+.schnitt-saeule-knopf {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  align-self: start;
+  width: 14px;
+  min-width: 14px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-right: 0;
+  background: var(--platte);
+  color: var(--gedaempft);
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.schnitt-saeule-knopf:hover {
+  color: var(--schrift);
+  background: var(--taste-hell);
+}
+
+.schnitt-saeule-knopf:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: -2px;
+}
+
+/* Eingeklappt ist die Säule weg — nicht schmal. `display: none` und nicht
+   `width: 0`: Ein Kasten mit null Breite trägt weiter seine Ränder, sein Polster
+   und seine Tabulatorstopps. */
+.schnitt-seite[data-saeule="zu"] .schnitt-bib {
+  display: none;
+}
+
+/*
+ * ── Der dichte Spurkopf. Gezeichnet wird der Kopf nach seiner Stufe
+ *
+ * (`data-stufe`, siehe `.schnitt-spur-kopf` weiter oben): klein bis 60 px, mittel bis 95, gross darüber.
+ */
+
+/*
+ * ── Die Nahansicht
+ *
+ * Ein zweites Fenster unter der Zeitachse: alle Spuren, +/-1 Takt um die
+ * Stelle, auf die man schaut. Es klebt wie das Lineal darüber, also bleibt
+ * es stehen, während man durch acht Spuren rollt.
+ */
+
+:root {
+  --nah-schild-hoehe: 14px;
+  --nah-bild-hoehe: 88px;
+}
+/* Ab 800 px Fensterhöhe bleibt unter acht kompakten Spuren genug frei: 16 statt 11 px je Bahn, und die Welle darin wird lesbar. */
+@media (min-height: 800px) {
+  :root { --nah-bild-hoehe: 128px; }
+}
+
+.schnitt-nah-leiste {
+  position: sticky;
+  /* unter Übersicht, Regionenband, Schleifenleiste und Lineal */
+  top: calc(var(--uebersicht-hoehe) + var(--regionen-hoehe)
+            + var(--loop-hoehe) + var(--lineal-hoehe));
+  left: 0;
+  /* Über den Spuren (1), unter dem Lineal (2) wäre falsch: Sie klebt
+     tiefer und muss die Spuren verdecken, die unter ihr durchrollen.
+     Dieselbe Schicht wie das Lineal reicht dafür nicht — bei gleichem
+     z-index gewinnt das spätere Element, und das sind die Spuren. */
+  z-index: 2;
+  display: block;
+  height: calc(var(--nah-schild-hoehe) + var(--nah-bild-hoehe));
+  background: var(--grund);
+  /* `--rand-stark` und nicht `--rand`. Für die Trennlinie, die auf dieser Seite
+     überall steht, ist das richtig — für ein Fenster nicht: Wo es aufhört und die
+     Spuren anfangen, muss man sehen. */
+  border-bottom: 1px solid var(--rand-stark);
+  /* Ein Bild, kein Fliesstext. */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* `hidden` ist nur `display: none` mit der schwächsten Spezifität, und `display:
+   block` eine Regel weiter oben schlägt es. */
+.schnitt-nah-leiste[hidden] {
+  display: none;
+}
+
+/* Eine offene Nahansicht gehoert zum verdeckten oberen Scrollport. */
+.schnitt-flaeche:has(> .schnitt-nah-leiste:not([hidden])) {
+  scroll-padding-top: calc(var(--uebersicht-hoehe) + var(--regionen-hoehe)
+                           + var(--loop-hoehe) + var(--lineal-hoehe)
+                           + var(--nah-schild-hoehe) + var(--nah-bild-hoehe));
+}
+
+.schnitt-nah-bild {
+  display: block;
+  width: 100%;
+  height: var(--nah-bild-hoehe);
+}
+
+/* Die Schildzeile: links der Name, daneben die Stelle. Beides Text im Baum und
+   nicht im Canvas. */
+.schnitt-nah-schild {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--nah-schild-hoehe);
+  padding: 0 6px;
+  font: 500 10.5px/var(--nah-schild-hoehe) var(--schrift-platte);
+  /* Der Name ist gedruckt und gedämpft wie jedes Wort, das man einmal liest. Die Stelle daneben ändert sich zehnmal in der
+     Sekunde und wird gelesen: Sie steht hell. */
+  color: var(--gedaempft);
+}
+
+.schnitt-nah-name {
+  flex: none;
+}
+
+.schnitt-nah-stelle {
+  color: var(--schrift);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Das Deckband
+
+   Dieselben Decks wie im Pult, eine Zeile je Kanal. Der Abschnitt
+   liegt zwischen Werkzeugband und Körper — also ausserhalb von
+   `.schnitt-koerper` und damit ausserhalb der Zeitachse. */
+.schnitt-decks {
+  flex: none;
+  background: var(--karte);
+  border-bottom: 1px solid var(--rand);
+  padding: var(--s1) var(--s4);
+}
+
+.schnitt-decks-zeilen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  /* Eine Obergrenze, keine Höhe. Bei zwei Kanälen sind es zwei Zeilen; bei
+     sechzehn wären es sechzehn, und die nähmen die halbe Fläche. */
+  max-height: 172px;
+  overflow-y: auto;
+}
+
+.schnitt-decks-zeile {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 28px;
+}
+
+.schnitt-decks-kuerzel {
+  flex: none;
+  width: 1.4em;
+  font-weight: 700;
+  font-family: var(--zahl);
+  text-align: center;
+}
+
+/* Dieselbe Höhe wie die Knöpfe des Werkzeugbands, nur schmaler: Ein Zeichen
+   braucht keine Wortbreite. Die Beschriftung steht im `aria-label`. */
+.schnitt-decks-knopf-klein {
+  flex: none;
+  min-width: 28px;
+  height: 24px;
+  padding-left: var(--s2);
+  padding-right: var(--s2);
+  font-size: 0.85rem;
+}
+
+/* Der Titel bekommt den Rest — und `min-width: 0` ist hier Pflicht. Ein
+   Flex-Element wird von Haus aus nie schmaler als sein Inhalt; ohne diese Zeile
+   schöbe ein langer Dateiname Pegel und Fader aus der Reihe, und `text-overflow`
+   griffe nie. */
+.schnitt-decks-titel {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* „leer" ist kein Titel, sondern seine Abwesenheit — gedämpft, damit man
+   die belegten Zeilen im Überflug findet. */
+.schnitt-decks-titel[data-leer="true"] {
+  color: var(--gedaempft);
+  font-style: italic;
+}
+
+.schnitt-decks-zeit {
+  flex: none;
+  font-family: var(--zahl);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  color: var(--gedaempft);
+}
+
+/* `.pegel` bringt Rahmen, Grund und die 12 px Höhe aus `index.css` mit;
+   hier steht nur, wie breit er in dieser Reihe ist. */
+.schnitt-decks-pegel {
+  flex: 0 0 84px;
+}
+
+.schnitt-decks-fader {
+  flex: 0 0 128px;
+  width: 128px;
+}
+
+.schnitt-decks-db {
+  flex: none;
+  width: 4.6em;
+  text-align: right;
+  font-family: var(--zahl);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+}
+
+/* Der Deck-Sequenzer. Die Gruppe ist `hidden`, solange das Deck seine Tonspur
+   führt — ein Griff ohne Gegenstand wäre schlimmer als kein Griff. */
+.schnitt-decks-seq {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  /* Die Trennlinie steht rechts: Die Gruppe sitzt links vom Titel, und der
+     Strich sagt, wo die Angaben zum Deck aufhoeren und sein Inhalt anfaengt. */
+  padding-right: var(--s2);
+  border-right: 1px solid var(--rand);
+}
+
+.schnitt-decks-seq-text {
+  font-size: 0.8rem;
+  color: var(--gedaempft);
+  white-space: nowrap;
+}
+
+/* Der Griff im Werkzeugband. Er ist eine `.ansicht`-Gruppe wie jede andere
+   im Band — hier steht nur, dass er nicht schrumpft. */
+.schnitt-decks-griff {
+  flex: none;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+
+.schnitt-decks-griff .ansicht-knopf {
+  height: 26px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 3px;
+  color: var(--gedaempft);
+  font-size: 11.5px;
+  font-weight: 400;
+}
+
+.schnitt-decks-griff .ansicht-knopf:hover {
+  background: var(--taste-hell);
+  color: var(--schrift);
+}
+
+/* Vier Flächen, ein Block: Vergleich, Piano-Roll, Inspektor, Decks. Die Fuge davor trennt sie von den Öffnern des Inspektors. */
+.schnitt-flaechen-griff {
+  display: flex;
+  gap: 1px;
+  margin-left: 6px;
+  padding-left: 8px;
+  background: none;
+  box-shadow: inset 1px 0 0 var(--fuge), inset 2px 0 0 var(--fuge-licht);
+}
+
+/* Der Zustand steht als Fläche, nicht als Farbe allein — dieselbe
+   Regel wie `.ansicht-knopf[aria-pressed="true"]` in `index.css`, nur an
+   `aria-expanded` gehängt: Der Knopf klappt etwas auf und zu, er schaltet
+   keinen Wert. Zwei ARIA-Zustände für dieselbe Frage wären einer zu viel. */
+.schnitt-decks-griff .ansicht-knopf[aria-expanded="true"] {
+  background: var(--taste-an);
+    color: var(--taste-schrift);
+}
+
+/* ── Die Piano-Roll
+
+   Der Detail-Editor unter der Zeitachse. Er ist ein Geschwister von
+   `.schnitt-koerper` in der Flex-Spalte des `body` — deshalb `flex: none`:
+   Ein Flex-Element schrumpft von Haus aus, und eine Klappe, deren Inhalt
+   auf null zusammengedrueckt wird, sieht aus wie eine, die nicht aufgeht. */
+.piano-roll {
+  /* Der Massstab der Rolle — dieselbe Variable wie die Flaeche. `schnitt.js`
+     setzt `--takt` am `body`; hier steht sie an der Klappe und ueberschattet sie
+     fuer deren Teilbaum. */
+  --takt: 544px;
+
+  flex: none;
+  border-top: 1px solid var(--rand);
+  background: var(--karte);
+}
+
+.piano-roll-titel {
+  padding: 0 16px;
+  /* 28 px mit dem Strich darüber. */
+  line-height: 22px;
+  cursor: pointer;
+  font-size: 11px;
+  color: var(--gedaempft);
+
+  /* Doppelklick auf eine Zusammenfassung markiert sonst ihr Wort und hinterlaesst
+     die native Auswahl neben der eigenen. */
+  -webkit-user-select: none;
+  user-select: none;
+  font-family: var(--schrift-platte);
+}
+
+.piano-roll[open] .piano-roll-titel {
+  color: var(--schrift);
+}
+
+/* Geschlossen ist die Klappe weg: Ihr Schalter steht im Band (`#schnitt-rolle-knopf`), und die 23 px gehören den Spuren. */
+.piano-roll:not([open]) {
+  display: none;
+}
+
+.piano-roll-koerper {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0 16px 10px;
+
+  /* Das Bild hat eine feste Breite (600 px). Ist das Fenster schmaler,
+     rollt dieser Kasten waagerecht — die Seite selbst tut das nie. */
+  overflow-x: auto;
+}
+
+/* Die Rolle hat einen eigenen Farbraum, `--pr-*` - so wie die Wellenform
+   ihren `--wf-*` hat. */
+.piano-roll-bild {
+  --pr-grund:         #0c0c0b;
+  --pr-zeile-weiss:   #1d1d1b;
+  --pr-zeile-schwarz: #121211;
+  --pr-linie:         #2f2e2b;
+  --pr-linie-stark:   #6b6860;
+  --pr-lineal:        #1c1c1a;
+  --pr-lineal-schrift:#98958c;
+  --pr-taste-weiss:   #cfcabd;
+  --pr-taste-schwarz: #121211;
+  --pr-taste-schrift: #141413;
+  --pr-note:          #d8d2c3;
+  --pr-note-griff:    #141413;
+  --pr-note-gewaehlt: #e6a23c;
+  --pr-note-rand:     #f3dcae;
+  --pr-rahmen:        #e6a23c;
+
+  /* Die hinterlegte Leiterzeile ist heller als die Zeile, auf der sie liegt, und
+     bleibt trotzdem weit unter der Note: gemessen 4,22:1 (--pr-note) und 4,57:1
+     (--pr-note-gewaehlt) gegen --pr-skala-weiss. WCAG 1.4.11 gilt fuer eine
+     dekorative Flaeche nicht - die Note darauf muss aber lesbar bleiben, und das ist
+     die Zahl dafuer. */
+  --pr-skala-weiss:   #2b2a26;
+  --pr-skala-schwarz: #201f1c;
+  /* Die Ghost-Ebene hat einen eigenen Farbton und nicht ein blasseres
+     Notenblau: Sie ist eine andere Sache, kein leiserer Fall derselben. */
+  --pr-ghost:         #7c786e;
+  --pr-ghost-schrift: #b3aea1;
+  /* Die Vorschlagsebene aus Audio - wieder ein eigener Farbton, aus demselben Grund
+     wie bei der Ghost-Ebene: Ein Vorschlag ist etwas anderes als eine Note, nicht
+     ein blasserer Fall davon. Gruen statt Violett, damit beide Ebenen auch
+     nebeneinander zu trennen sind. */
+  --pr-vorschlag:         #6fb27b;
+  --pr-vorschlag-schrift: #a9d2b1;
+  /* Womit die Flaeche hinter dem Musterende gedaempft wird (55 %). */
+  --pr-aussen:        #0c0c0b;
+
+  flex: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  border: 1px solid var(--pr-linie-stark);
+  border-radius: var(--radius-s);
+  background: var(--pr-grund);
+}
+
+/* Im hellen Thema ist der Grund hell, die schwarze Taste dunkelgrau und die
+   Beschriftung dunkel auf Weiss. Die Note bleibt das Signalblau des Themas
+   (`#0757ba`), ihr Griff weiss - genau die Paarung, die `--signal` und
+   `--auf-signal` dort auch sonst bilden. */
+:root[data-thema="hell"] .piano-roll-bild {
+  --pr-grund:         #d3d0c8;
+  --pr-zeile-weiss:   #efede7;
+  --pr-zeile-schwarz: #dcdad3;
+  --pr-linie:         #c6c3ba;
+  --pr-linie-stark:   #7c786e;
+  --pr-lineal:        #e4e2dc;
+  --pr-lineal-schrift:#5f5b52;
+  --pr-taste-weiss:   #fbf9f5;
+  --pr-taste-schwarz: #33322e;
+  --pr-taste-schrift: #2b2a26;
+  --pr-note:          #4a4945;
+  --pr-note-griff:    #f7f4ec;
+  --pr-note-gewaehlt: #8d5200;
+  --pr-note-rand:     #4a2a00;
+  --pr-rahmen:        #8d5200;
+
+  /* Im hellen Thema muss die Hinterlegung hell bleiben, nicht dunkler werden -
+     die Note ist hier die dunkle Farbe. Ein dunkleres Blau als Hinterlegung haette
+     den Kontrast zur Note gesenkt statt gehoben; bei #a8c0e0 waeren es 2,71:1 gegen
+     --pr-note-gewaehlt gewesen. */
+  --pr-skala-weiss:   #e6dfcd;
+  --pr-skala-schwarz: #d3ccba;
+  --pr-ghost:         #8f8a7e;
+  --pr-ghost-schrift: #4f4b43;
+  /* Im hellen Thema wird auch die Vorschlagsebene dunkel: Sie liegt auf
+     weissem Grund, und ein Gruen wie #3fb950 waere dort kaum zu sehen. */
+  --pr-vorschlag:         #23682f;
+  --pr-vorschlag-schrift: #164a20;
+  --pr-aussen:        #b9b6ad;
+}
+
+/* Die gewaehlte Note ist warm, die ungewaehlte kalt. Ein Blau, das nur etwas
+   heller ist, traegt hier nicht: Eine leise Note ist drei Pixel hoch und halb
+   durchsichtig. */
+.piano-roll-bild:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.piano-roll-griffe {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* Der Haken „Vorhoeren". Er steht unter den Knoepfen in derselben Spalte und
+   traegt dieselbe Zeile wie die Haken der Kopfleiste (`.schnitt-mitlaufen`,
+   `.schnitt-nahansicht-wahl`): Kaestchen, Abstand, gedaempfte Kleinschrift. */
+.piano-roll-schalter {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--t-s);
+  color: var(--gedaempft);
+  cursor: pointer;
+}
+
+/* Eine Regel fuer beide Spalten und keine zweite daneben. Sie sehen gleich
+   aus, weil sie dasselbe sind: eine Spalte aus `.piano-roll-wahl`. */
+.piano-roll-ebenen,
+.piano-roll-adresse,
+.piano-roll-verlauf {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* `index.css` setzt `input[type="number"] { width: 100% }` — in einer
+   Spalte, die `align-items: stretch` hat, waeren das die vollen 100 % der
+   breitesten Zeile, und die Spalte wuerde so breit wie ihre Beschriftung.
+   Die Falle steht zwei Bloecke weiter bei `.schnitt-blende-feld` schon
+   einmal beschrieben; der Selektor ist deshalb auch hier Typ plus Attribut
+   und nicht die blosse Klasse. */
+.piano-roll-zahl input[type="number"] {
+  width: 7rem;
+  min-height: 26px;
+  padding: 2px var(--s1);
+  text-align: right;
+  font-family: var(--zahl);
+  font-size: var(--t-s);
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+
+.piano-roll-zahl input[type="number"]::-webkit-outer-spin-button,
+.piano-roll-zahl input[type="number"]::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.piano-roll-wahl {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--t-s);
+  color: var(--gedaempft);
+}
+
+/* `[hidden]` allein traegt hier nicht. Es ist `display: none` mit der
+   schwaechsten Spezifitaet, und die Regel darueber gewinnt sonst - die
+   Ghost-Wahl bliebe sichtbar, obwohl es nichts zu waehlen gibt. */
+.piano-roll-wahl[hidden] {
+  display: none;
+}
+
+/* Die beiden Menues bekommen hier keine eigenen Regeln.
+
+   Was die Felder brauchen, steht schon in `index.css`: Kante, Farbe,
+   Pfeil, Pfeilplatz, Fokusring, gesperrte Optik. */
+
+/* Die Audioklappe: ein Feld und vier Knoepfe hinter einem Griff.
+
+   Eine Klappe und keine offene Gruppe. */
+.piano-roll-audio {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+/* Derselbe Griff wie im Werkzeugband - eigene Klasse, weil die dortige
+   Regel an `.schnitt-band-klappe-griff` haengt und eine Klappe in der
+   Rolle keine im Band ist. */
+.piano-roll-audio-griff {
+  appearance: none;
+  list-style: none;
+  border: 1px solid var(--rand-stark);
+  border-radius: 4px;
+  background: none;
+  color: var(--gedaempft);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  padding: 2px var(--s2);
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Chrome zeichnet sonst sein eigenes Dreieck davor. */
+.piano-roll-audio-griff::-webkit-details-marker {
+  display: none;
+}
+
+.piano-roll-audio-griff:hover {
+  color: var(--schrift);
+}
+
+.piano-roll-audio[open] > .piano-roll-audio-griff {
+  background: var(--erhoben);
+  border-color: var(--signal);
+  color: var(--schrift);
+}
+
+.piano-roll-audio-feld {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 17rem;
+  max-width: 100%;
+  margin-top: 6px;
+}
+
+/* Die beiden Sekundenfelder nebeneinander und die drei Knoepfe darunter -
+   sonst waere die Spalte sieben Zeilen hoch und damit hoeher als die
+   Timing-Spalte neben ihr. */
+.piano-roll-audio-zahlen,
+.piano-roll-audio-taten {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+
+.piano-roll-audio-zahlen .piano-roll-zahl input[type="number"] {
+  width: 5rem;
+}
+
+/* Das Quellenfeld nimmt die Breite der Spalte; ein laengerer Pfad rollt
+   darin. `min-width: 0` ist tragend: Ohne das waere das Feld so breit wie
+   sein Inhalt und zoege die ganze Spalte auf. */
+.piano-roll-quelle {
+  min-width: 0;
+}
+
+.piano-roll-quelle input[type="text"] {
+  width: 100%;
+  min-width: 0;
+  min-height: 26px;
+  padding: 2px var(--s1);
+  font-size: var(--t-s);
+}
+
+/* Die Standzeile der Rolle — sie sagt nach jeder Geste, was geschehen ist,
+   und traegt dieselbe Schrift wie die Standzeile der Flaeche. */
+.piano-roll-stand {
+  flex: 1 1 200px;
+  min-width: 200px;
+  margin: 0;
+  align-self: center;
+  color: var(--gedaempft);
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * ── Slices und Ausschnitt
+ *
+ * Eine Klappe im Werkzeugband, und zugeklappt ist sie ein Knopf. Das Band
+ * traegt schon fuenfundzwanzig Griffe; zehn weitere Felder haetten es bei 1600 px
+ * in eine zweite Reihe gedrueckt.
+ */
+.schnitt-band-klappe {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+/* Der Griff einer Klappe: ein stilles Wort — das Seltene tritt zurück. Offen steht er gefüllt und mit der Kante in der
+   Signalfarbe da. */
+.schnitt-band-klappe-griff {
+  appearance: none;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--gedaempft);
+  font-size: 11.5px;
+  font-weight: 400;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Chrome zeichnet sonst sein eigenes Dreieck davor. */
+.schnitt-band-klappe-griff::-webkit-details-marker {
+  display: none;
+}
+
+.schnitt-band-klappe-griff:hover {
+  background: var(--taste-hell);
+  color: var(--schrift);
+}
+
+.schnitt-band-klappe[open] > .schnitt-band-klappe-griff {
+  background: var(--taste-an);
+    color: var(--taste-schrift);
+}
+
+/* Drei Gruppen NEBENeinander und nicht untereinander. Das Feld liegt ueber der
+   Flaeche; eine Spalte von 22 rem waere rund 340 px hoch und verdeckte damit
+   Lineal und die ersten zwei Spuren - genau die Kacheln, die man anklicken muss,
+   bevor die Griffe darin etwas zu tun haben. */
+.schnitt-band-klappe-feld {
+  position: absolute;
+  top: calc(100% + 4px);
+  /* Rechtsbuendig am Griff und nicht linksbuendig. Der Griff steht rechts im
+     Band; ein linksbuendiges Feld von 46 rem liefe bei jeder Fensterbreite unter
+     1600 px ueber die rechte Kante hinaus. */
+  right: 0;
+  left: auto;
+  z-index: 40;
+  width: min(46rem, calc(100vw - 2 * var(--s2)));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--s2);
+  padding: var(--s2);
+  border: 0;
+  border-radius: 4px;
+  /* Derselbe Grund wie beim EQ-Feld: Der Kasten liegt ueber der Flaeche,
+     und eine leise Fuellung traegt dort nicht. */
+  background: var(--blase);
+  box-shadow: 0 0 0 1px var(--fuge), var(--schatten-l);
+}
+
+/* Das Abschnittsziel steht über den Aktionen; die Fläche dahinter behält ihre Höhe. */
+.schnitt-abschnitte-feld {
+  width: min(24rem, calc(100vw - 24px));
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+
+.schnitt-slices-gruppe {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  flex: 1 1 14rem;
+  min-width: 13rem;
+}
+
+.schnitt-slices-zeile {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  font-size: var(--t-xs);
+}
+
+/* Die Beschriftung bekommt eine feste Spalte, damit die Felder darunter
+   fluchten - sonst steht jedes Eingabefeld woanders. */
+.schnitt-slices-zeile > span:first-child {
+  flex: 0 0 5.5rem;
+  color: var(--gedaempft);
+}
+
+/* `.schnitt-slices-feld input[type="number"]` und nicht die Klasse.
+   `index.css` setzt `input[type="number"] { width: 100% }`, und ein
+   Typ-plus-Attribut-Selektor schlaegt eine blosse Klasse - dieselbe Falle
+   wie bei `.schnitt-blende-feld` weiter oben. */
+.schnitt-slices-feld input[type="number"] {
+  width: 5.5rem;
+  min-height: 26px;
+  flex: 0 0 auto;
+  padding: 2px var(--s1);
+  text-align: right;
+  font-family: var(--zahl);
+  font-size: var(--t-xs);
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+
+.schnitt-slices-feld input[type="number"]::-webkit-outer-spin-button,
+.schnitt-slices-feld input[type="number"]::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.schnitt-slices-feld input[type="range"] {
+  flex: 1 1 auto;
+  min-width: 6rem;
+}
+
+.schnitt-slices-feld select {
+  min-height: 26px;
+  flex: 1 1 auto;
+  max-width: 9rem;
+  padding: 2px var(--s1);
+}
+
+.schnitt-slices-knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+
+/* Der Rahmen kommt hier vom Knopf und nicht von einer Gruppe. `.ansicht-knopf`
+   traegt in `index.css` ausdruecklich `border: 0` - den Rahmen zieht sonst
+   `.ansicht` um sich herum (siehe der Griff zum Deckband in `schnitt.html`). */
+.schnitt-slices-knoepfe .ansicht-knopf {
+  border: 1px solid var(--rand-stark);
+  border-radius: 4px;
+  font-size: var(--t-xs);
+  padding: 2px var(--s2);
+  min-height: 26px;
+}
+
+.schnitt-slices-knoepfe .ansicht-knopf:first-child {
+  border-left: 1px solid var(--rand-stark);
+}
+
+/* Derselbe Wert wie bei `.schieber:disabled` - ein gesperrter Griff sieht
+   ueberall gleich aus. */
+.schnitt-slices-feld button:disabled,
+.schnitt-slices-feld input:disabled,
+.schnitt-slices-feld select:disabled {
+  opacity: var(--gesperrt);
+}
+
+.schnitt-slices-stand {
+  flex: 0 0 100%;
+  margin: 0;
+  font-size: var(--t-xs);
+  color: var(--gedaempft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Abschnitte: Schnitte in Schnitten
+
+   Ein Abschnitt sieht nicht aus wie ein Clip, und das ist der Punkt. Er lässt
+   sich auf der Fläche nicht ziehen, nicht kürzen und nicht wählen; eine Kachel,
+   die aussähe wie eine Clipkachel und auf keinen Griff reagierte, wäre die
+   schlimmere Lüge. */
+.schnitt-gruppe {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border-radius: var(--radius-s);
+  background: color-mix(in srgb, var(--spur-farbe, var(--clip)) 45%, transparent);
+  border: 1px dashed var(--schrift);
+  padding: 2px 6px;
+  overflow: hidden;
+  font-size: 0.75rem;
+  color: var(--schrift);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: default;
+}
+
+.schnitt-gruppe[data-ziel="true"] {
+  border-style: solid;
+  box-shadow: inset 0 0 0 2px var(--signal);
+}
+
+.schnitt-gruppe[data-ziel="true"]::after {
+  content: 'Ziel';
+  position: absolute;
+  right: 6px;
+  bottom: 3px;
+  font-weight: 700;
+  background: var(--grund);
+  padding: 1px 4px;
+  border-radius: var(--radius-s);
+}
+
+.schnitt-gruppe:focus-visible { outline: 2px solid var(--schrift); outline-offset: -3px; }
+
+.schnitt-abschnitt-ziel {
+  flex: 0 0 100%;
+  margin: 0 0 var(--s1);
+  font-size: var(--t-xs);
+  white-space: normal;
+}
+
+.schnitt-gruppe-name {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* ── Die Pegel-Klappe im Werkzeugband
+   Dieselbe Form wie die Slice-Klappe daneben (`.schnitt-band-klappe`), aber eigene
+   Regeln. Die Klappe selbst, ihr Griff und ihr Feld kommen aus den gemeinsamen
+   Regeln; hier steht nur, was IN ihr liegt. */
+/* Zwei mal zwei. */
+.schnitt-pegel-gruppe {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  flex: 1 1 47%;
+  min-width: 15rem;
+}
+.schnitt-pegel-zeile {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  font-size: var(--t-xs);
+}
+.schnitt-pegel-zeile > span:first-child {
+  flex: 0 0 4.25rem;
+  color: var(--gedaempft);
+}
+/* Ein Haken ist ein Haken und kein Kasten. */
+.schnitt-pegel-feld input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+/* Die Messwerte stehen rechtsbuendig auf der Zifferngrundlinie: Wer zwei
+   Zahlen untereinander vergleicht, soll das Komma an derselben Stelle
+   finden. */
+.schnitt-pegel-zeile > output {
+  flex: 1 1 auto;
+  text-align: right;
+  font-family: var(--zahl);
+  font-variant-numeric: tabular-nums;
+}
+.schnitt-pegel-feld input[type="number"] {
+  width: 5rem;
+  min-height: 26px;
+  flex: 0 0 auto;
+  padding: 2px var(--s1);
+  text-align: right;
+  font-family: var(--zahl);
+  font-size: var(--t-xs);
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+.schnitt-pegel-feld input[type="number"]::-webkit-outer-spin-button,
+.schnitt-pegel-feld input[type="number"]::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.schnitt-pegel-feld select {
+  min-height: 26px;
+  flex: 1 1 auto;
+  max-width: 9rem;
+  padding: 2px var(--s1);
+}
+.schnitt-pegel-knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+.schnitt-pegel-knoepfe .ansicht-knopf {
+  border: 1px solid var(--rand-stark);
+  border-radius: 4px;
+  font-size: var(--t-xs);
+  padding: 2px var(--s2);
+  min-height: 26px;
+}
+/* Gesperrt und nicht versteckt — dieselbe Regel wie in der Slice-Klappe:
+   Was man ausdruecklich aufgeklappt hat, soll nicht unter einem
+   verschwinden. */
+.schnitt-pegel-feld button:disabled,
+.schnitt-pegel-feld input:disabled,
+.schnitt-pegel-feld select:disabled {
+  opacity: var(--gesperrt);
+}
+.schnitt-pegel-stand {
+  flex: 0 0 100%;
+  margin: 0;
+  font-size: var(--t-xs);
+  color: var(--gedaempft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Spektrum
+
+   Zwei Dinge: die Klappe im Werkzeugband (wie die Slices daneben) und die
+   Ebene ueber der Nahansicht.
+
+   Die Ebene liegt absolut ueber dem Nahansichts-Canvas und nicht neben ihm. */
+.schnitt-spektrum-bild {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--nah-bild-hoehe);
+  /* Der Zug zieht ein Rechteck auf; ohne dies waehlte der Browser Text
+     oder begaenne ein eigenes Bild-Ziehen. */
+  touch-action: none;
+  cursor: crosshair;
+}
+.schnitt-spektrum-bild[hidden] {
+  display: none;
+}
+
+.schnitt-spektrum-gruppe {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  flex: 1 1 14rem;
+  min-width: 12rem;
+}
+.schnitt-spektrum-zeile {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  font-size: var(--t-xs);
+  color: var(--gedaempft);
+}
+.schnitt-spektrum-zeile input[type="number"] {
+  width: 5rem;
+}
+.schnitt-spektrum-knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+.schnitt-spektrum-knoepfe .ansicht-knopf {
+  border: 1px solid var(--rand-stark);
+  border-radius: 4px;
+  font-size: var(--t-xs);
+  padding: 2px var(--s2);
+  min-height: 26px;
+}
+/* Gesperrt und nicht versteckt - dieselbe Regel wie in der Slice-Klappe. */
+.schnitt-spektrum-feld button:disabled,
+.schnitt-spektrum-feld input:disabled {
+  opacity: var(--gesperrt);
+}
+/* Die Grenze des Verfahrens. Sie steht in voller Breite unter den Gruppen,
+   damit sie nicht als Fussnote neben einem Knopf verschwindet. */
+.schnitt-spektrum-hilfe {
+  flex: 0 0 100%;
+  margin: 0;
+  font-size: var(--t-xs);
+  line-height: 1.45;
+  color: var(--gedaempft);
+}
+.schnitt-spektrum-stand {
+  flex: 0 0 100%;
+  margin: 0;
+  font-size: var(--t-xs);
+  color: var(--schrift);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   Automationsbahn und Freeze */
+
+/* Die Klappe. `static` und nicht `relative`, aus demselben Grund wie bei
+   `.schnitt-spur-eq`: Das Feld haengt am Kopf, der `sticky` ist und damit
+   der Bezugsrahmen; an dieser Klappe waeren `left: 100%` nur 26 px. */
+.schnitt-spur-auto {
+  flex: 0 0 auto;
+  position: static;
+}
+
+.schnitt-spur-auto-griff {
+  display: block;
+  width: 100%;
+  height: 18px;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--taste);
+  box-shadow: none;
+  color: var(--schrift);
+  font-size: 10px;
+  line-height: 18px;
+  text-align: center;
+  letter-spacing: 0;
+  cursor: pointer;
+  /* Kein Dreieck — auf 26 px ist es breiter als der Buchstabe, und der Zustand steht
+     schon am Rahmen. */
+  list-style: none;
+}
+
+.schnitt-spur-auto-griff::-webkit-details-marker {
+  display: none;
+}
+
+.schnitt-spur-auto-griff:hover {
+  background: var(--taste-hell);
+}
+
+.schnitt-spur-auto-griff:focus-visible {
+  outline: var(--fokus);
+  outline-offset: var(--fokus-abstand);
+}
+
+/* Offen: nur der Rahmen, keine Fuellung — dieselbe Messung wie bei der
+   EQ-Klappe (2,25:1 im hellen Thema fuer `--marke-hell` auf `--auf-marke`,
+   WCAG 1.4.3 verlangt 4,5:1 fuer Text). */
+.schnitt-spur-auto[open] > .schnitt-spur-auto-griff {
+  border-color: var(--schrift);
+  font-weight: 700;
+}
+
+/* Eine Spur mit Punkten oder mit Frost wird auch zugeklappt sichtbar —
+   ueber Schriftschnitt und Rahmen, nie ueber Farbe allein (WCAG 1.4.1). */
+.schnitt-spur-auto[data-gestellt="true"] > .schnitt-spur-auto-griff {
+  border-color: var(--schrift);
+  color: var(--schrift);
+  font-weight: 700;
+}
+
+/* Eingefroren: dazu die Schraffur, damit „gestellt" und „eingefroren"
+   unterscheidbar bleiben. */
+.schnitt-spur-auto[data-frost="true"] > .schnitt-spur-auto-griff {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--erhoben) 0 4px,
+    var(--erhoben-hoch, var(--karte)) 4px 8px
+  );
+}
+
+.schnitt-spur-auto-feld {
+  /* Bezug ist `.schnitt-spur-kopf` (position: sticky).
+
+     Das Feld liegt in der Kopfspalte unter dem Kopf, nicht ueber der Zeit. */
+  position: absolute;
+  left: 0;
+  top: 100%;
+  width: calc(var(--kopf-breite) - 2px);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  /* Eine Spalte, die nicht umbricht, und Stretch statt der Mitte (`.seq-zug-feld` in `index.css` bricht um und zentriert). In einer
+     UMBRECHENDEN Spalte ist die Breite der Zeile die des breitesten Kindes (jede Zeile ist eine Reihe für sich), erst ohne Umbruch ist
+     sie die des Feldes — dann füllen die Zeilen es, und die Auswahl- und Zahlenfelder in ihnen geben nach (`min-width: 0` steht schon an
+     ihnen). */
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: var(--s1);
+  padding: var(--s2);
+  border: 1px solid transparent;
+  background: var(--blase);
+  box-shadow: var(--lichtkante), var(--schatten-l);
+}
+
+/* Der Kopf mit der offenen Klappe liegt ueber den spaeteren Koepfen und ueber der Summenleiste. Das Feld ragt in die Kopfspalte unter ihm,
+   und dort stehen Koepfe mit demselben z-index 5, die im Baum spaeter kommen (die Bahnkopfzeile `.schnitt-auto-kopf`, die Koepfe der
+   naechsten Spuren), und die klebende Summenleiste (6): Sie malten sonst ueber das Feld, dessen z-index 30 nur innerhalb seines eigenen
+   Kopfes gilt (ein klebender Kopf ist ein Stapelkontext). */
+.schnitt-spur-kopf:has(.schnitt-spur-auto[open]) {
+  z-index: 7;
+}
+
+/* Bei niedriger Arbeitsfläche liegt die Klappe neben der Zeit. Die Bibliothek kehrt beim
+   Schließen unverändert zurück; eine eingeklappte Säule wird nicht dauerhaft geöffnet. */
+.schnitt-koerper[data-auto-dock="true"] .schnitt-bib {
+  visibility: hidden;
+}
+
+.schnitt-seite[data-saeule="zu"] .schnitt-koerper[data-auto-dock="true"] {
+  padding-left: 240px;
+}
+
+.schnitt-spur-auto-feld[data-andockt="true"] {
+  position: fixed;
+  left: var(--auto-links);
+  top: var(--auto-oben);
+  max-height: var(--auto-hoehe);
+  overflow-y: auto;
+}
+
+.schnitt-auto-dock-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s1);
+  font-size: var(--t-xs);
+  color: var(--schrift);
+}
+
+.schnitt-auto-dock-kopf[hidden] {
+  display: none;
+}
+
+.schnitt-auto-dock-kopf .schnitt-auto-knopf {
+  flex: 0 0 auto;
+}
+
+.schnitt-auto-zeile {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+}
+
+.schnitt-auto-zeile > .seq-zug-schild {
+  flex: 0 0 3.5rem;
+}
+
+.schnitt-auto-zeile > select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Das lange Automationsziel bekommt die volle Klappenbreite. Die Auswahl
+   steht zusaetzlich vollstaendig in der umbrechenden Erklaerung darunter. */
+.schnitt-auto-zielzeile { flex-direction: column; align-items: stretch; }
+.schnitt-auto-zielzeile > .seq-zug-schild { flex: none; }
+.schnitt-auto-zielzeile > select { width: 100%; }
+
+.schnitt-auto-rhythmus {
+  display: grid;
+  gap: var(--s1);
+  min-width: 0;
+  margin: 0;
+  padding: var(--s1) var(--s2);
+  border: 1px solid var(--rand);
+  border-radius: var(--radius-xs);
+}
+
+.schnitt-auto-rhythmus > legend {
+  padding: 0 var(--s1);
+  color: var(--gedaempft);
+  font-size: var(--t-xs);
+}
+
+.schnitt-auto-rhythmus .schnitt-auto-zeile > input[type="number"] {
+  flex: 1 1 auto;
+  width: 5em;
+  min-width: 0;
+}
+
+.schnitt-auto-knopf {
+  flex: 1 1 auto;
+  min-height: 24px;
+  padding: 0 var(--s2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  background: var(--griff-lauf) border-box;
+  box-shadow: var(--griff-schatten);
+  color: var(--schrift);
+  font: inherit;
+  font-size: var(--t-xs);
+  cursor: pointer;
+}
+
+.schnitt-auto-knopf:hover:not(:disabled) {
+  background: var(--griff-lauf-hoch) border-box;
+}
+
+.schnitt-auto-knopf:disabled {
+  opacity: var(--gesperrt);
+  cursor: default;
+}
+
+.schnitt-auto-knopf:focus-visible {
+  outline: var(--fokus);
+  outline-offset: var(--fokus-abstand);
+}
+
+.schnitt-auto-wer {
+  font-size: var(--t-xs);
+  color: var(--gedaempft);
+}
+
+/* Die Hand an der Pegelfahrt: ein Regler in der Zeile, gleich breit wie die Auswahlfelder darüber. */
+.schnitt-auto-zeile > .schnitt-auto-hand {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.schnitt-auto-hand:disabled {
+  opacity: var(--gesperrt);
+}
+
+/* Warum ein Handgriff gilt oder nicht gilt: ein Satz unter dem Regler, kein Dauertext in der Bahn. */
+.schnitt-auto-erklaerung {
+  margin: 0;
+  font-size: var(--t-xs);
+  line-height: 1.3;
+  color: var(--gedaempft);
+  overflow-wrap: anywhere;
+}
+
+.schnitt-auto-erklaerung:empty {
+  display: none;
+}
+
+/* Wer schreibt, und was klingt: das Wort sagt es, und der Rahmen sagt es auch (gestrichelt = Fahrt, durchgezogen = Hand) —
+   nicht die Farbe allein (WCAG 1.4.1). Es bricht um statt über den Kopf hinauszulaufen. */
+.schnitt-auto-schreiber {
+  display: block;
+  padding: 1px 4px;
+  border: 1px dashed var(--rand-stark);
+  border-radius: var(--radius-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.schnitt-auto-schreiber[data-schreiber="hand"] {
+  border-style: solid;
+  color: var(--schrift);
+  font-weight: 600;
+}
+
+.schnitt-auto-schreiber[hidden] {
+  display: none;
+}
+
+/* ── Die Bahn ──────────────────────────────────────────────────────── */
+
+.schnitt-auto-reihe {
+  display: flex;
+  min-width: max-content;
+  align-items: stretch;
+  min-height: var(--auto-hoehe, 64px);
+  border-bottom: 1px solid var(--rand);
+}
+
+/* Der Kopf klebt links wie der Spurkopf darueber — sonst waere er beim
+   ersten waagerechten Rollen weg. `z-index: 5` wie dort. */
+.schnitt-auto-kopf {
+  flex: 0 0 var(--kopf-breite);
+  position: sticky;
+  left: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 0 6px;
+  background: var(--karte);
+  border-right: 1px solid var(--rand);
+  font-size: var(--t-xs);
+  color: var(--gedaempft);
+}
+
+.schnitt-auto-marke {
+  color: var(--schrift);
+}
+
+.schnitt-auto-zahl {
+  font-variant-numeric: tabular-nums;
+}
+
+.schnitt-auto-bahn {
+  position: relative;
+  flex: 0 0 auto;
+  /* Dasselbe Taktraster wie die Spurbahn, damit ein Punkt sichtbar auf
+     einem Takt sitzt und nicht daneben — samt `--raster-takte`, das die
+     Linien bei kleiner Taktweite ausdünnt (siehe `.schnitt-spur-bahn`). */
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      var(--takt-linie) 0 1px,
+      transparent 1px calc(var(--takt) * var(--raster-takte, 1))
+    );
+  background-position: 0 0;
+}
+
+.schnitt-auto-linie {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Linie und Punkte in der Spurfarbe: Rot heisst Abspielen, die Bahn gehört zu ihrer Spur. Der gewählte Punkt trägt einen
+   `--signal`-Ring (Auswahl überall in derselben Farbe). */
+.schnitt-auto-zug {
+  fill: none;
+  stroke: var(--spur-farbe, var(--clip));
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+/* Der Punkt. Zehn Pixel Kachel auf einem Ziel von 24 x 24 px: Der Knopf selbst ist
+   klein, damit die Linie darunter lesbar bleibt, seine Trefferflaeche ist es nicht
+   (`::before`). */
+.schnitt-auto-punkt {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  padding: 0;
+  border: 1px solid var(--grund);
+  border-radius: 50%;
+  background: var(--spur-farbe, var(--clip));
+  cursor: grab;
+  touch-action: none;
+}
+
+.schnitt-auto-punkt::before {
+  content: '';
+  position: absolute;
+  inset: -7px;
+}
+
+.schnitt-auto-punkt:active {
+  cursor: grabbing;
+}
+
+/* Die Kurve am Punkt — Form, nicht Farbe (WCAG 1.4.1): rund ist linear,
+   eckig ist gehalten, eine Raute ist exponentiell. */
+.schnitt-auto-punkt[data-kurve="gehalten"] {
+  border-radius: 1px;
+}
+
+.schnitt-auto-punkt[data-kurve="exponentiell"] {
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
+
+.schnitt-auto-punkt[data-gewaehlt="true"] {
+  background: var(--spur-farbe, var(--clip));
+  border-color: var(--grund);
+  box-shadow: 0 0 0 2px var(--signal);
+}
+
+.schnitt-auto-punkt:focus-visible {
+  outline: var(--fokus);
+  outline-offset: 2px;
+}
+
+/* Eine eingefrorene Spur traegt eine Schraffur ueber ihrer Bahn.
+
+   Ueber die Bahn und nicht IN sie: `.schnitt-spur-bahn` traegt schon zwei
+   Verlaeufe; ein dritter haette entweder sie oder sich selbst verdrängt. */
+.schnitt-spur[data-frost="true"] .schnitt-spur-bahn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 6px,
+    var(--rand-stark) 6px 8px
+  );
+  opacity: 0.18;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   Stems — die Quellentrennung */
+.schnitt-stems-gruppe {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  flex: 1 1 12rem;
+  min-width: 10rem;
+}
+.schnitt-stems-zeile {
+  display: flex;
+  align-items: center;
+  /* Die Auswahl rutscht unter ihre Beschriftung statt neben sie. */
+  flex-wrap: wrap;
+  gap: var(--s1);
+  margin: 0;
+  font-size: var(--t-xs);
+  color: var(--gedaempft);
+}
+/* Volle Gruppenbreite, und `min-width: 0` erst dadurch unschaedlich: Ohne
+   die eigene Zeile schrumpfte das Feld mit der Reihe mit. */
+.schnitt-stems-zeile select {
+  flex: 1 1 100%;
+  min-width: 0;
+  font-size: var(--t-xs);
+}
+.schnitt-stems-knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+.schnitt-stems-knoepfe .ansicht-knopf {
+  border: 1px solid var(--rand-stark);
+  border-radius: 4px;
+  font-size: var(--t-xs);
+  padding: 2px var(--s2);
+  min-height: 26px;
+}
+/* Gesperrt und nicht versteckt - dieselbe Regel wie in der Spektrum-Klappe:
+   Ein Knopf, der verschwindet, sobald er nicht geht, laesst den Anwender
+   nach ihm suchen. */
+.schnitt-stems-feld button:disabled,
+.schnitt-stems-feld select:disabled {
+  opacity: var(--gesperrt);
+}
+/* Die Grenze des Verfahrens, in voller Breite unter den Gruppen - damit sie
+   nicht als Fussnote neben einem Knopf verschwindet. */
+.schnitt-stems-hilfe {
+  flex: 0 0 100%;
+  margin: 0;
+  font-size: var(--t-xs);
+  line-height: 1.45;
+  color: var(--gedaempft);
+}
+.schnitt-stems-stand {
+  flex: 0 0 100%;
+  margin: 0;
+  font-size: var(--t-xs);
+  color: var(--schrift);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Der Stem einer eingefrorenen Spur: gesperrt. Er hat keine Griffe (`schnitt.js`
+   baut sie nicht), und der Zeiger sagt es - die Schraffur liegt schon ueber der
+   ganzen Bahn (`.schnitt-spur[data-frost]`). */
+.schnitt-clip[data-eingefroren="true"] {
+  cursor: not-allowed;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   die Regler einer eingefrorenen Spur
+
+   Pegel, Panorama und Kette stecken im Stem; die Engine nimmt fuer die Spur die
+   neutrale Stufe. */
+.schnitt-spur-kopf[data-unwirksam="ja"] .schnitt-spur-fader,
+.schnitt-spur-kopf[data-unwirksam="ja"] .schnitt-spur-db,
+.schnitt-spur-kopf[data-unwirksam="ja"] .schnitt-spur-pan,
+.schnitt-spur-kopf[data-unwirksam="ja"] .schnitt-spur-pan-wert {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* Die EQ-Klappe bleibt aufklappbar (wer sehen will, was im Stem steckt, soll es sehen), ihr Griff ist
+   gedaempft, und im Feld stehen die Regler gesperrt unter einem Satz. */
+.schnitt-spur-eq[data-unwirksam="ja"] > .schnitt-spur-eq-griff {
+  opacity: 0.6;
+}
+
+.schnitt-spur-eq[data-unwirksam="ja"] .seq-zug-band {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.schnitt-spur-eq-hinweis {
+  flex: 0 0 100%;
+  margin: 0;
+  font-size: var(--t-xs);
+  line-height: 1.35;
+  color: var(--schrift);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   der Reparaturbericht
+
+   Die Klappe steht mit `hidden` im Band und gehoert zu den Klappen
+   (`.schnitt-band-klappe`); `zeichneReparatur` zeigt sie erst, wenn die Flaeche
+   Clips nicht lesen oder nicht zeigen kann. */
+.schnitt-reparatur[hidden] {
+  display: none;
+}
+.schnitt-reparatur-feld {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  width: min(32rem, calc(100vw - 2 * var(--s2)));
+}
+.schnitt-reparatur-kopf {
+  margin: 0;
+  font-size: var(--t-xs);
+  line-height: 1.45;
+  color: var(--schrift);
+}
+/* Eine Zeile ohne Text nimmt keinen Platz: Gibt es nur eine der beiden Arten,
+   steht die andere nicht als leerer Absatz im Feld. */
+.schnitt-reparatur-kopf:empty,
+.schnitt-reparatur-liste:empty {
+  display: none;
+}
+.schnitt-reparatur-liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--t-xs);
+}
+.schnitt-reparatur-liste li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+.schnitt-reparatur-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--schrift);
+}
+.schnitt-reparatur-grund {
+  flex: 0 0 auto;
+  color: var(--gedaempft);
+}
+.schnitt-reparatur-knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+.schnitt-reparatur-knoepfe .ansicht-knopf {
+  border: 1px solid var(--rand-stark);
+  border-radius: 4px;
+  font-size: var(--t-xs);
+  padding: 2px var(--s2);
+  min-height: 26px;
+}
+
+.schnitt-pad-transfer { border-top: 1px solid var(--rand); margin-top: var(--s3); padding-top: var(--s3); }
+.schnitt-pad-transfer > summary { cursor: pointer; font-weight: 600; }
+.schnitt-pad-inhalt { display: grid; gap: var(--s2); margin-top: var(--s2); min-width: 0; }
+.schnitt-pad-felder { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.schnitt-pad-felder label { display: grid; gap: var(--s1); }
+.schnitt-pad-liste { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--s2); list-style: none; margin: 0; padding: 0; }
+.schnitt-pad { display: grid; gap: var(--s1); padding: var(--s2); border: 1px solid var(--rand-stark); border-radius: var(--radius); overflow-wrap: anywhere; }
+.schnitt-pad strong { color: var(--signal); }
+.schnitt-pad small { color: var(--gedaempft); }
+.schnitt-pad[data-stand="bestaetigt"] { border-color: var(--gut); }
+.schnitt-pad[data-stand="unbestaetigt"] { border-color: var(--schlecht); }
+.schnitt-pad-inhalt > button, .schnitt-pad-inhalt > a { justify-self: start; white-space: normal; }
+.schnitt-pad-inhalt p { margin: 0; }
+
+.schnitt-ebenen { width:min(960px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; box-sizing:border-box; color:var(--schrift); background:var(--karte); border:1px solid var(--rand); border-radius:var(--radius); padding:16px; }
+.schnitt-ebenen::backdrop { background:#0009; }
+.schnitt-ebenen-kopf { display:flex; align-items:center; justify-content:space-between; gap:16px; position:sticky; top:-16px; padding:12px 0; background:var(--karte); z-index:2; }
+#schnitt-ebenen-pfad,.schnitt-ebenen-aktionen { display:flex; flex-wrap:wrap; gap:8px; align-items:end; margin:8px 0; }
+.schnitt-ebenen-aktionen label { display:grid; gap:4px; max-width:180px; font-size:var(--t-s); }
+.schnitt-ebenen-aktionen input { min-width:0; width:100%; box-sizing:border-box; }
+.schnitt-ebenen-spur { padding:8px; border-bottom:1px solid var(--rand); }
+.schnitt-ebenen-clip { display:block; margin:4px 0 4px min(var(--von),70%); width:clamp(180px,var(--anteil),100%); max-width:calc(100% - min(var(--von),70%)); min-height:38px; overflow:hidden; text-overflow:ellipsis; padding:8px; border:1px solid var(--signal); border-radius:var(--radius); color:var(--schrift); background:var(--tief); text-align:left; cursor:pointer; }
+.schnitt-ebenen-clip[aria-pressed=true] { outline:2px solid var(--signal); outline-offset:2px; }
+.schnitt-ebenen-auswahl { padding:12px 0; border-top:1px solid var(--rand); }
+.schnitt-ebenen-auswahl>button { margin:4px; }
+/* ── Die Rolle als Platte
+   Das Bild links, rechts Zeile für Zeile, was man damit tut: gleiche kleine Tasten, Felder so breit wie ihr Inhalt, Fugen. */
+.piano-roll[open] .piano-roll-koerper { display:grid; grid-template-columns:600px minmax(0,1fr); grid-auto-rows:min-content; align-items:start; gap:0 16px; padding:0 16px 8px; }
+.piano-roll-koerper > .piano-roll-bild { grid-column:1; grid-row:1 / span 9; }
+.piano-roll-koerper > :is(.piano-roll-griffe,.piano-roll-verlauf,.piano-roll-adresse,.piano-roll-ebenen,.piano-roll-timing,.piano-roll-audio) { grid-column:2; display:flex; flex-flow:row wrap; align-items:center; gap:4px 12px; min-width:0; min-height:36px; margin:0; padding:4px 0; box-sizing:border-box; border:0; background:none; box-shadow:0 1px 0 var(--fuge,var(--haar)); }
+.piano-roll-koerper > .piano-roll-griffe { gap:2px; }
+.piano-roll-koerper > .piano-roll-stand { grid-column:1 / -1; margin:6px 0 0; color:var(--gedaempft); font:12px var(--schrift-platte); }
+.piano-roll-koerper .piano-roll-wahl:not([hidden]) { display:inline-flex; flex-direction:row; align-items:center; gap:6px; margin:0; font:12px var(--schrift-platte,inherit); white-space:nowrap; }
+.piano-roll-koerper .knopf { width:auto; min-width:0; height:24px; min-height:24px; padding:0 8px; border:0; border-radius:2px; background:transparent; box-shadow:none; color:var(--gedaempft); font:500 12px var(--schrift-platte,inherit); white-space:nowrap; }
+.piano-roll-koerper .knopf:is(:hover:not(:disabled),:focus-visible) { background:var(--erhoben); color:var(--schrift); }
+.piano-roll-koerper #piano-roll-sichern { color:var(--schrift); }
+.piano-roll-koerper #piano-roll-spielen { margin-left:12px; }
+.piano-roll-koerper :is(#piano-roll-leeren,.piano-roll-schalter) { margin-left:12px; }
+.piano-roll-koerper :is(select,input[type="number"]) { width:auto; height:24px; min-height:24px; padding-block:0; border:0; border-radius:2px; background-color:var(--mulde); box-shadow:none; font:12px var(--schrift-platte,inherit); }
+.piano-roll-koerper .piano-roll-zahl input[type="number"] { width:52px; min-height:24px; padding-inline:6px; }
+.piano-roll-koerper .piano-roll-schalter { position:relative; display:inline-flex; align-items:center; height:24px; min-height:24px; padding:0 8px; border:0; border-radius:2px; background:transparent; box-shadow:none; color:var(--gedaempft); font:500 12px var(--schrift-platte,inherit); cursor:pointer; }
+.piano-roll-koerper .piano-roll-schalter::before, .piano-roll-koerper .piano-roll-schalter::after { display:none; }
+.piano-roll-koerper .piano-roll-schalter > input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.piano-roll-koerper .piano-roll-schalter:has(> input:checked) { background:var(--taste-an); color:var(--taste-schrift); }
+.piano-roll-koerper .piano-roll-schalter:has(> input:focus-visible) { outline:var(--fokus); }
+.piano-roll-koerper .piano-roll-audio > .piano-roll-audio-griff { height:24px; padding:0 8px; border:0; border-radius:2px; background:transparent; color:var(--gedaempft); font:500 12px var(--schrift-platte,inherit); line-height:24px; }
+.piano-roll-koerper .piano-roll-audio > .piano-roll-audio-griff:hover { background:var(--erhoben); color:var(--schrift); }
+@media (max-width: 1180px) { .piano-roll[open] .piano-roll-koerper { grid-template-columns:minmax(0,1fr); } .piano-roll-koerper > * { grid-column:1; } .piano-roll-koerper > .piano-roll-bild { grid-row:auto; } }
+.piano-roll-quellenbindung { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:8px; border:1px solid var(--rand); }
+.piano-roll-quellenbindung[hidden] { display:none; }
+.piano-roll-quellenbindung p { flex-basis:100%; margin:0; }
+
+#schnitt-warp-bahn { position:relative; background:var(--display); padding:0 20px; margin:12px 0; border:1px solid var(--rand-stark); }
+#schnitt-warp-welle { display:block; width:100%; height:130px; }
+#schnitt-warp-griffe { position:absolute; inset:0 20px; pointer-events:none; }
+/* Die Beschriftung steht auf dem 24-px-Signalkopf (Schrift --auf-signal ist für ihn gemacht), nicht mitten in der Welle.
+   Die festen Anker wachsen nach innen: der Anfang mit der Linie links am Anker, das Ende mit der Linie rechts am Anker. */
+.schnitt-warp-marker { position:absolute; top:0; height:130px; min-width:28px; padding:4px; display:flex; align-items:flex-start; justify-content:center; transform:translateX(-50%); color:var(--auf-signal); border:0; border-left:2px solid var(--signal); border-radius:var(--radius-s); background:linear-gradient(var(--signal) 24px,transparent 24px); cursor:ew-resize; pointer-events:auto; touch-action:none; font-size:var(--t-s); }
+.schnitt-warp-marker[data-anker=anfang] { transform:none; }
+.schnitt-warp-marker[data-anker=ende] { transform:translateX(-100%); border-left:0; border-right:2px solid var(--signal); }
+.schnitt-warp-marker[aria-pressed=true] { outline:2px solid var(--gut); outline-offset:2px; }
+#schnitt-warp-faktoren { display:flex; flex-wrap:wrap; gap:8px; color:var(--gedaempft); font-size:var(--t-s); }
+#schnitt-warp-faktoren span { padding:4px 8px; border:1px solid var(--rand); border-radius:var(--radius-s); }
+
+/* Fester Masterstand und Dateivorschau in der vorhandenen rollbaren Exportkarte. */
+.export-masterstand { display: grid; gap: .65rem; margin: .75rem 0 0 1.4rem; }
+.export-masterstand[hidden] { display: none; }
+.export-masterstand label { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.export-masterstand input, .export-masterstand select { min-width: 0; max-width: 100%; }
+.export-vorhoer-aktionen { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.piano-roll-quellenvorschau { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.piano-roll-quellenvorschau label { display: flex; gap: .35rem; align-items: center; }
+.piano-roll-quellenvorschau input { width: 7rem; max-width: 100%; }
+
+/* Arbeitsplatz in niedrigen Fenstern. Die gewählte Spurhöhe bleibt erhalten. */
+@media (max-height: 640px) {
+  .schnitt-decks-zeilen {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+    gap: var(--s1) var(--s3);
+    max-height: 64px;
+  }
+
+  .schnitt-decks-zeile { flex-wrap: wrap; }
+  .schnitt-decks-fader { flex-basis: 96px; width: 96px; }
+  .schnitt-decks-pegel { flex-basis: 56px; }
+
+  .schnitt-bib { gap: 6px; padding: 8px; }
+  .schnitt-bib > .schnitt-bib-liste {
+    flex: 1 0 9rem;
+    min-height: 9rem;
+  }
+
+  .schnitt-einstieg { margin-bottom: 0; }
+  .schnitt-einstieg > summary {
+    padding: 6px 8px;
+    font-size: var(--t-s);
+    line-height: 1.4;
+  }
+
+  .schnitt-flaeche { position: relative; }
+
+  .schnitt-leer {
+    position: absolute;
+    top: calc(var(--uebersicht-hoehe) + var(--regionen-hoehe) + var(--loop-hoehe) + 24px);
+    left: var(--kopf-breite);
+    margin: 8px 16px;
+    max-width: 50ch;
+    font-size: 0.8rem;
+    pointer-events: none;
+  }
+}
+
+/* ── Die Fußzeile
+   ein Satz, der sagt, was gerade geschieht, und rechts die drei Handgriffe, die man sonst nicht findet. Unter 1100 px
+   entfallen die Handgriffe — der Satz links geht vor. */
+.schnitt-fuss {
+  position: sticky;
+  bottom: 0;
+  z-index: 7;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 22px;
+  padding: 0 12px;
+  background: var(--platte);
+  border-top: 1px solid var(--fuge);
+  color: var(--gedaempft);
+  font-size: 11px;
+  font-family: var(--schrift-platte);
+}
+
+.schnitt-fuss .schnitt-stand {
+  line-height: 20px;
+}
+
+.schnitt-fuss-hinweise {
+  display: flex;
+  flex: none;
+  gap: 18px;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.schnitt-fuss-hinweis kbd {
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  color: var(--schrift);
+  font: 10.5px/15px var(--schrift-platte);
+  background: none;
+  box-shadow: none;
+}
+
+@media (max-width: 1099px) {
+  .schnitt-fuss-hinweise {
+    display: none;
+  }
+}
+
+/* Eine offene Werkzeugklappe muss über dem klebenden Lineal und den Köpfen
+   anklickbar bleiben, auch wenn sie links neben die Auswahl ausweicht. */
+.schnitt-band:has(.schnitt-band-klappe[open]) { z-index: 12; }

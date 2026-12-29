@@ -1,0 +1,172 @@
+/* ══════════════════════════════════════════════════════════════════════
+
+   Dieselbe Platte wie Deck, Mixer und Master: Fugen statt Kästen, gedruckte Namen, Tasten von 24 px. Über die volle Breite
+   stehen Aufnahme, Signalwege und Ausgabe nebeneinander, darunter Verlauf, Diagnose und Testton; die waagerechte Fuge läuft
+   durch. */
+
+/* ── 0 · Das Raster ─────────────────────────────────────────────────── */
+#tafel-technik:not(#nie) { padding: 0; }
+
+.technik-raster {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(min-content, 1fr);
+}
+.technik-spalte { display: flex; flex-direction: column; min-width: 0; grid-row: 1; align-self: start; }
+.technik-raster > .technik-spalte:nth-of-type(1) { grid-column: 1; }
+.technik-raster > .technik-spalte:nth-of-type(2) { grid-column: 2; }
+.technik-raster:not([data-verlauf]) > .technik-spalte:nth-of-type(1),
+.technik-raster[data-verlauf="rechts"] > .technik-spalte:nth-of-type(1),
+.technik-raster[data-verlauf="links"] > .technik-spalte:nth-of-type(2) { grid-row: 1 / span 2; }
+.technik-raster[data-verlauf="links"] > .technik-verlauf { grid-column: 1; }
+.technik-raster[data-verlauf="unten"] > .technik-verlauf { grid-column: 1 / -1; }
+.technik-raster[data-verlauf="schmal"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+.technik-raster[data-verlauf="schmal"] > * { grid-column: 1; grid-row: auto; }
+
+.technik-raster[data-verlauf="breit"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(min-content, 1fr); }
+.technik-raster[data-verlauf="breit"] > .technik-spalte { display: contents; }
+.technik-raster[data-verlauf="breit"] .technik-aufnahme { grid-area: 1 / 1; }
+.technik-raster[data-verlauf="breit"] .technik-wege-karte { grid-area: 1 / 2; }
+.technik-raster[data-verlauf="breit"] .technik-ausgabe { grid-area: 1 / 3; }
+.technik-raster[data-verlauf="breit"] > .technik-verlauf { grid-area: 2 / 1 / 4 / 2; min-height: 0; }
+.technik-raster[data-verlauf="breit"] .technik-diagnose-karte { grid-area: 2 / 2; }
+.technik-raster[data-verlauf="breit"] .technik-kuerzel { grid-area: 3 / 2; }
+.technik-raster[data-verlauf="breit"] .technik-testton { grid-area: 2 / 3 / 4 / 4; }
+
+/* Jede Karte ist ein Feld der Platte: Fuge links und oben. */
+#tafel-technik:not(#nie) .karte {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 14px 12px 16px;
+  box-shadow: inset 1px 0 0 var(--fuge), inset 2px 0 0 var(--fuge-licht), inset 0 1px 0 var(--fuge), inset 0 2px 0 var(--fuge-licht);
+}
+#tafel-technik:not(#nie) .technik-kuerzel { padding-top: 0; box-shadow: inset 1px 0 0 var(--fuge), inset 2px 0 0 var(--fuge-licht); }
+#tafel-technik:not(#nie) .karte-titel { margin: 0 0 6px; font: 500 11px/16px var(--schrift-platte); color: var(--gedaempft); }
+#tafel-technik:not(#nie) :is(.knopf, summary) { width: auto; height: 24px; min-height: 0; padding: 0 10px; }
+#tafel-technik:not(#nie) :is(.regler > label, .bib-feld > span, .einst-fussnote, .rec-quelle-zusatz, .technik-meldung, .rec-status) { font: 500 11px/16px var(--schrift-platte); color: var(--gedaempft); }
+#tafel-technik:not(#nie) :is(input[type="text"], select) { box-sizing: border-box; height: 24px; min-height: 0; max-width: none; }
+#tafel-technik:not(#nie) input[type="text"] { padding: 0 8px; border: 0; border-radius: 2px; background: var(--taste); box-shadow: inset 0 0 0 1px var(--fuge), 0 1px 0 var(--fuge-licht); font: 500 11.5px/24px var(--schrift-platte); }
+
+/* ── 1 · Aufnahme: woraus, wie sie heißt, los ───────────────────────── */
+#tafel-technik:not(#nie) .technik-aufnahme { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 10px; align-content: start; align-items: center; }
+#tafel-technik:not(#nie) .technik-aufnahme > * { grid-column: 1 / -1; margin: 0; }
+#tafel-technik:not(#nie) .technik-aufnahme > .karte-titel { margin-bottom: -1px; }
+#tafel-technik:not(#nie) .technik-aufnahme > .rec-quelle-leiste { grid-column: 1; }
+#tafel-technik:not(#nie) .technik-aufnahme > .rec-quelle-zusatz { grid-column: 2; justify-self: end; }
+#tafel-technik:not(#nie) .technik-aufnahme > .regler { grid-column: 1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; padding: 0; border: 0; }
+#tafel-technik:not(#nie) .technik-aufnahme > .regler > label { margin: 0; }
+#tafel-technik:not(#nie) .technik-aufnahme > :is(.einst-fussnote, .rec-status):empty { display: none; }
+/* Der runde Punkt heißt Aufnahme; läuft sie, wird daraus das Quadrat zum Anhalten. So breit wie sein längstes Wort: Er springt nicht, wenn es wechselt. */
+#tafel-technik:not(#nie) .technik-aufnahme > #rec-knopf { grid-column: 2; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 132px; }
+#rec-knopf::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--schlecht); }
+#tafel-technik:not(#nie) #rec-knopf:disabled::before { opacity: var(--gesperrt); }
+#tafel-technik:not(#nie) #rec-knopf[aria-pressed="true"] { background: var(--schlecht); color: var(--auf-signal); font-weight: 600; }
+#rec-knopf[aria-pressed="true"]::before { border-radius: 1px; background: currentcolor; }
+#tafel-technik:not(#nie) :is(.rec-mithoeren, .rec-ablegen) { padding-top: 7px; border-top: 1px solid var(--fuge); }
+/* Der Mithör-Pegel steht wie die Griffe des Testtons: Name, Schieber, Wert in einer Zeile. */
+#tafel-technik:not(#nie) .rec-mithoeren .regler { display: grid; grid-template-columns: auto minmax(0, 1fr) 58px; align-items: center; gap: 0 10px; margin: 0; padding: 0; }
+#tafel-technik:not(#nie) .rec-mithoeren .regler > label { display: contents; }
+#tafel-technik:not(#nie) .rec-mithoeren .regler output { grid-area: 1 / 3; font: 500 var(--t-s)/16px var(--schrift-platte); font-variant-numeric: tabular-nums; color: var(--schrift); text-align: right; }
+#tafel-technik:not(#nie) .rec-mithoeren .regler > input { grid-area: 1 / 2; width: 100%; margin: 0; }
+
+/* ── 2 · Die Signalwege: vier Zeilen ────────────────────────────────────
+   Symbol mit Lampe, Name, das laufende Gerät, die Taste zur Gerätewahl. Die Zahlen gibt es nur, solange es den Weg gibt. */
+.technik-wege { display: grid; }
+.technik-weg {
+  display: grid;
+  grid-template-columns: 22px 72px minmax(0, 1fr) 26px;
+  grid-template-areas:
+    "rund name geraet wahl"
+    ". werte werte werte"
+    ". meldung meldung meldung";
+  column-gap: 8px;
+  align-items: center;
+  min-height: 29px;
+  box-shadow: 0 -1px 0 var(--fuge-licht);
+}
+.technik-weg:first-child { box-shadow: none; }
+.technik-weg-rund { grid-area: rund; position: relative; display: grid; place-items: center; width: 20px; height: 20px; color: var(--gedaempft); }
+.technik-weg-rund > svg { width: 17px; height: 17px; }
+/* Die Lampe sitzt am Symbol: gefüllt = läuft, hohl = aus. Warnung und Fehler tragen dazu ein Zeichen, nie nur eine Farbe. */
+.technik-weg-rund::after { content: ""; position: absolute; right: -3px; bottom: 0; box-sizing: border-box; width: 7px; height: 7px; border-radius: 50%; background: var(--gedaempft); box-shadow: 0 0 0 1.5px var(--platte); }
+.technik-weg-name { grid-area: name; font: 600 12px/18px var(--schrift-platte); color: var(--schrift); }
+/* Ein langer Gerätename bricht um: Bei „an“ ist er die Auskunft der Zeile. */
+.technik-weg-geraet { grid-area: geraet; min-width: 0; padding-block: 5px; overflow-wrap: anywhere; font: 500 11.5px/16px var(--schrift-platte); color: var(--gedaempft); }
+.technik-weg-wahl { grid-area: wahl; display: grid; place-items: center; width: 26px; height: 20px; padding: 0; border: 0; border-radius: 2px; background: var(--taste-hell); box-shadow: 0 0 0 1px var(--fuge); color: var(--gedaempft); cursor: pointer; }
+.technik-weg-wahl > svg { width: 13px; height: 13px; }
+.technik-weg-wahl:hover { background: var(--taste-an); color: var(--taste-schrift); }
+.technik-weg[data-zustand="an"] :is(.technik-weg-rund, .technik-weg-geraet), .technik-weg[data-zustand="warnung"] :is(.technik-weg-rund, .technik-weg-geraet) { color: var(--schrift); }
+.technik-weg[data-zustand="an"] .technik-weg-rund::after { background: var(--gut); }
+.technik-weg:is([data-zustand="warnung"], [data-zustand="fehler"]) .technik-weg-rund::after { right: -5px; bottom: -2px; width: 12px; height: 12px; color: var(--platte); font: 700 10px/12px var(--schrift-platte); text-align: center; }
+.technik-weg[data-zustand="warnung"] .technik-weg-rund::after { content: "!"; border-radius: 2px; background: var(--live); }
+.technik-weg[data-zustand="fehler"] .technik-weg-rund::after { content: "\00d7"; background: var(--schlecht); }
+.technik-weg[data-zustand="fehler"] :is(.technik-weg-rund, .technik-weg-geraet) { color: var(--schlecht); }
+.technik-weg:is([data-zustand="aus"], [data-zustand="unbekannt"]) .technik-weg-rund::after { background: var(--platte); border: 1px solid var(--druck); }
+
+/* Die Zahlen des Wegs. Eine Kachel ohne Wert gibt es nicht (`data-leer` aus `zeichneWeg`), und ohne eine einzige Kachel mit
+   Wert gibt es die Reihe nicht. */
+#tafel-technik:not(#nie) .technik-weg-werte { grid-area: werte; display: flex; flex-wrap: wrap; gap: 0 16px; margin: -3px 0 5px; }
+#tafel-technik:not(#nie) .technik-weg-werte > div { flex-direction: row; align-items: baseline; gap: 5px; }
+#tafel-technik:not(#nie) .technik-weg-werte dd { font: 500 11.5px/16px var(--schrift-platte); font-variant-numeric: tabular-nums; }
+#tafel-technik:not(#nie) .technik-weg-werte dt { font: 500 11px/16px var(--schrift-platte); }
+#tafel-technik:not(#nie) .technik-weg-werte > div[hidden],
+#tafel-technik:not(#nie) .technik-weg-werte > div[data-leer="true"],
+#tafel-technik:not(#nie) .technik-weg-werte:not(:has(> div:not([hidden])[data-leer="false"])) { display: none; }
+.technik-weg-meldung { grid-area: meldung; margin: 0 0 6px; }
+.technik-weg-meldung[hidden] { display: none; }
+#tafel-technik:not(#nie) .technik-roh { grid-column: 2 / -1; margin: 0 0 6px; }
+#tafel-technik:not(#nie) .technik-roh > .technik-weg-werte { margin: 5px 0 0; }
+#tafel-technik:not(#nie) .technik-roh-folge { grid-column: 2 / -1; margin: 0 0 6px; }
+
+/* ── 3 · Die Ausgabe: sechs Messwerte, die Last als Balken ──────────── */
+#tafel-technik:not(#nie) .technik-ausgabe > .kennzahlen { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; margin: 0; }
+#tafel-technik:not(#nie) .technik-ausgabe > .kennzahlen > div { flex-direction: column; }
+#tafel-technik:not(#nie) .technik-ausgabe > .kennzahlen dt { font: 500 11px/14px var(--schrift-platte); }
+#tafel-technik:not(#nie) .technik-ausgabe > .kennzahlen dd { font: 600 14px/18px var(--schrift-platte); font-variant-numeric: tabular-nums; }
+#tafel-technik:not(#nie) .technik-ausgabe > .balken { box-sizing: border-box; height: 7px; margin: 10px 0 0; border: 0; border-radius: 0; background: var(--display); box-shadow: 0 0 0 1px var(--fuge); }
+#tafel-technik:not(#nie) .technik-ausgabe .balken-spitze { background: var(--display-signal); }
+#tafel-technik:not(#nie) .technik-ausgabe .balken-marke { background: var(--display-live); }
+#tafel-technik:not(#nie) .werte { display: flex; flex-wrap: wrap; gap: 1px 18px; margin: 8px 0 0; }
+#tafel-technik:not(#nie) .werte > div { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+#tafel-technik:not(#nie) .werte > div[hidden] { display: none; }
+#tafel-technik:not(#nie) .werte :is(dt, dd) { font: 500 11px/16px var(--schrift-platte); text-align: left; }
+#tafel-technik:not(#nie) .werte dd { font-variant-numeric: tabular-nums; }
+
+/* ── 4 · Der Testton: schalten, wohin er geht, zwei Griffe ──────────── */
+#tafel-technik:not(#nie) .technik-testton { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 16px; align-content: start; align-items: center; }
+#tafel-technik:not(#nie) .technik-testton > .karte-titel { grid-column: 1 / -1; margin-bottom: -1px; }
+#tafel-technik:not(#nie) .technik-testton > #ton { grid-area: 2 / 1; min-width: 132px; }
+.technik-pfad { grid-area: 2 / 2; display: flex; align-items: center; gap: 7px; min-width: 0; margin: 0; font: 500 11px/16px var(--schrift-platte); color: var(--gedaempft); }
+.technik-pfad-knoten { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+/* Die Linie läuft am Crossfader vorbei; das Wort liegt auf ihr, die Pfeilspitze an ihrem Ende. */
+.technik-pfad-linie { position: relative; flex: 1 1 auto; min-width: 0; height: 16px; display: grid; place-items: center; background: linear-gradient(var(--druck), var(--druck)) 50% 50% / 100% 1px no-repeat; }
+.technik-pfad-linie::after { content: ""; position: absolute; right: -1px; top: 4px; border: 4px solid transparent; border-left-color: var(--druck); border-right-width: 0; }
+.technik-pfad-umweg { padding: 0 7px; background: var(--platte); font-size: 10.5px; white-space: nowrap; overflow: hidden; }
+#tafel-technik:not(#nie) .technik-testton > .regler { grid-column: 1 / -1; display: grid; grid-template-columns: 60px minmax(0, 1fr) 58px; align-items: center; gap: 0 10px; min-height: 22px; margin: 0; padding: 0; border: 0; }
+#tafel-technik:not(#nie) .technik-testton > .regler > label { display: contents; }
+#tafel-technik:not(#nie) .technik-testton > .regler output { grid-area: 1 / 3; font: 500 11.5px/16px var(--schrift-platte); font-variant-numeric: tabular-nums; color: var(--schrift); text-align: right; }
+#tafel-technik:not(#nie) .technik-testton > .regler > input { grid-area: 1 / 2; width: 100%; margin: 0; }
+
+/* ── 5 · Verlauf, Diagnose, Tastenkürzel ────────────────────────────── */
+.technik-verlauf { grid-column: 2; grid-row: 2; align-self: stretch; display: flex; flex-direction: column; min-height: 104px; }
+#tafel-technik .technik-verlauf > .protokollliste { flex: 1 1 0; min-height: 0; max-height: none; padding: 0; border: 0; background: none; font: 500 11px/17px var(--schrift-platte); }
+#tafel-technik .protokollliste:empty::before { content: "noch keine Meldung"; color: var(--gedaempft); }
+#tafel-technik .protokollliste li { gap: 10px; padding: 0; border: 0; }
+#tafel-technik .protokollliste time { font: inherit; font-variant-numeric: tabular-nums; }
+
+#tafel-technik:not(#nie) .technik-klappe > summary { display: inline-flex; align-items: center; gap: 6px; width: max-content; list-style: none; cursor: pointer; }
+.technik-klappe > summary::-webkit-details-marker { display: none; }
+#tafel-technik:not(#nie) .technik-klappe > summary > :is(.karte-titel, svg) { margin: 0; color: inherit; font: inherit; }
+#tafel-technik:not(#nie) .technik-klappe > summary > svg { width: 13px; height: 13px; }
+#tafel-technik:not(#nie) .technik-klappe > summary > kbd { min-width: 15px; padding: 0 3px; border: 0; border-radius: 2px; background: var(--platte); box-shadow: 0 0 0 1px var(--fuge); color: var(--schrift); font: 600 10.5px/14px var(--schrift-platte); text-align: center; }
+.technik-klappe[open] > :is(.tastenhilfe, .werte) { margin-top: 10px; }
+#tafel-technik:not(#nie) .technik-diagnose > .knopf { display: inline-flex; align-items: center; margin: 8px 6px 0 0; }
+#tafel-technik:not(#nie) .technik-meldung { margin: 6px 0 0; }
+.stand-klappe { margin-top: 8px; }
+.stand-klappe[open] > .stand-diagnose { margin-top: 8px; }
+.stand-diagnose { margin: 0; max-height: 24rem; overflow: auto; padding: 8px 12px; border-radius: var(--radius-xs); background: var(--display); color: var(--display-signal); font: 11px/16px var(--zahl); white-space: pre-wrap; overflow-wrap: anywhere; }
+.stand-diagnose:focus-visible { outline: var(--fokus); outline-offset: var(--fokus-abstand); }
+/* Das Feld, über das „Diagnose kopieren“ kopiert, wenn der Browser die Zwischenablage verweigert: im Dokument, nicht im Bild. */
+.stand-kopierfeld { position: fixed; left: -10000px; top: 0; width: 1px; height: 1px; opacity: 0; }

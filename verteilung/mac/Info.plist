@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Die Fassung 0.1.0 ist ein Platzhalter, mac-bauen.sh setzt sie ein. Die Kennung ist dieselbe wie dort (KENNUNG) und bleibt nach der
+     ersten Veröffentlichung für immer: Rechte und Einstellungen hängen an ihr.
+     Die Datei steckt auch im Programm selbst (engine/src/fenster_mac.rs): Aus dem Archiv gestartet, hat es kein Bündel, und an der
+     Kennung erkennt eine zweite Kopie die laufende App. -->
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>de.djhades.app</string>
+    <key>CFBundleName</key>
+    <string>DJ HADES</string>
+    <key>CFBundleDisplayName</key>
+    <string>DJ HADES</string>
+    <key>CFBundleExecutable</key>
+    <string>hades-engine</string>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
+    <key>CFBundleIconFile</key>
+    <string>hades</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleShortVersionString</key>
+    <string>0.1.0</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>de</string>
+    <!-- DJ HADES spricht Deutsch und Englisch. Dann tun es auch die Fenster zum Öffnen und Sichern, die der Mac dazu gibt. -->
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>de</string>
+        <string>en</string>
+    </array>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.music</string>
+
+    <!-- Dieselbe Zahl steht als MACOSX_DEPLOYMENT_TARGET in .github/workflows/bau.yml. -->
+    <key>LSMinimumSystemVersion</key>
+    <string>15.0</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+
+    <!-- Die Oberfläche kommt von http://127.0.0.1:7788/ ohne TLS. Nur örtliche Adressen, kein NSAllowsArbitraryLoads. -->
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsLocalNetworking</key>
+        <true/>
+    </dict>
+
+    <!-- Rekorder: Mikrofon. Braucht zusätzlich com.apple.security.device.audio-input in entitlements.plist. -->
+    <key>NSMicrophoneUsageDescription</key>
+    <string>DJ HADES nimmt das Mikrofon nur auf, wenn du im Rekorder die Aufnahme startest.</string>
+    <!-- „Was am Rechner klingt" (Kokytos). Fehlt dieser Schlüssel, meldet macOS keinen Fehler, sondern liefert Stille. -->
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>DJ HADES greift den Ton anderer Programme nur ab, wenn du ihn auf die Tasten legen willst.</string>
+
+    <!-- Musik liegt oft in Downloads oder auf einer externen Platte. Optional, von Apple dringend empfohlen. -->
+    <key>NSDownloadsFolderUsageDescription</key>
+    <string>DJ HADES öffnet Musik, die du aus deinen Downloads auswählst.</string>
+    <key>NSRemovableVolumesUsageDescription</key>
+    <string>DJ HADES öffnet Musik von deinen externen Laufwerken.</string>
+</dict>
+</plist>

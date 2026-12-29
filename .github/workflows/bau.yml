@@ -1,0 +1,153 @@
+# Baut und prüft DJ HADES auf Windows, macOS und Linux.
+name: Bau
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      system:
+        description: System
+        type: choice
+        default: ubuntu-22.04
+        options: [alle, windows-2025, macos-15, ubuntu-22.04]
+      pruefen:
+        description: Formatieren, clippy und Proben
+        type: boolean
+        default: true
+      paket:
+        description: Paket bauen
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bau-${{ github.ref }}-${{ inputs.system }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_FASSUNG: 1.98.0
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  RUST_MIN_STACK: 16777216
+  MACOSX_DEPLOYMENT_TARGET: "15.0"
+  HADES_STUMM: 1
+  HADES_FENSTER: 0
+
+jobs:
+  pruefen:
+    if: github.event_name == 'pull_request' || inputs.pruefen
+    strategy:
+      fail-fast: false
+      matrix:
+        system: ${{ fromJSON(inputs.system == 'alle' && '["windows-2025","macos-15","ubuntu-22.04"]' || format('["{0}"]', inputs.system || 'ubuntu-22.04')) }}
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Systempakete
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2-dev pkg-config
+      - name: Rust
+        run: |
+          rustup toolchain install "$RUST_FASSUNG" --profile minimal --component rustfmt,clippy --no-self-update
+          rustup default "$RUST_FASSUNG"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/registry/index
+          key: kisten-${{ hashFiles('Cargo.lock') }}
+      - run: cargo fetch --locked
+      - run: cargo fmt --all -- --check
+      - name: Proben des Packers und der Abläufe
+        if: ${{ !cancelled() }}
+        run: node --test werkzeuge/*-probe.mjs
+      - name: clippy
+        if: ${{ !cancelled() }}
+        run: cargo clippy --locked --all-targets -- -D warnings
+      # Der Mac-Teil lässt sich auch hier prüfen: Gebunden wird nichts, also fehlen Apples Werkzeuge nicht.
+      - name: Übersetzen für den Mac
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        run: |
+          rustup target add aarch64-apple-darwin
+          cargo check --locked --all-targets --target aarch64-apple-darwin
+      - name: Proben übersetzen
+        id: uebersetzt
+        if: ${{ !cancelled() }}
+        run: cargo test --locked --all --no-run -j 2
+      - name: Proben
+        if: ${{ !cancelled() && steps.uebersetzt.outcome == 'success' }}
+        run: cargo test --locked --all
+
+  paket:
+    if: inputs.paket
+    strategy:
+      fail-fast: false
+      matrix:
+        system: ${{ fromJSON(inputs.system == 'alle' && '["windows-2025","macos-15","ubuntu-22.04"]' || format('["{0}"]', inputs.system || 'ubuntu-22.04')) }}
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Systempakete
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2-dev pkg-config
+      - name: Rust
+        run: |
+          rustup toolchain install "$RUST_FASSUNG" --profile minimal --no-self-update
+          rustup default "$RUST_FASSUNG"
+          echo "ZIEL=$(rustc -vV | sed -n 's/^host: //p' | tr -d '\r')" >> "$GITHUB_ENV"
+      - run: cargo fetch --locked
+      # Ohne das verlangt die EXE die Laufzeit von Microsoft, die auf fremden Rechnern fehlen kann.
+      - name: Laufzeit fest einbauen
+        if: runner.os == 'Windows'
+        run: echo "RUSTFLAGS=-Ctarget-feature=+crt-static" >> "$GITHUB_ENV"
+      - name: Schlussbau
+        run: cargo build --locked --release --bin hades-engine --bin hades-mcp -j 1
+      - name: Paket
+        run: |
+          node werkzeuge/paket.mjs programm --programme target/release --ziel "$ZIEL" --seite "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --aus ausgabe
+          cat ausgabe/SHA256SUMS.txt
+      # Ausgepackt, aus einem anderen Ordner gestartet, geprüft und beendet.
+      - name: Start
+        run: node werkzeuge/paket-start.mjs ausgabe/DJ-HADES-*
+      # Am Mac entsteht aus demselben Archiv die App im DMG.
+      - name: App und DMG
+        if: runner.os == 'macOS'
+        run: |
+          mkdir mac
+          cp ausgabe/DJ-HADES-*.tar.gz mac/
+          bash verteilung/mac/mac-bauen.sh mac/DJ-HADES-*.tar.gz
+          node werkzeuge/paket-start.mjs mac/DJ-HADES-*.dmg
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && runner.os == 'macOS' }}
+        with:
+          path: mac/DJ-HADES-*.dmg
+          archive: false
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          path: ausgabe/DJ-HADES-*
+          archive: false
+          if-no-files-found: error
+          retention-days: 7

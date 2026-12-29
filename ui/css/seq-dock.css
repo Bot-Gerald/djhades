@@ -1,0 +1,490 @@
+/* Der Rahmen des Studios: eine Kopfzeile, darunter die ganze Breite für das Raster, unten das Dock. Diese Datei
+   steht hinter allen Studio-Blättern und stellt nur, was Rahmen ist. */
+.seq-arbeitsplatz { --kopf-hoehe:40px; --naht-hoehe:28px; --knopf-hoehe:26px;
+  --rahmen-mulde:var(--mulde,var(--tief)); --rahmen-licht:color-mix(in srgb,var(--schrift) 7%,transparent);
+  --haar:color-mix(in srgb,var(--schrift) 10%,transparent); }
+.seq-nur-vorleser { position:absolute !important; width:1px !important; height:1px !important; min-width:0 !important; margin:0 !important; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+/* ── Kopfzeile ── */
+/* Links liegt der Block der drei Orte darüber: Die Zeile lässt genau seine Breite frei und trägt dieselbe Fuge. */
+.seq-arbeitsplatz > .seq-werkleiste { display:flex; flex-wrap:nowrap; align-items:center; gap:8px; height:var(--kopf-hoehe); min-height:0;
+  padding:0 10px 0 calc(var(--ort-breite) + 6px); border:0; background:var(--platte,var(--karte)); box-shadow:0 1px 0 var(--fuge,var(--haar)),0 2px 0 var(--fuge-licht,transparent); position:relative; z-index:30; }
+.seq-werkleiste > * { flex:none; }
+.seq-werkleiste .seq-kopf { display:contents; }
+.seq-werkleiste :is(.knopf,.seq-symbolknopf) { height:var(--knopf-hoehe); min-height:0; box-sizing:border-box; }
+/* Leise Knöpfe der Kopfzeile: nur ein Zeichen, die Fläche kommt beim Zeigen. */
+.seq-werkleiste :is(.seq-verlaufspaar .knopf,.seq-pegelknopf,.seq-buehnenknopf,.seq-muster-mehr) { width:28px; min-width:28px; padding:0; border:0; background:transparent; color:var(--gedaempft); border-radius:2px; }
+.seq-werkleiste :is(.seq-verlaufspaar .knopf,.seq-pegelknopf,.seq-buehnenknopf,.seq-muster-mehr):is(:hover:not(:disabled),[aria-expanded="true"]) { background:var(--erhoben); color:var(--schrift); }
+.seq-projektflaeche .seq-export-platz { display:block; position:relative; padding-top:12px; box-shadow:0 -1px 0 var(--haar); }
+.seq-werkleiste .seq-projektflaeche .seq-export-kopf { width:100%; justify-content:center; }
+.seq-werkleiste .seq-projektflaeche .seq-export-kopf > span { display:inline; position:static; width:auto; height:auto; clip-path:none; }
+.seq-werkleiste .seq-verlaufspaar { display:flex; gap:0; margin:0; }
+/* Drücke, die noch abgearbeitet werden: eine kleine Zahl am Pfeil, solange welche warten. */
+.seq-werkleiste .seq-verlaufspaar .knopf { position:relative; }
+.seq-verlaufspaar .knopf[data-noch]:not([data-noch=""])::after { content:attr(data-noch); position:absolute; right:1px; bottom:1px; font-size:9px; font-weight:700; line-height:1; font-variant-numeric:tabular-nums; color:var(--live); }
+
+/* Klappen der Kopfzeile: liegen über dem Raster und schieben nichts. */
+.seq-kopfklappe { position:relative; display:inline-flex; }
+.seq-kopfklappe-flaeche { position:absolute; top:calc(100% + 8px); left:0; z-index:40; display:flex; flex-direction:column; gap:12px; box-sizing:border-box;
+  width:max-content; max-width:min(560px,calc(100vw - 24px)); padding:12px; border-radius:4px; background:var(--karte); color:var(--schrift);
+  box-shadow:0 0 0 1px var(--fuge,var(--haar)),0 12px 32px rgb(0 0 0 / .42); }
+.seq-kopfklappe-flaeche[hidden] { display:none; }
+.seq-pegelflaeche { left:auto; right:0; width:280px; }
+
+/* Projekt: der Name ist der Knopf. */
+.seq-projektplakette { display:inline-flex; align-items:center; gap:4px; height:var(--knopf-hoehe); max-width:220px; min-width:0; padding:0 4px 0 8px; border:0; border-radius:2px;
+  background:transparent; color:var(--schrift); font:600 var(--t-m)/1 var(--schrift-platte); font-family:inherit; cursor:pointer; }
+.seq-projektplakette:is(:hover,[aria-expanded="true"]) { background:var(--erhoben); }
+.seq-projektplakette > .sym { flex:none; color:var(--gedaempft); }
+.seq-projektplakette-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:1.3; }
+/* Der Stand des Projekts hat einen festen Platz: Ist nichts zu melden, bleibt er leer, statt die ganze Zeile samt Start zu
+   verschieben. Das Wort zu einer Warnung steht im Meldeband. */
+.seq-werkleiste > .seq-projektstand-symbol { justify-content:center; width:20px; margin:0 4px 0 -6px; }
+.seq-werkleiste > .seq-projektstand-symbol[hidden] { display:inline-flex !important; visibility:hidden; } /* schlägt „.seq-arbeitsplatz [hidden]“ */
+.seq-werkleiste > .seq-projektstand-symbol > .seq-projektstand-wort { display:none; }
+.seq-werkleiste > .seq-projektstand-symbol[data-art="haken"] { color:var(--gedaempft); }
+.seq-projektflaeche { width:460px; }
+.seq-arbeitsplatz .seq-projektflaeche .seq-projektband { display:flex; flex-wrap:wrap; gap:8px; padding:0; border:0; }
+/* Drei Fragen, jede mit einer Haarlinie: welches Stück · ein neues, vier Wege zu zweit in einer Zeile: leer, mit Kick und Bass, mit
+   Klang, als Kopie · Fassungen. */
+.seq-projektflaeche .seq-projektband > .seq-neu-zeile,
+.seq-projektflaeche .seq-projektband > .seq-neu-zeile + button,
+.seq-projektflaeche .seq-projektband > :is(.seq-neu-kickbass,.seq-neu-klang,.seq-projektkopie) { order:-2; }
+.seq-projektflaeche .seq-projektband > .seq-neu-zeile + button,
+.seq-projektflaeche .seq-projektband > :is(.seq-neu-kickbass,.seq-neu-klang,.seq-projektkopie) { flex:1 1 45%; justify-content:center; }
+.seq-projektflaeche .seq-projektband > button[data-nur-symbol] { order:-1; }
+.seq-neu-zeile { display:flex; flex:1 1 100%; align-items:center; justify-content:space-between; gap:12px; padding-top:12px; box-shadow:0 -1px 0 var(--haar); font-size:var(--t-s); color:var(--gedaempft); }
+.seq-arbeitsplatz input.seq-neu-name { flex:0 1 300px; min-width:0; height:var(--knopf-hoehe); min-height:0; padding:0 8px; border:0; border-radius:var(--radius-s); background:var(--rahmen-mulde); color:var(--schrift); font:inherit; font-size:var(--t-m); }
+.seq-projektwahl { display:flex; flex:1 1 100%; flex-direction:column; gap:8px; order:-3; min-width:0; }
+.seq-pw-suche { display:flex; align-items:center; gap:8px; height:32px; padding:0 10px 0 8px; border-radius:var(--radius-s); background:var(--rahmen-mulde); color:var(--gedaempft); cursor:text; }
+.seq-pw-suche:focus-within { outline:var(--fokus); outline-offset:-1px; }
+.seq-pw-suche > .sym { flex:none; }
+.seq-arbeitsplatz input.seq-pw-feld { flex:1; width:auto; min-width:0; height:100%; min-height:0; padding:0; border:0; outline:0; background:none; box-shadow:none; color:var(--schrift); font:inherit; font-size:var(--t-m); }
+.seq-pw-feld::placeholder,.seq-neu-name::placeholder { color:var(--gedaempft); opacity:1; }
+.seq-pw-feld::-webkit-search-cancel-button { filter:grayscale(1); opacity:.7; }
+.seq-pw-zahl { flex:none; font-size:var(--t-s); font-variant-numeric:tabular-nums; }
+.seq-pw-liste { max-height:min(286px,34vh); margin:0 -12px; overflow:hidden auto; overscroll-behavior:contain; scrollbar-gutter:stable; }
+.seq-pw-zeile { display:grid; grid-template-columns:14px minmax(0,1fr) auto; align-items:center; gap:0 8px; height:26px; padding:0 8px 0 12px; font-size:var(--t-m); cursor:pointer; }
+.seq-pw-zeile > .sym { color:var(--gedaempft); }
+.seq-pw-name { grid-column:2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:1.4; }
+.seq-pw-name > b { font-weight:700; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; }
+.seq-pw-zeit { grid-column:3; font-size:var(--t-s); font-variant-numeric:tabular-nums; color:var(--gedaempft); }
+.seq-pw-zeile[aria-current="true"] > .seq-pw-name { font-weight:600; }
+.seq-pw-zeile:hover { background:var(--erhoben); }
+.seq-pw-zeile[aria-selected="true"] { background:var(--erhoben); box-shadow:inset 0 0 0 1px var(--signal); }
+.seq-projektwahl[data-gesperrt="true"] .seq-pw-zeile { color:var(--gesperrt); cursor:default; }
+/* Die Startprojekte stehen zwischen Suche und eigener Liste: dieselben Zeilen, eine Haarlinie darunter. */
+.seq-pw-start { margin:0 -12px; padding-bottom:6px; box-shadow:0 1px 0 var(--haar); }
+.seq-pw-start[hidden],.seq-pw-startfeld[hidden] { display:none; }
+.seq-arbeitsplatz :is(.seq-pw-startkopf,.seq-pw-startzeile) { width:100%; min-height:0; border:0; border-radius:0; background:none; box-shadow:none; color:var(--schrift); text-align:left; font:inherit; }
+.seq-arbeitsplatz .seq-pw-startkopf { display:flex; align-items:center; gap:8px; height:26px; padding:0 12px; font-size:var(--t-s); color:var(--gedaempft); cursor:pointer; }
+.seq-pw-startkopf > span:first-child { flex:1; }
+.seq-pw-startkopf[aria-expanded="true"] > .sym { transform:rotate(180deg); }
+.seq-pw-startfeld { overflow:hidden auto; scrollbar-gutter:stable; }
+.seq-arbeitsplatz .seq-pw-startzeile { display:grid; height:26px; font-size:var(--t-m); }
+.seq-arbeitsplatz .seq-pw-startzeile:hover { background:var(--erhoben); }
+.seq-arbeitsplatz .seq-projektwahl[data-gesperrt="true"] .seq-pw-startzeile { color:var(--gesperrt); cursor:default; }
+.seq-arbeitsplatz :is(.seq-pw-startkopf,.seq-pw-startzeile):focus-visible { outline:var(--fokus); outline-offset:-2px; }
+.seq-pw-leer { padding:8px 12px; font-size:var(--t-s); color:var(--gedaempft); }
+/* Frühere Stände: eine eigene Zeile im Band, wie Ausgabe und Deck durch eine Haarlinie getrennt. */
+.seq-staende { display:flex; flex:1 1 100%; align-items:center; gap:8px; padding-top:12px; box-shadow:0 -1px 0 var(--haar); font-size:var(--t-s); }
+.seq-staende[hidden] { display:none; }
+.seq-staende-kopf { display:inline-flex; flex:none; align-items:center; gap:4px; color:var(--gedaempft); }
+.seq-staende-tasten { display:flex; flex:1; flex-wrap:wrap; justify-content:flex-end; gap:4px; min-width:0; font-variant-numeric:tabular-nums; }
+.seq-staende-tasten > .knopf { padding:0 6px; font-size:var(--t-s); font-weight:400; }
+.seq-werkleiste .seq-projektflaeche .bib-feld { display:flex; justify-content:space-between; padding-top:12px; box-shadow:0 -1px 0 var(--haar); }
+.seq-werkleiste .seq-projektflaeche .bib-feld > span { font-size:var(--t-s); letter-spacing:0; text-transform:none; color:var(--gedaempft); }
+.seq-werkleiste .seq-projektflaeche #seq-editor-deck { width:200px; }
+
+/* Start: eine Taste wie an einem Bandgerät, breiter als die anderen, weil man sie blind trifft. Im Lauf steht ihr Zeichen in Bernstein. */
+.seq-werkleiste #seq-start { order:0; width:46px; min-width:46px; height:28px; min-height:28px; padding:0; border:0; border-radius:3px; gap:0; background:var(--griff-hoch); color:var(--schrift); box-shadow:0 0 0 1px var(--fuge,#000),inset 0 1px 0 var(--fuge-licht,transparent); }
+.seq-werkleiste #seq-start .seq-start-bild + * { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.seq-werkleiste #seq-start:not([aria-pressed="true"]):hover:not(:disabled) { background:var(--erhoben-hoch); }
+.seq-werkleiste #seq-start[aria-pressed="true"] { background:var(--griff-tief); color:var(--jetzt,var(--live)); border:0; box-shadow:0 0 0 1px var(--fuge,#000); }
+/* Blieb der Ton weg, sagt die Taste, wo es weitergeht; daneben steht der gewohnte Start. */
+.seq-werkleiste #seq-start[data-weiter="true"] { width:auto; padding:0 12px 0 8px; gap:8px; font-size:var(--t-m); font-weight:600; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.seq-werkleiste #seq-start[data-weiter="true"] .seq-start-bild + * { position:static; width:auto; height:auto; overflow:visible; clip-path:none; }
+.seq-werkleiste .seq-von-vorn { order:0; display:inline-flex; flex:none; align-items:center; width:auto; height:28px; min-height:28px; padding:0 8px; gap:4px; margin-left:-8px; font-size:var(--t-s); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.seq-werkleiste .seq-von-vorn[hidden] { display:none; }
+/* Takt und Schlag stehen neben dem Tempo im selben Feld; im Lauf in Bernstein, wie alles, was gerade geschieht. */
+.seq-werkleiste .seq-ort-kurz { box-sizing:border-box; display:inline-flex; align-items:center; justify-content:flex-end; min-width:58px; height:var(--knopf-hoehe); padding:0 8px; margin:0; border-radius:var(--radius-s); background:var(--rahmen-mulde); font-size:16px; font-weight:500; }
+.seq-werkleiste:has(#seq-start[aria-pressed="true"]) > .seq-ort-kurz { color:var(--jetzt,var(--live)); }
+.seq-werkleiste .seq-tempofeld { order:0; display:inline-flex; align-items:baseline; gap:4px; }
+.seq-arbeitsplatz .seq-tempofeld input { width:68px; appearance:textfield; font-variant-numeric:tabular-nums; min-height:0; height:var(--knopf-hoehe); padding:0 4px; border:0; border-radius:var(--radius-s); background:var(--rahmen-mulde); font-size:16px; text-align:right; }
+.seq-tempofeld input::-webkit-inner-spin-button { appearance:none; margin:0; }
+.seq-tempo-hinweis { display:none; }
+.seq-tempofeld:focus-within .seq-tempo-hinweis { display:inline; }
+/* „BPM“ ist die Tür zur Quelle des Tempos: Tempo und Schlag eines Decks übernehmen. */
+.seq-werkleiste .seq-tempoklappe { margin-left:-8px; }
+.seq-werkleiste .seq-bpm-quelle { height:var(--knopf-hoehe); padding:0 4px; border:0; border-radius:2px; background:transparent; color:var(--gedaempft); font:inherit; font-size:var(--t-xs); cursor:pointer; }
+.seq-werkleiste .seq-bpm-quelle:is(:hover,[aria-expanded="true"]) { background:var(--erhoben); color:var(--schrift); }
+.seq-werkleiste .seq-tempoflaeche .seq-angleich { display:flex; align-items:center; gap:8px; margin:0; }
+.seq-werkleiste .seq-tempoflaeche .bib-feld { display:flex; flex-direction:row; align-items:center; gap:8px; margin:0; font-size:var(--t-s); }
+.seq-werkleiste .seq-tempoflaeche .bib-feld > span { font-size:var(--t-s); letter-spacing:0; text-transform:none; white-space:nowrap; color:var(--gedaempft); }
+.seq-werkleiste .seq-tempoflaeche select { width:7ch; }
+
+/* Muster: acht Kacheln, links die Nummer auf eigenem Grund, daneben ihre Noten. Im klingenden läuft ein Strich mit. */
+.seq-werkleiste > .seq-musterleiste { --kachel-nr:15px; --kachel-min:30px; --kachel-luft:4px; display:flex; flex:100 1 0; flex-wrap:nowrap; align-items:center; gap:4px; min-width:min-content; max-width:1080px; padding:0; }
+.seq-werkleiste .seq-plaetze { flex:1 1 auto; min-width:min-content; gap:0; margin:0; }
+.seq-werkleiste .seq-platz-reihe { container:kacheln / inline-size; display:flex; flex:1 1 auto; gap:var(--kachel-luft); min-width:calc(8 * var(--kachel-min) + 7 * var(--kachel-luft)); }
+.seq-werkleiste .seq-musterleiste [data-platz] { position:relative; display:block; flex:1 1 0; width:auto; min-width:0; max-width:none; height:28px; padding:0; overflow:visible; border:0; border-radius:2px;
+  background:var(--rahmen-mulde); color:var(--gedaempft); }
+.seq-musterleiste [data-platz] > .seq-platz-bild { display:none; }
+.seq-platz-noten { position:absolute; left:var(--kachel-nr,15px); top:2px; width:calc(100% - var(--kachel-nr,15px) - 1px); height:24px; opacity:.75; pointer-events:none; }
+.seq-platz-kopf { position:absolute; left:var(--kachel-nr,15px); top:0; width:1.5px; height:100%; display:none; background:var(--jetzt,var(--live)); will-change:transform; pointer-events:none; }
+.seq-platz-kopf[data-da] { display:block; }
+.seq-werkleiste .seq-musterleiste [data-platz] { font-size:0; }
+.seq-werkleiste .seq-musterleiste [data-platz]::before { content:attr(data-nr); position:absolute; left:0; top:0; width:var(--kachel-nr,15px); height:100%; display:grid; place-items:center; font:600 var(--t-xs)/1 var(--schrift-platte,var(--zahl)); color:var(--gedaempft); }
+.seq-werkleiste .seq-musterleiste [data-platz]:hover { background:var(--erhoben); }
+.seq-werkleiste .seq-musterleiste .seq-platz[data-seq-platz="true"] { background:var(--erhoben-hoch); border:0; box-shadow:0 0 0 1px var(--fuge,#000); }
+.seq-werkleiste .seq-musterleiste .seq-platz[data-seq-platz="true"]::before { color:var(--schrift); }
+.seq-werkleiste .seq-musterleiste .seq-platz[data-seq-platz="true"] > .seq-platz-noten, .seq-werkleiste .seq-platz[data-seq-klingt="true"] > .seq-platz-noten { opacity:1; }
+.seq-werkleiste .seq-musterleiste .seq-platz[data-seq-klingt="true"]::after { content:''; position:absolute; left:0; right:0; bottom:-3px; height:2px; background:var(--jetzt,var(--live)); }
+.seq-werkleiste .seq-musterleiste .seq-platz[data-seq-klingt="true"]::before { color:var(--schrift); }
+.seq-werkleiste .seq-platz-klang { top:3px; right:3px; border:0; background:transparent; color:var(--gedaempft); opacity:0; }
+.seq-werkleiste [data-platz]:is(:hover,:focus-visible) > .seq-platz-klang { opacity:1; }
+/* Das nächste Muster der Kette wartet: seine Marke ist da, aber hohl. */
+.seq-werkleiste .seq-platz[data-seq-wartet="true"]::after { content:''; position:absolute; left:0; right:0; bottom:-4px; height:2px; background:repeating-linear-gradient(90deg,var(--jetzt,var(--live)) 0 4px,transparent 4px 8px); opacity:.75; }
+/* Ein gedrücktes Muster wartet auf seine Eins. */
+.seq-werkleiste .seq-musterleiste .seq-platz[data-seq-sprung="true"]::after { content:''; position:absolute; left:0; right:0; bottom:-3px; height:2px; background:var(--jetzt,var(--live)); transform-origin:0 50%; animation:seq-warten var(--wartezeit,0ms) linear both; }
+.seq-werkleiste .seq-musterleiste .seq-platz[data-seq-sprung="true"]::before { color:var(--jetzt,var(--live)); }
+/* Während der Drop hält: Dieses Muster schlägt gleich mit ein. */
+.seq-werkleiste .seq-musterleiste .seq-platz[data-zum-drop="true"] { outline:2px solid var(--jetzt,var(--live)); outline-offset:-2px; }
+@keyframes seq-warten { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+/* Wann es einsetzt: Zeichen und Zahl, ohne Zahl sofort. Immer gleich breit, damit beim Umschalten nichts rückt. */
+.seq-werkleiste .seq-wechselwahl { display:inline-flex; flex:none; align-items:center; justify-content:center; gap:3px; width:38px; height:var(--knopf-hoehe); padding:0; border:0; border-radius:2px; background:transparent; color:var(--gedaempft); font:600 var(--t-xs)/1 var(--schrift-platte,var(--zahl)); font-variant-numeric:tabular-nums; cursor:pointer; }
+.seq-werkleiste .seq-wechselwahl:hover { background:var(--erhoben); color:var(--schrift); }
+.seq-werkleiste .seq-wechselwahl-wort { display:none; }
+.seq-werkleiste .seq-wechselwahl:not([data-takte="0"]) { background:var(--rahmen-mulde); color:var(--schrift); }
+.seq-werkleiste .seq-wechselwahl > span:empty,.seq-werkleiste .seq-wechselwahl[data-takte="0"] > :nth-child(2),.seq-werkleiste .seq-wechselwahl:not([data-takte="0"]) > :first-child { display:none; }
+/* Das bearbeitete Muster: eine Platte, Zeile für Zeile, Fugen statt Kästen. Nichts darin klappt noch einmal auf. */
+.seq-werkleiste .seq-musterflaeche:not([hidden]) { left:auto; right:0; display:grid; grid-template-columns:auto minmax(0,1fr); gap:0; width:560px; max-width:calc(100vw - 24px); padding:0; font-size:var(--t-s); }
+.seq-werkleiste .seq-musterflaeche .knopf { display:inline-flex; align-items:center; gap:4px; width:auto; min-width:0; height:24px; min-height:0; padding:0 7px; border:0; border-radius:2px; background:transparent; color:var(--gedaempft); font-size:var(--t-s); font-weight:500; }
+.seq-werkleiste .seq-musterflaeche .knopf:is(:hover:not(:disabled),:focus-visible) { background:var(--erhoben); color:var(--schrift); }
+.seq-werkleiste .seq-musterflaeche .knopf[aria-pressed="true"] { background:var(--taste-an); color:var(--taste-schrift); }
+.seq-werkleiste .seq-musterflaeche .knopf[hidden] { display:none; }
+.seq-werkleiste .seq-musterflaeche .knopf > .sym { position:static; margin:0; translate:none; transform:none; }
+.seq-werkleiste .seq-musterflaeche :is(select,input[type="number"],input[type="text"]) { height:24px; min-height:0; width:auto; padding-block:0; border:0; border-radius:2px; background-color:var(--rahmen-mulde); font-size:var(--t-s); }
+.seq-werkleiste .seq-musterflaeche select { padding-inline:8px 22px; background-image:linear-gradient(45deg,transparent 50%,var(--gedaempft) 50%),linear-gradient(135deg,var(--gedaempft) 50%,transparent 50%); background-position:right 12px center,right 7px center; background-size:5px 5px; background-repeat:no-repeat; box-shadow:none; }
+.seq-werkleiste .seq-musterflaeche input[type="number"] { width:52px; padding-inline:6px; text-align:right; font-family:var(--zahl); }
+.seq-werkleiste .seq-musterflaeche .seq-musterlaenge { display:inline-flex; align-items:center; gap:8px; margin:0; padding:0; font-size:var(--t-s); color:var(--gedaempft); white-space:nowrap; }
+.seq-werkleiste .seq-musterflaeche > .seq-musterlaenge { height:40px; padding-left:12px; }
+.seq-werkleiste .seq-musterflaeche > .seq-musteraktionen { display:flex; flex-wrap:nowrap; align-items:center; gap:4px; height:40px; margin:0; padding:0 8px 0 20px; }
+.seq-werkleiste .seq-musterflaeche .seq-musteraktionen-trenner { display:none; }
+.seq-werkleiste .seq-musterflaeche .seq-musteraktionen > .seq-kopie-ziel { order:2; margin:0; padding-inline:6px 20px; font:600 var(--t-s) var(--zahl); border-radius:2px; }
+.seq-werkleiste .seq-musterflaeche .seq-musteraktionen > .seq-kopie-umfang { order:2; font-size:0; }
+.seq-werkleiste .seq-musterflaeche .seq-musteraktionen > .seq-doppeln-knopf { margin-left:12px; }
+.seq-werkleiste .seq-musterflaeche .seq-musteraktionen > .seq-leeren-knopf { margin-left:auto; }
+/* Die Rampe: Taste, Ziel, Linie und Satz in einer Zeile. */
+.seq-werkleiste .seq-musterflaeche .seq-rampe-zeile { grid-column:1 / -1; grid-row:2; display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:0 16px; margin:0; padding:8px 12px; box-shadow:0 -1px 0 var(--fuge,var(--haar)); }
+.seq-werkleiste .seq-musterflaeche .seq-rampe-kopf { display:flex; align-items:center; gap:8px; margin:0; }
+.seq-werkleiste .seq-musterflaeche .seq-rampe-kopf select { min-width:0; padding-inline:8px 22px; }
+.seq-werkleiste .seq-musterflaeche .seq-rampe { grid-column:2; grid-row:1 / span 2; height:44px; margin:0; border-radius:2px; }
+.seq-werkleiste .seq-musterflaeche .seq-rampe-text { grid-column:1; margin:0; font-size:var(--t-xs); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--gedaempft); }
+/* Kette, Rampe: das Häkchen ist eine Taste, die leuchtet. */
+.seq-werkleiste .seq-musterflaeche :is(.seq-kettenwahl,.seq-rampe-kopf > .schalter) { position:relative; display:inline-flex; align-items:center; gap:4px; height:24px; min-height:0; margin:0; padding:0 8px; border:0; border-radius:2px; background:var(--rahmen-mulde); box-shadow:none; color:var(--gedaempft); font-size:var(--t-s); cursor:pointer; }
+.seq-werkleiste .seq-musterflaeche :is(.seq-kettenwahl,.seq-rampe-kopf > .schalter)::before, .seq-werkleiste .seq-musterflaeche :is(.seq-kettenwahl,.seq-rampe-kopf > .schalter)::after { display:none; }
+.seq-werkleiste .seq-musterflaeche :is(.seq-kettenwahl,.seq-rampe-kopf > .schalter) > input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.seq-werkleiste .seq-musterflaeche :is(.seq-kettenwahl,.seq-rampe-kopf > .schalter):has(> input:checked) { background:var(--taste-an); color:var(--taste-schrift); }
+.seq-werkleiste .seq-musterflaeche :is(.seq-kettenwahl,.seq-rampe-kopf > .schalter):has(> input:focus-visible) { outline:var(--fokus); }
+/* Kette, Schutz und Frost, darunter ein Register aus vier Blättern. */
+.seq-werkleiste .seq-musterflaeche .seq-musterwerkzeuge-klappe { grid-column:1 / -1; grid-row:3; max-width:none; }
+.seq-werkleiste .seq-musterflaeche .seq-musterwerkzeuge-griff { display:none; }
+.seq-werkleiste .seq-musterwerkzeuge-flaeche { position:static; display:grid; grid-template-columns:repeat(4,auto) minmax(0,1fr); gap:0; width:auto; max-width:none; margin:0; padding:0; border:0; border-radius:0; box-shadow:none; background:transparent; }
+.seq-werkleiste .seq-musterwerkzeuge-flaeche > :is(.seq-kettenfeld,.seq-werkzeugreihe,.seq-feldkonflikte) { grid-column:1 / -1; min-height:40px; margin:0; padding:0 12px; box-sizing:border-box; box-shadow:0 -1px 0 var(--fuge,var(--haar)); }
+.seq-werkleiste .seq-musterwerkzeuge-flaeche > .seq-kettenfeld { grid-row:1; }
+.seq-werkleiste .seq-kettenfeld > summary { display:none; }
+.seq-werkleiste .seq-kettenfeld::details-content { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; min-height:40px; }
+.seq-werkleiste .seq-musterflaeche .seq-kettenglieder { gap:4px 12px; padding:0; }
+.seq-werkleiste .seq-musterflaeche .seq-kettenglied { gap:4px; color:var(--gedaempft); }
+.seq-werkleiste .seq-musterflaeche .seq-kettenglied select { padding-inline:8px 22px; }
+.seq-werkleiste .seq-musterflaeche .seq-kettenglied input { width:44px; }
+.seq-werkleiste .seq-musterflaeche .seq-kettenglied .knopf { padding:0 4px; }
+.seq-werkleiste .seq-kettenfeld .seq-kette-dazu { font-size:0; }
+.seq-werkleiste .seq-kettenfeld .seq-kette-dazu::before { content:'+'; font:500 17px/1 var(--zahl); }
+.seq-werkleiste .seq-musterwerkzeuge-flaeche > .seq-werkzeugreihe { grid-row:2; display:flex; flex-wrap:nowrap; align-items:center; gap:4px; }
+/* Die Fuge über dem Register gehört den Reihen darüber: Die vier Reiter füllen die Breite nicht. */
+.seq-werkleiste .seq-musterwerkzeuge-flaeche > :is(.seq-werkzeugreihe,.seq-feldkonflikte) { box-shadow:0 -1px 0 var(--fuge,var(--haar)),0 1px 0 var(--fuge,var(--haar)); }
+.seq-werkleiste .seq-musterflaeche .seq-werkzeugreihe > [data-seq-freeze="0"] { margin-left:12px; }
+.seq-werkleiste .seq-musterwerkzeuge-flaeche > .seq-musterlaenge { grid-row:2; grid-column:1 / -1; justify-self:end; padding-right:12px; }
+.seq-werkleiste .seq-musterwerkzeuge-flaeche > .seq-feldkonflikte { grid-row:3; padding-block:8px; }
+.seq-werkleiste .seq-musterwerkzeuge-flaeche > .seq-feldkonflikte[hidden] { display:none; }
+.seq-werkleiste .seq-musterwerkzeuge-flaeche > details[name] { display:contents; }
+.seq-werkleiste .seq-musterwerkzeuge-flaeche > details[name] > summary { grid-row:4; display:flex; align-items:center; height:32px; padding:0 12px; list-style:none; color:var(--gedaempft); font-size:var(--t-s); cursor:pointer; }
+.seq-werkleiste .seq-musterwerkzeuge-flaeche > details[name] > summary::-webkit-details-marker { display:none; }
+.seq-werkleiste .seq-musterwerkzeuge-flaeche > details[name] > summary:hover { color:var(--schrift); }
+.seq-werkleiste .seq-musterwerkzeuge-flaeche > details[name][open] > summary { color:var(--schrift); box-shadow:inset 0 -2px 0 var(--signal); }
+.seq-werkleiste .seq-musterwerkzeuge-flaeche > details[name]::details-content { grid-row:5; grid-column:1 / -1; }
+.seq-werkleiste .seq-musterwerkzeuge-flaeche > details[name][open]::details-content { display:flex; flex-wrap:wrap; align-items:center; gap:8px; max-height:220px; padding:10px 12px 12px; overflow:auto; }
+.seq-werkleiste .seq-musterwerkzeuge-flaeche .seq-musteraufnahme { padding:0; gap:8px; }
+.seq-werkleiste .seq-musterwerkzeuge-flaeche .seq-klangbindung { flex:0 1 auto; margin:0; color:var(--schrift); font-size:var(--t-s); }
+.seq-werkleiste .seq-musterwerkzeuge-flaeche .seq-klang-eigen { height:24px; min-height:0; padding:0 8px; border:0; border-radius:2px; background:var(--taste,var(--erhoben)); color:var(--schrift); }
+.seq-werkleiste .seq-musterwerkzeuge-flaeche .seq-klang-eigen[hidden] { display:none; }
+.seq-werkleiste .seq-musterwerkzeuge-flaeche .seq-musterwertung { margin-left:auto; }
+/* Was die Kopie mitnimmt, sagt der Hinweis an ihrer Auswahl; hier steht es nur für Vorleser. */
+.seq-werkleiste .seq-musterwerkzeuge-flaeche .seq-kopierhilfe { position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%); }
+/* Was in der Platte wartet, sagt ihr Knopf auch zugeklappt. */
+.seq-werkleiste .seq-musterklappe:has(.seq-musterwerkzeuge-klappe[data-zustand="konflikt"]) > .seq-muster-mehr { color:var(--warnung,var(--schlecht)); }
+.seq-werkleiste .seq-musterklappe:has(.seq-musterwerkzeuge-klappe[data-zustand="laeuft"]) > .seq-muster-mehr { color:var(--jetzt,var(--live)); }
+/* Eine Sperre sagt sich unter der Zeile, über dem Raster. */
+.seq-werkleiste .seq-musterleiste > .seq-sperre { position:absolute; top:calc(100% + 6px); left:50%; translate:-50% 0; z-index:20; flex:none; width:max-content; max-width:min(900px,calc(100vw - 24px)); padding:6px 12px; border-radius:var(--radius); background:var(--karte); box-shadow:0 0 0 1px var(--haar),0 8px 24px rgb(0 0 0 / .35); }
+.seq-werkleiste .seq-musterleiste > .seq-sperre[hidden] { display:none; }
+
+/* Vier Bloecke und ein angeschnittener: Mehr rollt. Breiter wird die Kette erst, wenn die Muster alles haben, was sie brauchen. */
+.seq-werkleiste > .seq-kettenleiste { flex:1 1 172px; min-width:172px; max-width:420px; margin:0; }
+.seq-werkleiste :is(.seq-kettenleiste-schalter,.seq-kettenleiste-plus) { border:0; background:transparent; opacity:1; }
+.seq-werkleiste :is(.seq-kettenleiste-schalter,.seq-kettenleiste-plus):hover:not(:disabled) { background:var(--erhoben); }
+/* An ist gefüllt wie jeder Schalter dieser Zeile: Ob Start das Muster oder die Kette spielt, sieht man vor dem Drücken. */
+.seq-werkleiste .seq-kettenleiste-schalter[aria-pressed="true"]:not(:disabled) { background:var(--taste-an); color:var(--taste-schrift); }
+/* Ohne Kette steht nur ihr Zeichen da, die Breite gehört den Mustern. Beim Ziehen einer Kachel öffnet sich der Ablageplatz als
+   Fläche über der Zeile: Nichts verschiebt sich unter dem Zeiger. */
+.seq-werkleiste > .seq-kettenleiste[data-leer="true"] { position:relative; flex:0 0 30px; min-width:0; }
+.seq-werkleiste > .seq-kettenleiste[data-leer="true"] .seq-kettenleiste-plus { display:none; }
+.seq-werkleiste > .seq-kettenleiste[data-leer="true"] > .seq-kettenleiste-bahn { position:absolute; left:34px; top:0; width:0; visibility:hidden; }
+.seq-werkleiste > .seq-kettenleiste[data-leer="true"][data-zug] > .seq-kettenleiste-bahn { z-index:30; width:190px; visibility:visible; border-radius:2px; background:var(--karte);
+  box-shadow:0 0 0 1px var(--fuge,var(--haar)),0 6px 16px rgb(0 0 0 / .3); }
+.seq-werkleiste > .seq-laufband { flex:1 1 60px; min-width:40px; max-width:160px; padding:0; }
+.seq-werkleiste > .seq-ansichten { display:flex; gap:1px; padding:0; border-radius:2px; background:transparent; }
+.seq-werkleiste .seq-ansicht-knopf { display:grid; place-items:center; width:32px; height:26px; padding:0; border:0; border-radius:2px; color:var(--gedaempft); }
+.seq-werkleiste .seq-ansicht-knopf > span { display:none; }
+.seq-werkleiste .seq-ansicht-knopf[data-im-dock] { display:none; }
+/* Der Weg zur fertigen Datei trägt sein Wort, sobald die Zeile Platz hat. */
+@media (min-width:1800px) {
+  .seq-werkleiste #seq-ansicht-ausgeben { display:inline-flex; align-items:center; justify-content:center; gap:6px; width:auto; padding:0 9px; }
+  .seq-werkleiste #seq-ansicht-ausgeben > span { display:inline; font:600 var(--t-s)/1 var(--schrift-platte); }
+  /* Auch die Wechselwahl sagt dann, was sie tut: „sofort“ oder „4 Takte“. Fest breit, damit beim Umschalten nichts rückt. */
+  .seq-werkleiste .seq-wechselwahl { width:78px; gap:4px; }
+  .seq-werkleiste .seq-wechselwahl > .seq-wechselwahl-wort { display:inline; font:500 var(--t-s)/1 var(--schrift-platte,inherit); }
+  .seq-werkleiste .seq-wechselwahl > span { font-size:var(--t-s); }
+}
+/* Eng: Der Block der drei Orte nimmt der Zeile links 382 Punkte. Dafür rückt alles zusammen, und die Wörter von „Ausgeben“ und „sofort“
+   weichen ihren Zeichen; da ist weiter alles. */
+@media (max-width:1799.98px) {
+  .seq-arbeitsplatz > .seq-werkleiste { gap:6px; }
+  .seq-werkleiste > .seq-musterleiste { --kachel-luft:3px; gap:3px; }
+  .seq-werkleiste > .seq-projektklappe { flex:0 9 auto; min-width:92px; }
+  .seq-projektplakette { max-width:164px; }
+  .seq-arbeitsplatz .seq-tempofeld input { width:58px; }
+  .seq-werkleiste .seq-ort-kurz { min-width:52px; padding:0 6px; }
+  .seq-werkleiste .seq-ansicht-knopf { width:30px; }
+  .seq-werkleiste .seq-muster-mehr { width:26px; min-width:26px; }
+  .seq-werkleiste > .seq-kettenleiste:not([data-leer="true"]) { min-width:76px; }
+}
+/* Mit einer offenen Kette daneben zeigen schmale Kacheln nur ihre Nummer: Sie bleiben zu treffen, und die Kette zeigt, was kommt. */
+.seq-werkleiste:has(> .seq-kettenleiste:not([data-leer="true"])) > .seq-musterleiste { --kachel-min:24px; }
+@container kacheln (max-width:252px) {
+  .seq-werkleiste .seq-musterleiste [data-platz]::before { width:100%; }
+  .seq-platz-noten, .seq-platz-kopf, .seq-platz-kopf[data-da] { display:none; }
+}
+/* Die Bühne steht ganz rechts: Ihr Hinweis schließt mit ihr ab, sonst liefe er aus dem Fenster. */
+.seq-werkleiste .seq-buehnenknopf { margin-left:-8px; --hinweis-links:auto; --hinweis-rechts:0; --hinweis-versatz:0 0; }
+.seq-werkleiste .seq-ansicht-knopf:hover { color:var(--schrift); background:transparent; }
+.seq-werkleiste .seq-ansicht-knopf[aria-selected="true"] { background:#4a4945; color:#f1ece0; box-shadow:none; }
+/* Mitschneiden: still ein Zeichen, laufend rot mit der Zeit daneben. Den Platz dafür gibt der Pegel, nichts sonst rückt. */
+.seq-werkleiste .knopf.seq-aufnahmeknopf { display:inline-flex; flex:none; align-items:center; justify-content:center; gap:5px; width:auto; min-width:28px; height:var(--knopf-hoehe); min-height:0; padding:0 6px; border:0; border-radius:2px; background:transparent; box-shadow:none; color:var(--gedaempft); }
+.seq-werkleiste .knopf.seq-aufnahmeknopf:hover:not(:disabled) { background:var(--erhoben); color:var(--schrift); }
+.seq-werkleiste .knopf.seq-aufnahmeknopf[aria-pressed="true"],.seq-werkleiste .knopf.seq-aufnahmeknopf[aria-pressed="true"]:hover:not(:disabled) { background:var(--schlecht); color:var(--auf-marke); }
+.seq-werkleiste .seq-aufnahmezeit { min-width:34px; font:600 var(--t-s)/1 var(--schrift-platte); font-variant-numeric:tabular-nums; text-align:right; }
+.seq-werkleiste .seq-aufnahmezeit:empty { display:none; }
+.seq-werkleiste .seq-summenpegel { flex:0 1 150px; min-width:104px; gap:4px; }
+/* Eng liegt das Zeichen für gekürzte Töne auf der Bahn statt davor: Es steht nur Sekunden da, und die Bahn bleibt lesbar. */
+@media (max-width:1799.98px) {
+  .seq-werkleiste .seq-summenpegel { position:relative; flex:0 9 104px; min-width:72px; }
+  .seq-werkleiste .seq-gekuerzt { position:absolute; left:0; z-index:1; background:var(--platte); }
+  /* Läuft eine Aufnahme, braucht ihre Zeit Platz: Den gibt zuerst der Pegel, damit die Kacheln stehen bleiben. */
+  .seq-werkleiste:has(.seq-aufnahmeknopf[aria-pressed="true"]) .seq-summenpegel { flex-basis:72px; }
+}
+.seq-werkleiste .seq-summenpegel-bahn { min-width:0; height:10px; border:0; border-radius:1px; }
+.seq-werkleiste .seq-summenpegel-zahl { inline-size:46px; font:500 var(--t-s)/16px var(--schrift-platte); font-variant-numeric:tabular-nums; }
+.seq-werkleiste .seq-pegelklappe { margin-left:-6px; }
+/* Tempo und Lautstärke: je Wert eine Zeile aus Name, Regler und Zahl. Alle Regler sind gleich lang. */
+.seq-werkleiste :is(.seq-tempoflaeche,.seq-pegelflaeche) select { height:24px; min-height:0; padding-block:0; padding-inline:8px 22px; border:0; border-radius:2px; background-color:var(--rahmen-mulde); background-image:linear-gradient(45deg,transparent 50%,var(--gedaempft) 50%),linear-gradient(135deg,var(--gedaempft) 50%,transparent 50%); background-position:right 12px center,right 7px center; background-size:5px 5px; background-repeat:no-repeat; box-shadow:none; font-size:var(--t-s); }
+.seq-werkleiste .seq-tempoflaeche .knopf { height:24px; min-height:0; padding:0 8px; border:0; border-radius:2px; background:var(--taste,var(--erhoben)); font-size:var(--t-s); font-weight:500; }
+.seq-werkleiste .seq-pegelflaeche:not([hidden]) { display:grid; gap:4px; width:292px; font-size:var(--t-s); }
+.seq-werkleiste .seq-pegelflaeche :is(.regler,.seq-ausgabe):not([hidden]) { display:grid; grid-template-columns:72px minmax(0,1fr) 54px; align-items:center; column-gap:10px; width:auto; max-width:none; min-width:0; min-height:24px; margin:0; }
+.seq-werkleiste .seq-pegelflaeche .regler > label { display:contents; font-size:var(--t-s); color:var(--gedaempft); }
+.seq-werkleiste .seq-pegelflaeche .regler .feld-marke { font-size:var(--t-s); letter-spacing:0; text-transform:none; color:var(--gedaempft); }
+.seq-werkleiste .seq-pegelflaeche .regler output { grid-column:3; grid-row:1; margin:0; font:500 var(--t-s)/1 var(--zahl); font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; color:var(--schrift); }
+.seq-werkleiste .seq-pegelflaeche .regler > :is(input,select) { grid-column:2; grid-row:1; width:100%; }
+.seq-werkleiste .seq-pegelflaeche .seq-ausgabe > .sym { display:none; }
+.seq-werkleiste .seq-pegelflaeche .seq-ausgabe > span { position:static; width:auto; height:auto; clip-path:none; font-size:var(--t-s); letter-spacing:0; text-transform:none; color:var(--gedaempft); }
+.seq-werkleiste .seq-pegelflaeche .seq-ausgabe > select { grid-column:2 / -1; width:100%; }
+.seq-werkleiste .seq-pegelflaeche .schieber::-webkit-slider-thumb { width:6px; height:16px; margin-top:4px; border-radius:1px; }
+/* Der Hörpegel: im Glas oben, was in die Datei geht, darunter, was man hört. Eine Zeile: Schieber, seine Zahl, „Satt“. */
+.seq-werkleiste .seq-hoerpegel:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:6px 10px; margin-bottom:6px; }
+.seq-werkleiste .seq-hoerbild { grid-column:1 / -1; display:block; width:268px; height:88px; border-radius:2px; background:var(--display); cursor:ns-resize; touch-action:none; }
+.seq-werkleiste .seq-pegelflaeche .seq-hoerpegel .regler:not([hidden]) { grid-template-columns:minmax(0,1fr) 52px; }
+.seq-werkleiste .seq-pegelflaeche .seq-hoerpegel .regler .feld-marke { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.seq-werkleiste .seq-pegelflaeche .seq-hoerpegel .regler output { grid-column:2; }
+.seq-werkleiste .seq-pegelflaeche .seq-hoerpegel .regler > input { grid-column:1; }
+.seq-werkleiste .knopf.seq-satt { display:inline-flex; align-items:center; gap:5px; height:24px; min-height:0; padding:0 9px 0 7px; border:0; border-radius:2px; background:var(--rahmen-mulde); box-shadow:none; color:var(--gedaempft); font:500 var(--t-s)/1 var(--schrift-platte); }
+.seq-werkleiste .knopf.seq-satt:hover { color:var(--schrift); }
+.seq-werkleiste .knopf.seq-satt[aria-pressed="true"] { background:var(--taste-an); color:var(--taste-schrift); }
+.seq-werkleiste .knopf.seq-satt[aria-pressed="true"] > .sym { color:var(--display-live); }
+/* Am Lautsprecher steht, wie laut man hört. Seine Farbe sagt, dass „Satt“ an ist. */
+.seq-werkleiste .seq-pegelklappe > .knopf.seq-pegelknopf { gap:3px; width:auto; padding:0 5px; }
+.seq-werkleiste .seq-pegelknopf[data-satt="true"] > .sym { color:var(--live); }
+.seq-werkleiste .seq-hoerzahl { min-width:3ch; font:500 var(--t-s)/1 var(--schrift-platte); font-variant-numeric:tabular-nums; text-align:left; }
+.seq-klappentitel { margin:0; font-size:var(--t-s); font-weight:600; color:var(--gedaempft); }
+.seq-werkleiste .seq-fxpaar { display:grid; gap:0; margin:8px -12px 0; padding:8px 12px 0; box-shadow:0 -1px 0 var(--fuge,var(--haar)); }
+.seq-werkleiste .seq-fxpaar > .seq-klappentitel { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.seq-werkleiste .seq-fxpaar .seq-fx-tafel { display:grid; gap:4px; margin:0; padding:0; border:0; background:transparent; }
+.seq-werkleiste .seq-fxpaar .fx-wahl { display:grid; grid-template-columns:1fr 1fr; gap:1px; margin:0 0 4px; }
+.seq-werkleiste .seq-fxpaar .fx-typ { height:24px; min-height:0; padding:0 8px; border:0; border-radius:2px; background:var(--rahmen-mulde); box-shadow:none; color:var(--gedaempft); font-size:var(--t-s); font-weight:500; }
+.seq-werkleiste .seq-fxpaar .fx-typ[aria-pressed="true"] { background:var(--taste-an); color:var(--taste-schrift); }
+/* „Audio bereit“ ist der Normalfall und steht nicht da; fehlt der Ton, steht der Satz in Rot. */
+.seq-werkleiste .seq-engine-stand[data-bereit="true"] { position:absolute; width:1px; height:1px; min-width:0; overflow:hidden; clip-path:inset(50%); }
+.seq-werkleiste .seq-engine-stand { inline-size:auto; white-space:nowrap; }
+/* Ein anderes Gerät springt ein: Ton ist da, darum kein Rot. Bernstein trägt nur der Punkt. */
+.seq-werkleiste .seq-engine-stand[data-bereit="ersatz"] { color:var(--schrift); }
+.seq-werkleiste .seq-engine-stand[data-bereit="ersatz"]::before { background:var(--live); border-color:var(--live); }
+
+/* ── Fläche: eine Spalte ── */
+.seq-arbeitsraum { position:relative; display:flex; flex:1; min-height:0; min-width:0; overflow:clip; }
+.seq-arbeitsraum > .seq-editor { flex:1 1 auto; }
+.seq-ansicht { padding:0 12px; }
+.seq-arbeitsplatz .seq-rackbereich { flex:1 1 auto; max-height:none; padding:4px 0 0; }
+.seq-arbeitsplatz .seq-rackbereich > .seq-beatfenster, .seq-arbeitsplatz .seq-beatfenster > .seq-schrittraster { flex:1 1 auto; }
+.seq-arbeitsplatz .seq-rackbereich .seq-schrittraster[data-virtual] .seq-step-viewport { flex:1 1 auto; max-height:none; }
+.seq-lade-oeffnen { margin-top:8px; }
+
+/* Die Lade mit den Klängen: fährt von links über das Raster. */
+.seq-arbeitsplatz .seq-browser-schalter { display:inline-flex; align-self:center; margin:0; }
+.seq-arbeitsraum > .seq-klanginspektor { position:absolute; inset:0 auto 0 0; z-index:12; display:flex; width:300px; border:0; background:var(--karte); box-shadow:1px 0 0 var(--haar),16px 0 40px rgb(0 0 0 / .32);
+  translate:-104% 0; visibility:hidden; transition:translate 160ms cubic-bezier(.2,.8,.3,1),visibility 0s 160ms; }
+.seq-arbeitsplatz[data-browser-offen="true"] .seq-klanginspektor { translate:0 0; visibility:visible; transition:translate 160ms cubic-bezier(.2,.8,.3,1),visibility 0s; }
+.seq-kanalkopf { gap:6px; border:0; min-height:44px; }
+.seq-kanalkopf .seq-ansicht-titel { flex:1 1 auto; min-width:0; }
+.seq-klanginspektor > .seq-stimmenzahl { flex:none; display:flex; align-items:center; gap:4px; height:44px; margin:0; padding:0 8px 0 14px; box-shadow:0 -1px 0 var(--haar); }
+.seq-klanginspektor > .seq-stimmenzahl > :first-child { flex:1 1 auto; }
+.seq-klanginspektor > .seq-stimmenzahl .knopf { width:32px; height:28px; min-height:0; padding:0; border:0; background:transparent; }
+.seq-klanginspektor > .seq-stimmenzahl .knopf > span { display:none; }
+.seq-lade-zu { border:0; background:transparent; color:var(--gedaempft); height:28px; cursor:pointer; }
+
+/* ── Naht und Dock ── */
+.seq-naht { position:relative; z-index:3; display:flex; align-items:stretch; flex:none; height:var(--naht-hoehe); padding:0 8px; background:var(--platte,var(--karte)); box-shadow:0 -1px 0 var(--fuge,var(--haar)),inset 0 1px 0 var(--fuge-licht,transparent),inset 0 -1px 0 var(--fuge,var(--haar)); }
+.seq-dockreiter { display:flex; align-items:stretch; gap:2px; flex:none; }
+.seq-dockreiter-knopf { position:relative; display:inline-flex; align-items:center; gap:6px; padding:0 13px; border:0; background:transparent; color:var(--gedaempft); font:500 var(--t-m)/1 var(--schrift-platte); cursor:pointer; }
+.seq-dockreiter-knopf:hover { color:var(--schrift); }
+.seq-dockreiter-knopf[data-offen="true"] { background:var(--taste); color:var(--schrift); box-shadow:inset 1px 0 0 var(--fuge),inset -1px 0 0 var(--fuge); }
+.seq-dockreiter-knopf[data-offen="true"] > .sym { color:var(--signal); }
+.seq-dockreiter-knopf::after { content:''; position:absolute; left:0; right:0; top:0; height:2px; background:transparent; }
+.seq-dockreiter-knopf[data-offen="true"]::after { background:var(--signal); }
+.seq-dockreiter-knopf:focus-visible { outline:2px solid var(--signal); outline-offset:-3px; border-radius:var(--radius-s); }
+.seq-dockgriff { position:relative; flex:1 1 auto; min-width:60px; cursor:row-resize; touch-action:none; outline:none; }
+.seq-dockgriff::before { content:''; position:absolute; left:50%; top:50%; translate:-50% -50%; width:28px; height:5px; border:solid color-mix(in srgb,var(--schrift) 20%,transparent); border-width:1px 0; background:none; }
+.seq-dockgriff:is(:hover,:focus-visible)::before, [data-dock-zug] .seq-dockgriff::before { border-color:var(--signal); }
+.seq-dockgriff-lauf { display:none; }
+.seq-dockgriff-marke { position:absolute; left:50%; top:50%; translate:34px -50%; font:600 var(--t-xs)/1 var(--zahl); color:var(--gedaempft); }
+.seq-dockgriff[data-rast="true"] .seq-dockgriff-marke { color:var(--signal); }
+.seq-naht-rechts { display:flex; align-items:center; gap:6px; flex:0 1 auto; min-width:0; }
+.seq-naht-rechts :is(.seq-symbolknopf,.seq-spurkontext) { display:inline-flex; align-items:center; justify-content:center; gap:4px; height:26px; min-height:0; min-width:28px; padding:0 6px; border:0; border-radius:var(--radius-xs); background:transparent; color:var(--gedaempft); font:600 var(--t-s) var(--zahl); cursor:pointer; }
+.seq-naht-rechts :is(.seq-symbolknopf,.seq-spurkontext):hover { color:var(--schrift); background:var(--erhoben); }
+.seq-naht-rechts .seq-klaviaturschalter[aria-pressed="true"] { color:var(--signal); }
+.seq-naht :is(#studio-tastenhilfe-knopf,.seq-dock-gross) { display:inline-flex; align-items:center; justify-content:center; align-self:center; width:28px; height:26px; min-height:0; padding:0; border:0; border-radius:var(--radius-xs); background:transparent; color:var(--gedaempft); cursor:pointer; }
+.seq-naht :is(#studio-tastenhilfe-knopf,.seq-dock-gross):hover { color:var(--schrift); background:var(--erhoben); }
+.seq-naht-rechts .seq-zugschalter[aria-pressed="true"] { color:var(--signal); }
+.seq-naht-rechts .seq-zugschalter[hidden] { display:none; }
+/* Mitlaufen als leises Zeichen: hell, wenn es an ist. Das Feld bleibt die Quelle. */
+.seq-naht-rechts .seq-mitlaufen.schalter { position:relative; display:inline-flex; align-items:center; justify-content:center; width:28px; height:26px; min-width:0; padding:0; border:0; border-radius:var(--radius-xs); background:transparent; box-shadow:none; color:var(--gedaempft); }
+.seq-naht-rechts .seq-mitlaufen.schalter::before, .seq-naht-rechts .seq-mitlaufen.schalter::after { display:none; }
+.seq-naht-rechts .seq-mitlaufen.schalter > input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.seq-arbeitsplatz .seq-naht-rechts .seq-mitlaufen.schalter > .sym { position:static; translate:none; transform:none; margin:0; color:inherit; pointer-events:none; }
+.seq-naht-rechts .seq-mitlaufen.schalter:hover { background:var(--erhoben); }
+.seq-naht-rechts .seq-mitlaufen.schalter:has(> input:checked) { color:var(--signal); }
+.seq-naht-rechts .seq-mitlaufen.schalter:has(> input:focus-visible) { outline:2px solid var(--signal); }
+.seq-arbeitsplatz .seq-naht-rechts .seq-projektstand { margin:0 6px; max-width:420px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.seq-naht-rechts .seq-raster-stopp { height:26px; min-height:0; padding:0 10px; font-size:var(--t-s); white-space:nowrap; color:var(--live); border-color:var(--live); background:transparent; }
+
+.seq-dock { position:relative; flex:0 0 auto; min-height:0; overflow:hidden; background:var(--platte); height:0; }
+.seq-arbeitsplatz[data-dock="klein"] .seq-dock { height:360px; max-height:58%; }
+.seq-arbeitsplatz[data-dock="halb"] .seq-dock { height:50%; }
+.seq-arbeitsplatz[data-dock="frei"] .seq-dock { height:var(--dock-hoehe,360px); max-height:calc(100% - var(--naht-hoehe)); }
+.seq-arbeitsplatz[data-dock="ganz"]:not([data-dock-zug]) .seq-dock { flex:1 1 auto; }
+.seq-arbeitsplatz[data-dock="ganz"]:not([data-dock-zug]) .seq-ansicht-inhalt { flex:0 0 0; }
+.seq-arbeitsplatz[data-dock-zug] .seq-dock { max-height:none !important; }
+/* Unter der Hand ist jedes wandernde Stück ein eigener Rahmen: Die Oberkante des Docks steht in jedem Bild woanders, und ohne ihn hätte alles
+   darin eine neue Stelle auf der Seite und würde neu gemalt. Dasselbe gilt für die Reglerfelder, die unten am Dock hängen. */
+.seq-arbeitsplatz[data-dock-zug] :is(.seq-dock,.seq-naht,.mx-regler,.gf-feldplatz,.gf-werkzeugzeile,.tf-felle,.tf-schritte) { contain:layout paint; }
+.seq-dockflaeche { position:absolute; inset:0; box-sizing:border-box; min-height:0; overflow:hidden; }
+#seq-dock-noten { display:flex; flex-direction:column; padding:0 12px; }
+/* Alle Reiter liegen an derselben Stelle. Die zwei schweren, Mixer und Gerät, behalten verborgen Stil und Maß und ruhen unter dem Grund des
+   Docks: `display:none` ließe den Browser bei jedem Zeigen bis zu 2500 Elemente neu setzen. */
+.seq-dock > :is(#seq-dock-mixer,#seq-dock-geraet,.seq-dockflaeche[data-vorab])[hidden] { display:block !important; z-index:-1; }
+.seq-dock > #seq-dock-noten[data-vorab][hidden] { display:flex !important; }
+.seq-dock > :is(#seq-dock-mixer,#seq-dock-geraet)[hidden] { content-visibility:hidden; }
+:is(.seq-dock > .seq-dockflaeche.seq-dockflaeche, .geraet-fenster[data-format="dock"])[hidden][data-vorab]:not(#nie) { content-visibility:visible; opacity:0; }
+/* Was die Grafikkarte zum ersten Mal zeichnet, übersetzt sie erst: 80 bis 360 ms, und so lange steht das Bild. Im Stand liegt darum jeder
+   Reiter einmal zwei Bilder lang mit vier Tausendsteln Deckkraft über dem offenen. */
+.seq-dock > .seq-dockflaeche.seq-dockflaeche[hidden][data-vorab="glimmt"]:not(#nie) { opacity:0.004; z-index:7; pointer-events:none; }
+#seq-dock-noten .seq-pianobereich { padding-top:4px; }
+#seq-dock-noten :is(.seq-freies-raster,.seq-rollenflaeche,.rolle) { min-height:90px; }
+.seq-arbeitsplatz:not([data-dock="ganz"]) #seq-dock-noten .seq-velocity { flex-basis:48px; min-height:48px; }
+#seq-dock-noten .seq-notenkopf .seq-ansicht-titel { display:none; }
+.seq-dock-fehler { margin:24px; color:var(--schlecht); }
+
+/* Die Klaviatur: zu kostet sie nichts, ihr Schalter sitzt in der Naht. */
+.seq-arbeitsplatz .seq-editor > #seq-klaviatur-huelle { border:0; box-shadow:0 -1px 0 var(--haar); }
+.seq-arbeitsplatz .seq-editor > #seq-klaviatur-huelle:not([open]) { display:none; }
+.seq-arbeitsplatz .seq-editor > #seq-klaviatur-huelle > summary { display:none; }
+
+/* ── Reiter „Gerät“ ── */
+.dock-geraet { display:flex; height:100%; min-height:0; }
+.dock-geraet-front { position:relative; flex:1 1 auto; min-width:0; overflow:auto; display:grid; grid-template:minmax(0,1fr) / minmax(0,1fr); }
+.dock-geraet-front[hidden] { display:none; }
+.dock-geraet-frei { flex:1 1 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; color:var(--gedaempft); }
+.dock-geraet-frei[hidden] { display:none; }
+.dock-geraet-freisatz { margin:0; }
+.dock-geraet-holen { display:inline-flex; align-items:center; gap:6px; width:auto; }
+.dock-kanalzug { display:flex; flex-direction:column; flex:0 0 260px; min-height:0; background:var(--karte); box-shadow:-1px 0 0 var(--haar); }
+.dock-kanalkopf { display:flex; align-items:center; gap:8px; flex:none; height:36px; padding:0 8px 0 12px; }
+.dock-kanalname { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--t-m); font-weight:650; }
+.dock-kanalkopf .seq-objektknopf { height:26px; min-height:0; border:0; background:transparent; color:var(--gedaempft); }
+.dock-kanalkopf .seq-objektknopf > span { display:none; }
+.dock-kanalzug .seq-kanalregler { flex:1 1 auto; padding:0 12px 12px; }
+.dock-kanalzug .seq-spuren { margin-bottom:0; }
+.dock-kanalkopf .seq-spurkontext { width:26px; height:26px; padding:0; border:0; background:transparent; color:var(--gedaempft); }
+.dock-kanalkopf .seq-spurkontext > .seq-spurkontext-nr { display:none; }
+.seq-dockflaeche[data-geraetspur="true"][data-kanalzug="zu"] .dock-kanalzug { display:none; }
+/* Eine Spur ohne Gerät: Ihre Regler stehen nebeneinander über die ganze Breite. */
+.seq-dockflaeche[data-geraetspur="false"] .dock-geraet-front { display:none; }
+.seq-dockflaeche[data-geraetspur="false"] .dock-kanalzug { flex:1 1 auto; box-shadow:none; background:transparent; }
+.seq-dockflaeche[data-geraetspur="false"] .seq-kanalregler { display:flex; flex-wrap:wrap; align-items:flex-start; gap:12px 32px; }
+.seq-dockflaeche[data-geraetspur="false"] .seq-kanalregler > * { flex:0 0 250px; }
+.seq-dockflaeche[data-geraetspur="false"] .seq-kanalregler > .seq-klangseite { flex:1 1 560px; max-width:1130px; display:block; columns:250px; column-gap:32px; }
+.seq-dockflaeche[data-geraetspur="false"] .seq-klangseite > * { break-inside:avoid; margin-bottom:12px; }
+.seq-dockflaeche[data-geraetspur="false"] .seq-klangseite > .seq-reglergruppe { margin-top:0; padding-top:0; border-top:0; break-after:avoid; }
+.seq-dockflaeche[data-geraetspur="false"] .seq-klangseite > .seq-reglergruppe ~ .seq-reglergruppe { break-before:column; }
+.seq-dockflaeche[data-geraetspur="true"] :is(.seq-name-kopf,.seq-stumm,.seq-name-fuss > .seq-pegel,.seq-dreh-pegel,.seq-reglergruppe-klang,.seq-klangfach,.seq-sample-stimmung) { display:none !important; }
+.seq-dockflaeche[data-geraetspur="true"] .seq-spurkarte .seq-name-fuss::before { content:none; }
+
+/* Dieselbe Front im Dock: kein Kasten, volle Breite, kein eigener Fuß. Der Kopf gehört zur Platte. */
+.geraet-fenster[data-format="dock"] { position:relative; grid-area:1 / 1; inset:auto !important; width:auto !important; max-width:none; min-height:0; border-radius:0; box-shadow:none; }
+/* Alle gebauten Rahmen liegen in einer Zelle, der gezeigte deckt die anderen. Verborgen behalten sie Stil und Maß, nur ihr Inhalt
+   ruht: `display:none` ließe den Browser bei jedem Spurklick über tausend Elemente neu setzen. */
+.geraet-fenster[data-format="dock"][hidden] { display:flex !important; content-visibility:hidden; }
+.geraet-fenster[data-format="dock"]:not([hidden]) { z-index:1; }
+.geraet-fenster[data-format="dock"] .geraet-kopf { height:30px; padding:0 12px; cursor:default; }
+.geraet-fenster[data-format="dock"] .geraet-griff { cursor:default; }
+.geraet-fenster[data-format="dock"] .geraet-zubehoer:empty { display:none; }
+.geraet-fenster[data-format="dock"] .geraet-knopf-klein { width:22px; height:22px; }
+.seq-arbeitsplatz[data-dock-ziel="true"] .seq-naht { box-shadow:inset 0 2px 0 var(--signal),0 -1px 0 var(--haar); }
+
+/* Blieb der Ton weg, stehen in der Werkleiste zwei breite Tasten mehr. Bis 1899 px nennt dann allein die Starttaste die Stelle,
+   sonst schnitte „Mehr“ die achte Musterkachel an. */
+.seq-werkleiste:has(#seq-start[data-weiter="true"]) > .seq-musterleiste { --kachel-min:24px; }
+.seq-werkleiste:has(#seq-start[data-weiter="true"]) > .seq-kettenleiste:not([data-leer="true"]) { min-width:72px; }
+@media (max-width:1899.98px) { .seq-werkleiste:has(#seq-start[data-weiter="true"]) > .seq-ort-kurz { display:none; } }
+@media (max-width:1799.98px) {
+  .seq-werkleiste .seq-von-vorn > span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .seq-werkleiste:has(#seq-start[data-weiter="true"]) > .seq-kettenleiste:not([data-leer="true"]) { flex-basis:72px; min-width:72px; }
+}
+@media (max-width:1500px) { .seq-dockgriff { min-width:28px; } .seq-arbeitsplatz .seq-naht-rechts .seq-projektstand { max-height:2.3em; font-size:var(--t-xs); line-height:1.15; white-space:normal; } }
+@media (max-width:1300px) { .seq-werkleiste > .seq-ansichten { gap:0; } .seq-werkleiste .seq-ansicht-knopf { width:28px; } .seq-projektplakette { max-width:130px; } }
+@media (max-width:1199.98px) { .seq-werkleiste > .seq-kettenleiste, .seq-werkleiste > .seq-summenpegel { display:none; } }
+@media (max-width:1100px) { .seq-dockreiter-wort { display:none; } }
+@media (prefers-reduced-motion:reduce) { .seq-arbeitsraum > .seq-klanginspektor { transition:none !important; } }
+
+/* ── Rackleiste ── Kleine flache Tasten wie überall; ein Menü verrät sich durch sein Zeichen, nicht durch einen Kasten. */
+.seq-arbeitsplatz .seq-rackbereich :is(.seq-browser-schalter,.seq-geraet-knopf,.seq-objektknopf) { height:22px; min-height:0; padding:0 7px; border:0; border-radius:2px; background:transparent; color:var(--gedaempft); font-size:var(--t-s); font-weight:500; box-shadow:none; }
+.seq-arbeitsplatz .seq-rackbereich :is(.seq-browser-schalter,.seq-geraet-knopf,.seq-objektknopf):is(:hover:not(:disabled),[aria-expanded="true"]) { background:var(--erhoben); color:var(--schrift); }

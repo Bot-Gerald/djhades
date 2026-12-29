@@ -1,0 +1,21 @@
+# Fuer Server mit Apache (die meisten Hoster). Andere Server brauchen diese Datei nicht; dort sollen die HTML-Dateien
+# "Cache-Control: no-cache" bekommen.
+ErrorDocument 404 /404.html
+AddType application/wasm .wasm
+AddType image/webp .webp
+AddType video/mp4 .mp4
+AddType audio/mp4 .m4a
+AddType application/octet-stream .bank
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json application/wasm image/svg+xml
+</IfModule>
+<IfModule mod_headers.c>
+  # Die Seiten fragen jedes Mal kurz nach. Module, Rechenkern und Klaenge liegen in Ordnern, deren Name sich mit dem Inhalt
+  # aendert; sie duerfen beim Besucher liegen bleiben (eigene .htaccess darin).
+  Header set Cache-Control "no-cache"
+  <FilesMatch "\.(webp|svg|ico|jpg)$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "no-referrer"
+</IfModule>

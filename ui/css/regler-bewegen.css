@@ -1,0 +1,27 @@
+/* „Bewegen“ im Menü am Regler: vier Formen, ein Glas, acht Längen. Das Glas ist in beiden Themen dunkel, die Kurve hat die Farbe des
+   Geräts; die Tasten sind die der Platte. */
+.regler-menue[data-bewegen] { width: 244px; }
+.bw { margin-top: 3px; padding-top: 4px; border-top: 1px solid var(--fuge); box-shadow: inset 0 1px 0 var(--fuge-licht); }
+.bw > .rm-tat { margin-top: 2px; }
+
+.bw-formen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) 30px; gap: 2px; height: 28px; }
+.regler-menue :is(.bw-form, .bw-aus) { display: grid; place-items: center; padding: 0; border-radius: var(--radius-s); background: var(--taste); box-shadow: inset 0 0 0 1px var(--fuge); color: var(--schrift); }
+.regler-menue .bw-form:hover { background: var(--taste-hell); }
+.regler-menue .bw-form[aria-pressed="true"] { background: var(--taste-an); color: var(--taste-schrift); box-shadow: inset 0 -2px 0 var(--rm-farbe, var(--signal)); }
+.regler-menue .bw-aus { background: none; box-shadow: none; color: var(--gedaempft); }
+.regler-menue .bw-aus:hover:not(:disabled) { background: var(--taste); color: var(--schrift); }
+.regler-menue .bw-aus:disabled { opacity: var(--gesperrt); cursor: default; }
+
+.bw-glas { position: relative; height: 96px; margin: 3px 0; overflow: hidden; border-radius: var(--radius-s); background: var(--display); cursor: ns-resize; touch-action: none; }
+.bw-glas > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Der Punkt läuft an der gehörten Stelle; er liegt auf seiner eigenen Ebene. */
+.bw-jetzt { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--display-live); box-shadow: 0 0 0 1.5px var(--display); pointer-events: none; will-change: transform; }
+.bw-jetzt[hidden] { display: none; }
+
+.bw-laengen { display: flex; align-items: center; height: 24px; margin-bottom: 2px; border-radius: var(--radius-s); background: var(--mulde); }
+.regler-menue .bw-laenge { flex: 1 1 22px; height: 24px; padding: 0; border-radius: var(--radius-s); color: var(--schrift); font-size: 12px; font-variant-numeric: tabular-nums; }
+.regler-menue .bw-laenge:hover { background: var(--taste); }
+.regler-menue .bw-laenge[aria-pressed="true"] { background: var(--taste-an); color: var(--taste-schrift); }
+.regler-menue .bw-laenge[aria-disabled="true"] { opacity: var(--gesperrt); background: none; cursor: default; }
+.bw-einheit { flex: none; padding: 0 6px 0 3px; color: var(--gedaempft); font-size: 12px; }
+.bw > .rm-satz { padding: 2px 9px 3px; }

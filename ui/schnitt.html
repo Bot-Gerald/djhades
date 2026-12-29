@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="de" data-schnitt>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schnitt — DJ HADES</title>
+  <!-- Vor allem anderen: Spricht die Oberfläche englisch, muss das vor dem ersten Wort feststehen. -->
+  <script src="js/sprache.js"></script>
+  <link rel="icon" href="bild/hades.ico">
+
+  <!-- Dieselbe Stilvorlage wie die Hauptseite, und das ist Absicht: Die Farbtoken, das
+       helle und das dunkle Thema und jede Bedienelement-Regel stehen dort. -->
+  <link rel="stylesheet" href="css/index.css">
+  <link rel="stylesheet" href="css/schnitt.css">
+  <link rel="stylesheet" href="css/schnitt-werkzeuge.css">
+  <link rel="stylesheet" href="css/schnitt-inspektor.css">
+  <link rel="stylesheet" href="css/schnitt-vergleich.css">
+<link rel="stylesheet" href="css/schnitt-muster.css">
+  <link rel="stylesheet" href="css/schnitt-stimme.css">
+
+  <!-- Das Erscheinungsbild muss vor dem ersten Bild stehen. -->
+  <!-- Die `nonce` setzt die Engine beim Ausliefern ein. -->
+  <script nonce="%HADES_NONCE%">
+    try {
+      if (localStorage.getItem('hades-thema') === 'hell') {
+        document.documentElement.dataset.thema = 'hell';
+      }
+    } catch { /* privater Modus — dann dunkel, die Vorgabe */ }
+    // Als dritter Reiter liegt die Seite in einem Rahmen des Hauptfensters: Dessen Block steht darüber, der eigene ist vor dem ersten
+    // Bild weg, und die Kopfzeile lässt genau seine Breite frei. Danach hält `js/schnitt-ort.js` sie nach.
+    try {
+      const rahmen = window.frameElement, wurzel = document.documentElement;
+      if (rahmen) {
+        wurzel.dataset.imReiter = '';
+        if (rahmen.dataset.breite) wurzel.style.setProperty('--ort-breite', rahmen.dataset.breite + 'px');
+      }
+    } catch { /* ein fremder Rahmen: den lässt die Engine nicht zu */ }
+  </script>
+
+  <!-- Das Sitzungstoken. -->
+  <script id="hades-token" type="application/json">"%HADES_TOKEN%"</script>
+  <link rel="stylesheet" href="css/bedienung-hilfen.css">
+  <link rel="stylesheet" href="css/grund.css">
+  <link rel="stylesheet" href="css/orte.css">
+</head>
+<body class="schnitt-seite">
+
+  <!-- Derselbe Block wie im Pult. -->
+  <div class="ort-block" id="ort-block">
+    <span class="marke-zeichen" aria-hidden="true"></span>
+    <h1 class="marke-name" aria-label="DJ HADES, Schnitt">DJ&nbsp;HADES</h1>
+    <nav class="orte" aria-label="Orte">
+      <a class="ort" id="schnitt-zurueck" href="./#pult" data-wort="Pult" data-sym="decks" data-sym-groesse="14">Pult</a>
+      <a class="ort" id="schnitt-studio" href="./?sampler=global" data-wort="Studio" data-sym="sequenzer" data-sym-groesse="14">Studio</a>
+      <span class="ort" aria-current="page" data-wort="Schnitt" data-sym="spuren" data-sym-groesse="14">Schnitt</span>
+    </nav>
+  </div>
+
+  <header class="topleiste">
+    <!-- Der Abspielkopf steht in der Mitte der Kopfleiste. -->
+    <div class="ansicht schnitt-transport" role="group" aria-label="Abspielkopf">
+      <button type="button" class="ansicht-knopf schnitt-transport-knopf" id="schnitt-play" aria-pressed="false"
+              aria-label="Abspielen oder anhalten, Leertaste">
+        <span class="schnitt-play-bild schnitt-play-bild-spiel" data-sym="spiel" data-sym-groesse="16" aria-hidden="true"></span>
+        <span class="schnitt-play-bild schnitt-play-bild-pause" data-sym="pause" data-sym-groesse="16" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="ansicht-knopf schnitt-transport-knopf" id="schnitt-stopp"
+              aria-label="Stop, anhalten und an den Anfang">
+        <span data-sym="halt" data-sym-groesse="14" aria-hidden="true"></span>
+      </button>
+      <span class="schnitt-zeit" id="schnitt-zeit" role="status" aria-live="off"></span>
+    </div>
+
+    <!-- Das Projekttempo — ein Zahlenfeld und keine Stufen: Das Tempo ist eine Eigenschaft der Musik und hat beliebig
+         viele Werte. -->
+    <label class="schnitt-tempo" for="schnitt-tempo">
+      <span class="schnitt-tempo-wort">Tempo</span>
+      <input type="number" id="schnitt-tempo" class="feld"
+             min="20" max="300" step="0.1" value="120"
+             inputmode="decimal" aria-label="Tempo der Fläche in Schlägen je Minute">
+      <span class="schnitt-tempo-einheit" aria-hidden="true">bpm</span>
+    </label>
+    <!-- Der Vorlauf für Umschalt + Leertaste: Er gehört zum Abspielen, also neben das Tempo. -->
+    <label class="schnitt-vorlauf" title="Vorlauf in Takten: Umschalt + Leertaste startet so weit vor dem Kopf">
+      <span data-sym="uhr" data-sym-groesse="14" aria-hidden="true"></span>
+      <input type="number" id="schnitt-vorlauf" class="feld" aria-label="Vorlauf in Takten" min="0" max="16" step="1" value="2">
+    </label>
+
+    <!-- Wo geteilt wird, steht als Zahl da. -->
+    <button type="button" class="schnitt-markenstand" id="schnitt-marke-stand"
+            hidden></button>
+    <input type="text" class="feld schnitt-marke-feld" id="schnitt-marke-feld"
+           hidden size="10" inputmode="decimal"
+           aria-label="Stelle der Einfügestelle - Takt.Zaehlzeit, Sekunden mit Komma oder #Sample">
+
+    <!-- Erst nach dem Rendern sichtbar: Ein Knopf „auf Deck A laden“ ohne fertige Datei hätte nichts zu laden,
+         und ein Bedienelement, das meistens nicht geht, lehrt einen, es zu übersehen. -->
+    <div class="schnitt-danach" id="schnitt-danach" role="group"
+         aria-label="Was mit dem Schnitt geschieht" hidden>
+      <button type="button" class="knopf knopf-still knopf-schmal"
+              data-schnitt-deck="a">auf A</button>
+      <button type="button" class="knopf knopf-still knopf-schmal"
+              data-schnitt-deck="b">auf B</button>
+      <button type="button" class="knopf knopf-still knopf-schmal"
+              id="schnitt-in-bibliothek">in die Bibliothek</button>
+    </div>
+
+    <!-- Das Projekt. -->
+    <div class="schnitt-projekt" role="group" aria-label="Projekt">
+      <button type="button" class="knopf knopf-still knopf-schmal"
+              id="schnitt-projekt-knopf">Projekte…</button>
+      <!-- Leer, bis es etwas zu sagen gibt: `:empty` blendet die Anzeige aus. -->
+      <span class="schnitt-projekt-stand" id="schnitt-projekt-stand"
+            role="status"></span>
+      <!-- Was neben der gesicherten Fläche noch offen ist: die Noten der Piano-Roll. -->
+      <span class="schnitt-projekt-offen" id="schnitt-projekt-offen"
+            role="status"></span>
+    </div>
+
+    <!-- Der Bounce. -->
+    <button type="button" class="knopf knopf-schmal schnitt-haupt-knopf" id="schnitt-rendern" data-sym="export"
+            aria-label="Exportieren: Bereich, Stems, Format und Cue-Sheet wählen">
+      Exportieren…
+    </button>
+
+    <!-- Rechts außen wie im Pult (`css/orte.css`): Einstellung finden, Thema, Üben, Tasten — dieselben Zeichen in derselben
+         Reihenfolge. -->
+    <!-- Heraus auf den zweiten Schirm, und aus dem eigenen Fenster zurück in den Reiter. -->
+    <button type="button" class="thema-knopf" id="schnitt-fenster-knopf" data-sym="herausloesen" hidden
+            aria-label="Schnitt in eigenem Fenster" title="In eigenem Fenster"></button>
+    <button type="button" class="thema-knopf" id="schnitt-thema-knopf"
+            aria-label="Zu hellem Erscheinungsbild wechseln" title="Hell oder dunkel">
+      <span class="thema-bild thema-bild-sonne" data-sym="sonne" aria-hidden="true"></span>
+      <span class="thema-bild thema-bild-mond" data-sym="mond" aria-hidden="true"></span>
+      <span class="thema-wort visuell-versteckt" id="schnitt-thema-wort">Hell</span>
+    </button>
+    <button type="button" class="knopf knopf-still schnitt-kuerzel-knopf" id="schnitt-kuerzel-knopf" data-sym="frage"
+            aria-label="Tastenkürzel zeigen, Taste Fragezeichen" title="Tastenkürzel (?)"></button>
+  </header>
+
+  <!-- Ein neueres Paket läuft. -->
+  <p class="veraltet-hinweis" id="paket-hinweis" role="status" hidden></p>
+
+  <!-- ── Die Werkzeugleiste
+
+       Oben steht, was eingestellt ist. -->
+  <div class="schnitt-band" id="schnitt-band" role="group"
+       aria-label="Werkzeuge des Schnitts">
+
+    <!-- ── Abschnitte: Schnitte in Schnitten
+
+         Diese fünf stehen im HTML und nicht in `schnitt-band.js`. -->
+    <!-- Die fünf Klappen sind Öffner. -->
+    <details class="schnitt-band-klappe schnitt-abschnitte" id="schnitt-abschnitte">
+      <summary class="schnitt-band-klappe-griff" id="schnitt-abschnitte-griff"
+               aria-label="Abschnitte — gruppieren, auflösen, wiederholen, kopieren, ganzes Stück">Abschnitte</summary>
+    </details>
+
+    <!-- ── Klangstellen praezise ausschneiden
+
+         Eine Klappe und keine zehn Knoepfe. -->
+    <details class="schnitt-band-klappe schnitt-slices" id="schnitt-slices">
+      <summary class="schnitt-band-klappe-griff" id="schnitt-slices-griff"
+               aria-label="Slices und Ausschnitt — Werkzeuge zum präzisen Schneiden">Slices</summary>
+    </details>
+
+    <!-- ── Spektrum: sehen, was man hoert
+
+         Eine Klappe wie die Slices daneben, und aus demselben Grund: Das Band
+         reserviert unter 2048 px zwei Reihen, und fuenf offene Knoepfe mehr haetten die
+         zweite gefuellt. -->
+    <details class="schnitt-band-klappe schnitt-spektrum" id="schnitt-spektrum">
+      <summary class="schnitt-band-klappe-griff" id="schnitt-spektrum-griff"
+               aria-label="Spektrum — Frequenzen sehen und einen Bereich dämpfen">Spektrum</summary>
+    </details>
+
+    <!-- Stems: eine Quelle in zwei Spuren zerlegen. -->
+    <details class="schnitt-band-klappe schnitt-stems" id="schnitt-stems">
+      <summary class="schnitt-band-klappe-griff" id="schnitt-stems-griff"
+               aria-label="Stems — eine Quelle zerlegen: harmonisch und perkussiv, oder in vier Instrumente">Stems</summary>
+    </details>
+
+    <!-- Umkehren: rückwärts, mit Hall oder Echo als neuer Clip; der Inhalt steht im Inspektor (`schnitt-umkehr.js`). -->
+    <details class="schnitt-band-klappe" id="schnitt-umkehr">
+      <summary class="schnitt-band-klappe-griff" id="schnitt-umkehr-griff"
+               aria-label="Umkehren — den Clip rückwärts, mit Hall oder Echo als neuen Clip">Umkehren</summary>
+    </details>
+
+    <!-- Aglaope: öffnet das Stimmfenster (`schnitt-stimme.js`). -->
+    <button type="button" class="schnitt-band-klappe-griff schnitt-band-stimme" id="schnitt-stimme-griff" data-stimme-oeffnen aria-pressed="false"
+            aria-label="Aglaope — die Stimme im gewählten Clip formen">Stimme</button>
+
+    <!-- Der Reparaturbericht. -->
+    <details class="schnitt-band-klappe schnitt-reparatur" id="schnitt-reparatur" hidden>
+      <summary class="schnitt-band-klappe-griff" id="schnitt-reparatur-griff"
+               aria-label="Reparaturbericht">Bericht</summary>
+      <div class="schnitt-band-klappe-feld schnitt-reparatur-feld">
+        <p class="schnitt-reparatur-kopf" id="schnitt-reparatur-kopf"></p>
+        <ul class="schnitt-reparatur-liste" id="schnitt-reparatur-liste"></ul>
+        <p class="schnitt-reparatur-kopf" id="schnitt-reparatur-kopf-durch"></p>
+        <ul class="schnitt-reparatur-liste" id="schnitt-reparatur-liste-durch"></ul>
+        <div class="schnitt-reparatur-knoepfe">
+          <button type="button" class="ansicht-knopf" id="schnitt-reparatur-verwerfen"
+                  aria-label="Den Rohstand der nicht lesbaren Clips aus der Datei entfernen">Rohstand verwerfen</button>
+        </div>
+      </div>
+    </details>
+
+    <!-- Zwei Flächen, die man ruft und wieder wegschickt: der Vergleich über den Spuren und die Piano-Roll unten. -->
+    <div class="ansicht schnitt-decks-griff schnitt-flaechen-griff" id="schnitt-flaechen-griff" role="group" aria-label="Flächen">
+      <button type="button" class="ansicht-knopf" id="schnitt-vergleich-knopf" aria-controls="schnitt-vergleich" aria-expanded="false"
+              aria-label="Clips taktsynchron vergleichen" title="Clips taktsynchron vergleichen"></button>
+      <button type="button" class="ansicht-knopf" id="schnitt-rolle-knopf" aria-controls="piano-roll" aria-expanded="false"
+              aria-label="Piano-Roll zeigen" title="Piano-Roll"></button>
+    </div>
+
+    <!-- Der Griff zum Inspektor. -->
+    <div class="ansicht schnitt-inspektor-griff" id="schnitt-inspektor-griff">
+      <button type="button" class="ansicht-knopf" id="schnitt-inspektor-knopf" aria-controls="schnitt-inspektor"
+              aria-expanded="true" aria-label="Inspektor einklappen — Taste I" title="Inspektor (Taste I)"><span class="schnitt-band-zeichen" data-sym="inspektor" data-sym-groesse="16" aria-hidden="true"></span></button>
+    </div>
+
+    <!-- Der Griff zum Deckband. -->
+    <div class="ansicht schnitt-decks-griff" id="schnitt-decks-griff">
+      <button type="button" class="ansicht-knopf"
+              id="schnitt-decks-knopf" aria-controls="schnitt-decks"
+              aria-expanded="true"
+              aria-label="Deckband einklappen">Decks</button>
+    </div>
+
+  </div>
+
+  <!-- ── Das Deckband
+
+       Dieselben Decks wie im Pult, nicht eine Kopie davon. -->
+  <section class="schnitt-decks" id="schnitt-decks" aria-label="Decks" hidden>
+    <div class="schnitt-decks-zeilen" id="schnitt-decks-zeilen"></div>
+  </section>
+
+  <!-- Ein `div` und kein `main`. -->
+  <div class="schnitt-koerper">
+    <!-- Die Bibliothek gehört ins Schnittfenster. -->
+    <!-- Der Klappknopf sitzt an der Kante, nicht in der Säule. -->
+    <button type="button" class="schnitt-saeule-knopf" id="schnitt-saeule-knopf"
+            aria-controls="schnitt-bib" aria-expanded="true"
+            aria-label="Bibliothekssäule einklappen — die Fläche bekommt 212 px dazu">‹</button>
+    <aside class="schnitt-bib" id="schnitt-bib" aria-label="Bibliothek">
+      <label class="visuell-versteckt" for="schnitt-suche">Suchen</label>
+      <input type="search" id="schnitt-suche" placeholder="Titel oder Dateiname"
+             autocomplete="off" spellcheck="false">
+      <p class="schnitt-bib-stand" id="schnitt-bib-stand" role="status">verbinde …</p>
+      <!-- Eine fehlende Quelle zuordnen. -->
+      <section class="schnitt-quelle" id="schnitt-quelle" aria-labelledby="schnitt-quelle-titel" hidden>
+        <h2 class="schnitt-quelle-titel" id="schnitt-quelle-titel">Quelle zuordnen</h2>
+        <p class="schnitt-quelle-text" id="schnitt-quelle-frage"></p>
+        <p class="schnitt-quelle-text" id="schnitt-quelle-vergleich" role="status"></p>
+        <p class="schnitt-quelle-text" id="schnitt-quelle-betroffene"></p>
+        <fieldset class="schnitt-quelle-reichweite" id="schnitt-quelle-reichweite">
+          <legend>Ersetzen für</legend>
+          <label class="schnitt-quelle-wahl">
+            <input type="radio" name="schnitt-quelle-reichweite" value="eins" checked>
+            <span id="schnitt-quelle-eins">nur diesen Clip</span>
+          </label>
+          <label class="schnitt-quelle-wahl">
+            <input type="radio" name="schnitt-quelle-reichweite" value="alle">
+            <span id="schnitt-quelle-alle">alle Clips mit dieser Quelle</span>
+          </label>
+        </fieldset>
+        <button type="button" class="knopf" id="schnitt-quelle-ersetzen" disabled>Quelle ersetzen</button>
+      </section>
+      <div class="schnitt-quelle" id="schnitt-quelle-vorschau" role="group" aria-label="Ersatzquelle vorhören" hidden>
+        <button type="button" class="knopf knopf-still" id="schnitt-quelle-vorhoeren" disabled>Dateianfang vorhören (max. 5 s)</button>
+        <button type="button" class="knopf knopf-still" id="schnitt-quelle-vorhoer-stopp" disabled>Vorhören beenden</button>
+        <p class="schnitt-quelle-text" id="schnitt-quelle-vorhoer-stand" role="status">Bereit zum Vorhören.</p>
+        <p class="schnitt-quelle-text">Vorhören verwendet den Audioausgang, bis „Vorhören beenden“ bestätigt ist. Die Clips bleiben unverändert.</p>
+      </div>
+      <!-- Die Spaltenköpfe stehen unmittelbar über der Liste und werden von
+           `schnitt-bib.js` aus `ORDNUNGEN` gebaut — nicht hier von Hand. -->
+      <div class="schnitt-bib-kopf" id="schnitt-bib-kopf" role="group"
+           aria-label="Ordnung der Trefferliste"></div>
+      <ul class="schnitt-bib-liste" id="schnitt-bib-liste"></ul>
+
+      <!-- Die Aufnahmen. -->
+      <section class="schnitt-aufnahmen" id="schnitt-aufnahmen"
+               aria-labelledby="schnitt-aufnahmen-titel">
+        <div class="schnitt-aufnahmen-kopf">
+          <h2 class="schnitt-aufnahmen-titel" id="schnitt-aufnahmen-titel">Aufnahmen</h2>
+          <button type="button" class="knopf knopf-still knopf-schmal"
+                  id="schnitt-aufnahmen-neu" data-sym="neu" data-sym-groesse="13"
+                  title="Den Aufnahmenordner neu lesen"
+                  aria-label="Den Aufnahmenordner neu lesen"></button>
+        </div>
+        <p class="schnitt-bib-stand" id="schnitt-aufnahmen-stand" role="status">wird gelesen …</p>
+        <ul class="schnitt-bib-liste schnitt-aufnahmen-liste"
+            id="schnitt-aufnahmen-liste"></ul>
+      </section>
+    </aside>
+
+  <!-- Die Kennung braucht die Übersicht für ihr `aria-controls` — ein
+       Rollbalken muss sagen, was er rollt. -->
+  <div class="schnitt-arbeitsplatz">
+  <div class="schnitt-flaeche" id="schnitt-flaeche">
+    <!--
+      Das Lineal steht über dem Raster, nicht daneben.
+    -->
+    <!-- Die Uebersicht: die ganze Flaeche als Streifen, das Sichtfenster als Rahmen, der
+         Kopf als Strich. -->
+    <!-- Sie ist ein Bedienelement, kein Bild. -->
+    <div class="schnitt-uebersicht-leiste">
+      <span class="schnitt-uebersicht-name" aria-hidden="true">Übersicht</span>
+      <canvas class="schnitt-uebersicht" id="schnitt-uebersicht"
+              role="scrollbar" aria-controls="schnitt-flaeche"
+              aria-orientation="horizontal" tabindex="0"
+              aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+              aria-label="Übersicht — Klick springt, Ziehen schiebt den Ausschnitt. Pfeiltasten verschieben um eine Bildbreite, mit Umschalt um ein Viertel."></canvas>
+    </div>
+
+    <!-- Zwei Knopfgruppen, die jeweils eine Stelle haben. -->
+    <div class="schnitt-zeitachse-ecke" id="schnitt-zeitachse-ecke">
+      <div class="schnitt-zeitachse-feld" role="group" aria-label="Zoom und Rasten der Zeitachse">
+        <div class="schnitt-zeitachse-zoom" id="schnitt-zeitachse-zoom"></div>
+        <div class="schnitt-zeitachse-rasten" id="schnitt-zeitachse-rasten"></div>
+        <!-- Was geschieht, wenn ein Clip beim Ablegen einen Nachbarn knapp überlappt: ein Zeichen neben dem Raster, darüber
+             unsichtbar die Auswahl des Browsers. -->
+        <label class="schnitt-kollision" title="Überlappt ein Clip beim Ablegen einen Nachbarn nur knapp: anlegen oder absagen">
+          <span data-sym="ueberlappen" data-sym-groesse="14" aria-hidden="true"></span>
+          <select id="schnitt-kollision"
+                  aria-label="Was geschieht, wenn ein Clip beim Ablegen einen Nachbarn um weniger als eine Überblendung überlappt">
+            <option value="ruecken">Knapp: anlegen</option>
+            <option value="absagen">Knapp: absagen</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <!-- Das Regionenband: benannte Abschnitte der Fläche, eine Bahn. -->
+    <div class="schnitt-regionenband" id="schnitt-regionen"
+         role="group"
+         aria-label="Regionenband: Ziehen legt eine Region an, Klick springt hin und wählt ihre Clips, Doppelklick benennt, R über der Auswahl"></div>
+
+    <!-- Die Schleifenleiste: eine eigene schmale Bahn über dem Lineal, wie die Schleifenklammer
+         verbreiteter Schnittprogramme. -->
+    <div class="schnitt-loopleiste" id="schnitt-loopleiste"
+         aria-label="Schleifenleiste: Ziehen setzt die Schleife, L schaltet sie an und aus">
+      <div class="schnitt-loop" id="schnitt-loop" hidden></div>
+    </div>
+    <!-- Kein `aria-hidden` am Lineal. -->
+    <div class="schnitt-lineal" id="schnitt-lineal"></div>
+
+    <!-- Die Nahansicht: ein zweites, stark vergrössertes Fenster mit allen Spuren,
+         ±1 Takt um die Stelle, auf die man schaut. -->
+    <div class="schnitt-nah-leiste" id="schnitt-nah" hidden>
+      <canvas class="schnitt-nah-bild" id="schnitt-nah-bild" aria-hidden="true"></canvas>
+      <span class="schnitt-nah-schild">
+        <span class="schnitt-nah-name">Nahansicht</span>
+        <span class="schnitt-nah-stelle" id="schnitt-nah-stelle">keine Stelle</span>
+      </span>
+    </div>
+
+    <details class="schnitt-vergleich" id="schnitt-vergleich">
+      <summary>
+        <span>Clips taktsynchron vergleichen</span>
+        <span class="schnitt-vergleich-auswahl" id="schnitt-vergleich-auswahl">0 Clips gewählt</span>
+      </summary>
+      <div class="schnitt-vergleich-inhalt">
+        <div class="schnitt-vergleich-werkzeuge" role="group" aria-label="Darstellung des Clipvergleichs">
+          <button type="button" class="ansicht-knopf" id="schnitt-vergleich-welle" aria-pressed="true">Wellenform</button>
+          <button type="button" class="ansicht-knopf" id="schnitt-vergleich-spektrum" aria-pressed="false">Spektrogramm</button>
+        </div>
+        <p class="schnitt-vergleich-hinweis">
+          Zeigt die am Clip gespeicherte Audiodatei in der Projektzeit. Bereits erzeugte Tonhöhenänderungen sind enthalten.
+          Noch nicht erzeugte Tonhöhenänderungen, Lautstärke und Kanaleffekte werden nicht eingerechnet.
+        </p>
+        <p class="schnitt-vergleich-stand" id="schnitt-vergleich-stand" role="status" aria-live="polite">
+          Zwei bis vier Clips auswählen. Die Zeilen teilen dieselbe Projekttaktachse.
+        </p>
+        <div class="schnitt-vergleich-kopf" id="schnitt-vergleich-kopf" hidden>
+          <span class="schnitt-vergleich-kopf-label">Projekttakt</span>
+          <div class="schnitt-vergleich-achse" id="schnitt-vergleich-achse">
+            <canvas id="schnitt-vergleich-kopf-bild" aria-hidden="true"></canvas>
+            <canvas id="schnitt-vergleich-kopf-marke" aria-hidden="true"></canvas>
+          </div>
+        </div>
+        <div class="schnitt-vergleich-zeilen" id="schnitt-vergleich-zeilen"></div>
+      </div>
+    </details>
+
+    <!-- Der Hinweis steht über den Spuren, nicht darunter. -->
+    <!-- Ein Leerzustand ist kein Beiwerk: Er ist das Erste, was jemand sieht, und das
+         Einzige, was ihm sagt, was er tun soll. -->
+    <div class="schnitt-spuren" id="schnitt-spuren"></div>
+
+    <p class="schnitt-leer" id="schnitt-leer">
+      <!-- Ausgangstext bis zur ersten Bibliotheksantwort. -->
+      <span data-sym="hand" data-sym-groesse="18" aria-hidden="true"></span>Einen Titel von links auf eine Spur ziehen
+    </p>
+
+  </div>
+
+    <!-- Die Masterleiste — der Summenzug der Konsole. -->
+    <div class="schnitt-master" id="schnitt-master">
+      <div class="schnitt-master-name">
+        <!-- `.eq-name` schreibt gross und gesperrt, wie jede Kleinbeschriftung im Haus. -->
+        <span class="eq-name" aria-hidden="true">Master</span>
+        <!-- `aria-hidden` aus demselben Grund wie am Spurkopf: Der Regler
+             sagt denselben Wert als `aria-valuetext` an, und zweimal
+             vorgelesen wäre er einmal zu viel. -->
+        <span class="schnitt-master-db" id="schnitt-master-db" aria-hidden="true">0,0 dB</span>
+      </div>
+
+      <!-- Dieselbe Skala und dieselbe Rastmarke wie jeder Spurfader: −60 bis +6 dB, Kerbe
+           auf der 0. -->
+      <input type="range" class="schieber schieber-rast schnitt-master-fader"
+             id="schnitt-master-fader" min="-60" max="6" step="0.1" value="0"
+             aria-label="Summenpegel der Fläche" aria-valuetext="0,0 dB">
+
+      <!-- Spalte 4. -->
+      <div class="schnitt-master-rest">
+        <!-- `baueBlendenFelder` in `schnitt.js` füllt den Behälter `#schnitt-band-blende` weiter über seine Kennung. -->
+        <!-- Erscheint erst, wenn irgendwo ein Solo steht — dieselbe Regel, nach der
+             `.schnitt-danach` erst nach dem Rendern auftaucht. -->
+        <button type="button" class="schnitt-solo-aus" id="schnitt-solo-aus" hidden
+                aria-label="Jedes Solo zurücknehmen — danach klingt wieder alles, was nicht stumm ist">
+          <span data-sym="x" aria-hidden="true"></span>Solo
+        </button>
+        <!-- Die Taktweite (eng / mittel / weit: 60, 120, 240 px je Takt) ist eine Ansichtssache mit drei sinnvollen Werten; das
+             Lineal in Takten oder in Zeit ändert nur seine Beschriftung — Quellzeit, Clips, Marken und Dokument sind dieselben
+             Zahlen. -->
+        <div class="schnitt-master-ansicht" role="group" aria-label="Ansicht der Zeitachse">
+          <!-- Drei Haken als Zeichen: Kopf im Bild halten, Nahansicht, dB-Linien. -->
+          <div class="schnitt-ansicht-bild" role="group" aria-label="Was die Zeitachse zeigt">
+            <label class="schnitt-bildwahl" title="Kopf im Bild halten: Am rechten Rand blättert die Fläche um">
+              <input type="checkbox" id="schnitt-mitlaufen" aria-label="Kopf im Bild halten" checked><span data-sym="mitlaufen" data-sym-groesse="15" aria-hidden="true"></span>
+            </label>
+            <label class="schnitt-bildwahl" title="Nahansicht unter der Zeitachse">
+              <input type="checkbox" id="schnitt-nahansicht" aria-label="Nahansicht unter der Zeitachse"><span data-sym="nahansicht" data-sym-groesse="15" aria-hidden="true"></span>
+            </label>
+            <label class="schnitt-bildwahl" title="dB-Linien in den Clips: 0, −6, −12 und −24 dBFS">
+              <input type="checkbox" id="schnitt-pegelgitter" aria-label="dB-Gitter in den Clips"><span data-sym="pegellinien" data-sym-groesse="15" aria-hidden="true"></span>
+            </label>
+          </div>
+          <div class="ansicht schnitt-ansicht-weite" role="group" aria-label="Taktweite">
+            <button type="button" class="ansicht-knopf" data-weite="60">eng</button>
+            <button type="button" class="ansicht-knopf" data-weite="120" aria-pressed="true">mittel</button>
+            <button type="button" class="ansicht-knopf" data-weite="240">weit</button>
+          </div>
+          <div class="ansicht schnitt-ansicht-format" role="group" aria-label="Lineal beschriften">
+            <button type="button" class="ansicht-knopf" data-zeitformat="takte" aria-pressed="true"
+                    aria-label="Lineal in Takten beschriften">Takte</button>
+            <button type="button" class="ansicht-knopf" data-zeitformat="zeit" aria-pressed="false"
+                    aria-label="Lineal in Minuten und Sekunden beschriften">Zeit</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Der Inspektor
+
+       Die Spalte rechts, die zeigt und stellt, was gewählt ist. -->
+  <aside class="schnitt-inspektor" id="schnitt-inspektor" aria-label="Inspektor" data-ansicht="projekt">
+    <header class="insp-kopf">
+      <h2 class="insp-titel"><i class="insp-farbe" id="insp-farbe" aria-hidden="true"></i><span id="insp-titel">Projekt</span></h2>
+      <button type="button" class="insp-zu" id="schnitt-inspektor-zu" aria-label="Inspektor einklappen — Taste I">
+        <span data-sym="rechts" data-sym-groesse="14" aria-hidden="true"></span>
+      </button>
+    </header>
+    <div class="insp-rolle" id="insp-rolle">
+
+      <!-- Nichts gewählt: das Projekt — und ein Satz, was ein Klick tut. -->
+      <section class="insp-ansicht" id="insp-projekt" aria-label="Projekt">
+        <div class="insp-paar">
+          <label class="insp-kachel">
+            <small>Tempo</small>
+            <span class="insp-wert">
+              <input type="number" class="insp-zahl" id="insp-tempo" min="20" max="300" step="1" aria-label="Projekttempo in BPM">
+              <span class="insp-einheit" aria-hidden="true">BPM</span>
+            </span>
+          </label>
+          <div class="insp-kachel">
+            <small>Taktart</small>
+            <b class="insp-wert" id="insp-taktart">4/4</b>
+          </div>
+          <div class="insp-kachel">
+            <small>Länge</small>
+            <b class="insp-wert" id="insp-laenge-projekt">0 Takte</b>
+            <span class="insp-nebenwert" id="insp-laenge-uhr">0:00</span>
+          </div>
+          <div class="insp-kachel">
+            <small>Raster</small>
+            <b class="insp-wert" id="insp-raster">Auto</b>
+          </div>
+        </div>
+        <p class="insp-zaehler" id="insp-zaehler">8 Spuren · 0 Clips</p>
+        <!-- Die Spuren des Projekts, eine je Zeile: Farbe, Nummer, Name, Pegel (als Zahl und als Strich), Stumm und Solo. -->
+        <ul class="insp-liste" id="insp-spurliste" aria-label="Die Spuren des Projekts — ein Klick wählt die Spur"></ul>
+        <!-- Die Gesten nennt die Kürzelkarte (`?`). -->
+      </section>
+
+      <!-- Ein Clip. -->
+      <section class="insp-ansicht" id="insp-clip" aria-label="Clip" hidden>
+        <input type="text" class="insp-name-feld" id="insp-name" maxlength="64" autocomplete="off" spellcheck="false"
+               aria-label="Name des Clips">
+        <div class="insp-paar">
+          <label class="insp-kachel">
+            <small>Anfang</small>
+            <input type="text" class="insp-zahl" id="insp-anfang" inputmode="decimal" autocomplete="off" spellcheck="false"
+                   aria-label="Anfang des Clips, Takt.Schlag.Sechzehntel — Pfeiltasten: ein Schlag, mit Umschalt ein Takt, mit Strg ein Sechzehntel">
+          </label>
+          <label class="insp-kachel">
+            <small>Ende</small>
+            <input type="text" class="insp-zahl" id="insp-ende" inputmode="decimal" autocomplete="off" spellcheck="false"
+                   aria-label="Ende des Clips, Takt.Schlag.Sechzehntel — Pfeiltasten: ein Schlag, mit Umschalt ein Takt, mit Strg ein Sechzehntel">
+          </label>
+          <label class="insp-kachel">
+            <small>Länge</small>
+            <input type="text" class="insp-zahl" id="insp-laenge" inputmode="decimal" autocomplete="off" spellcheck="false"
+                   aria-label="Länge des Clips, Takte.Schläge.Sechzehntel — Pfeiltasten: ein Schlag, mit Umschalt ein Takt, mit Strg ein Sechzehntel">
+          </label>
+          <label class="insp-kachel">
+            <small>Quelle ab</small>
+            <span class="insp-wert">
+              <input type="number" class="insp-zahl" id="schnitt-ausschnitt-ab" min="0" step="0.000001"
+                     aria-label="Wo der gewählte Clip in seiner Quelle beginnt, in Sekunden">
+              <span class="insp-einheit" aria-hidden="true">s</span>
+            </span>
+          </label>
+        </div>
+        <div class="insp-zeile">
+          <label for="insp-pegel">Pegel</label>
+          <input type="range" class="schieber schieber-rast" id="insp-pegel" min="-60" max="6" step="0.1" value="0"
+                 aria-label="Pegel des Clips">
+          <span class="insp-zahlfeld">
+            <input type="number" id="insp-pegel-zahl" min="-60" max="24" step="0.1" aria-label="Pegel des Clips in Dezibel">
+            <span class="insp-einheit" aria-hidden="true">dB</span>
+          </span>
+        </div>
+        <div class="insp-blenden" id="schnitt-band-blende"></div>
+        <!-- Tonhöhe und Form (Polarität, Zeitlage): die zwei Gruppen, die den Clip selbst stellen — `bauePegelKlappe` in
+             `schnitt.js` hängt sie hierher, mit denselben Kennungen und Hörern. -->
+        <div class="insp-form" id="insp-form"></div>
+        <div class="insp-schalter-reihe">
+          <label class="insp-schalter">
+            <span>Tempo-Angleich</span>
+            <input type="checkbox" role="switch" id="insp-warp" aria-label="Tempo des Clips auf das Projekt angleichen">
+          </label>
+          <label class="insp-schalter">
+            <span>Anker</span>
+            <input type="checkbox" role="switch" id="insp-anker" aria-label="Schlag 1 des Clips rastet auf die Taktlinie">
+          </label>
+        </div>
+        <!-- Tempo und Tonart der Quelle: drei verschiedene Zahlen — was die Datei hat, was das Projekt hat, womit der Clip läuft
+             —, jede mit ihrem Stand, und darunter die Hinweise, wo sie nicht zusammenpassen. -->
+        <h3 class="insp-gruppe">Tempo und Tonart</h3>
+        <dl class="insp-qm" id="insp-qm" aria-label="Tempo und Tonart der Quelle dieses Clips">
+          <div class="insp-qm-zeile"><dt>Quelltempo</dt><dd><b id="insp-qm-tempo">–</b><span class="insp-qm-stand" id="insp-qm-tempo-stand"></span></dd></div>
+          <div class="insp-qm-zeile"><dt>Tonart</dt><dd><b id="insp-qm-tonart">–</b><span class="insp-qm-stand" id="insp-qm-tonart-stand"></span></dd></div>
+          <div class="insp-qm-zeile"><dt>Läuft mit</dt><dd><b id="insp-qm-spielt">–</b><span class="insp-qm-stand" id="insp-qm-spielt-stand"></span></dd></div>
+        </dl>
+        <ul class="insp-qm-warnungen" id="insp-qm-warnungen" aria-label="Hinweise zu Tempo und Tonart"></ul>
+        <h3 class="insp-gruppe">Farbe</h3>
+        <div class="insp-farben" id="insp-farben-clip" role="group" aria-label="Farbe des Clips — sie gehört der Spur">
+          <button type="button" class="insp-farbfeld" data-farbe="0" aria-label="Farbe 1 von 8" aria-pressed="false" aria-disabled="true" tabindex="-1"></button>
+          <button type="button" class="insp-farbfeld" data-farbe="1" aria-label="Farbe 2 von 8" aria-pressed="false" aria-disabled="true" tabindex="-1"></button>
+          <button type="button" class="insp-farbfeld" data-farbe="2" aria-label="Farbe 3 von 8" aria-pressed="false" aria-disabled="true" tabindex="-1"></button>
+          <button type="button" class="insp-farbfeld" data-farbe="3" aria-label="Farbe 4 von 8" aria-pressed="false" aria-disabled="true" tabindex="-1"></button>
+          <button type="button" class="insp-farbfeld" data-farbe="4" aria-label="Farbe 5 von 8" aria-pressed="false" aria-disabled="true" tabindex="-1"></button>
+          <button type="button" class="insp-farbfeld" data-farbe="5" aria-label="Farbe 6 von 8" aria-pressed="false" aria-disabled="true" tabindex="-1"></button>
+          <button type="button" class="insp-farbfeld" data-farbe="6" aria-label="Farbe 7 von 8" aria-pressed="false" aria-disabled="true" tabindex="-1"></button>
+          <button type="button" class="insp-farbfeld" data-farbe="7" aria-label="Farbe 8 von 8" aria-pressed="false" aria-disabled="true" tabindex="-1"></button>
+        </div>
+        <p class="insp-farben-hinweis">Die Farbe gehört der Spur.</p>
+        <div class="insp-taten" role="group" aria-label="Taten am gewählten Clip">
+          <button type="button" class="insp-tat" id="insp-doppeln" aria-label="Clip doppeln, Taste Strg D">
+            <span data-sym="doppeln" aria-hidden="true"></span>Doppeln<kbd aria-hidden="true">^D</kbd>
+          </button>
+          <button type="button" class="insp-tat" id="insp-teilen" aria-label="Clip an der Einfügestelle teilen, Taste T">
+            <span data-sym="klinge" aria-hidden="true"></span>Teilen<kbd aria-hidden="true">T</kbd>
+          </button>
+          <button type="button" class="insp-tat" id="insp-loeschen" aria-label="Clip löschen, Taste Entf">
+            <span data-sym="weg" aria-hidden="true"></span>Löschen<kbd aria-hidden="true">Entf</kbd>
+          </button>
+        </div>
+      </section>
+
+      <!-- Mehrere Clips: was sie gemeinsam haben. -->
+      <section class="insp-ansicht" id="insp-clips" aria-label="Mehrere Clips" hidden>
+        <div class="insp-paar">
+          <div class="insp-kachel">
+            <small>Von</small>
+            <b class="insp-wert" id="insp-clips-von">1.1.1</b>
+          </div>
+          <div class="insp-kachel">
+            <small>Bis</small>
+            <b class="insp-wert" id="insp-clips-bis">1.1.1</b>
+          </div>
+          <div class="insp-kachel">
+            <small>Spanne</small>
+            <b class="insp-wert" id="insp-clips-spanne">0.0.0</b>
+            <span class="insp-nebenwert" id="insp-clips-uhr">0:00</span>
+          </div>
+          <div class="insp-kachel">
+            <small>Auf&#8288;&#8288;</small>
+            <b class="insp-wert" id="insp-clips-spuren">1 Spur</b>
+          </div>
+        </div>
+        <h3 class="insp-gruppe">Pegel gemeinsam</h3>
+        <div class="insp-zeile">
+          <label for="insp-clips-pegel">Alle um</label>
+          <!-- Ein Klick stellt nichts — der Weg zählt vom Druckpunkt (`verdrahteClips`). -->
+          <input type="range" class="schieber schieber-mitte" id="insp-clips-pegel" min="-12" max="12" step="0.1" value="0"
+                 aria-label="Pegel aller gewählten Clips um denselben Weg stellen — ziehen, mit Umschalt fein; Pfeiltasten: 0,1 dB">
+          <span class="insp-zahlfeld">
+            <input type="number" id="insp-clips-pegel-zahl" min="-66" max="66" step="0.1" value="0.0"
+                   aria-label="Weg in Dezibel, um den alle gewählten Clips lauter oder leiser werden">
+            <span class="insp-einheit" aria-hidden="true">dB</span>
+          </span>
+        </div>
+        <p class="insp-zaehler" id="insp-clips-bereich"></p>
+        <!-- Die Auswahl als Bild: je Spur eine Bahn, je gewähltem Clip ein Block in der Farbe seiner Spur an seiner Stelle in
+             der Spanne, darin ein Strich auf der Höhe seines Pegels. -->
+        <svg class="insp-karte" id="insp-clips-karte" viewBox="0 0 1000 100" preserveAspectRatio="none" role="img"
+             aria-label="Die gewählten Clips in ihrer Spanne"></svg>
+        <div class="insp-taten" role="group" aria-label="Taten an den gewählten Clips">
+          <button type="button" class="insp-tat" id="insp-clips-gruppieren" aria-label="Die gewählten Clips zu einem Abschnitt machen">
+            <span data-sym="abschnitt" aria-hidden="true"></span>Abschnitt
+          </button>
+          <button type="button" class="insp-tat" id="insp-clips-verbinden" aria-label="Die gewählten Clips zu einem verbinden, Taste Strg J">
+            <span data-sym="verbinden" aria-hidden="true"></span>Verbinden<kbd aria-hidden="true">^J</kbd>
+          </button>
+          <button type="button" class="insp-tat" id="insp-clips-doppeln" aria-label="Die gewählten Clips doppeln, Taste Strg D">
+            <span data-sym="doppeln" aria-hidden="true"></span>Doppeln<kbd aria-hidden="true">^D</kbd>
+          </button>
+          <button type="button" class="insp-tat" id="insp-clips-loeschen" aria-label="Die gewählten Clips löschen, Taste Entf">
+            <span data-sym="weg" aria-hidden="true"></span>Löschen<kbd aria-hidden="true">Entf</kbd>
+          </button>
+        </div>
+      </section>
+
+      <!-- Eine Spur: ihr Kanalzug. -->
+      <section class="insp-ansicht" id="insp-spur" aria-label="Spur" hidden>
+        <input type="text" class="insp-name-feld" id="insp-spur-name" maxlength="32" autocomplete="off" spellcheck="false"
+               aria-label="Name der Spur">
+        <div class="insp-ms-reihe" role="group" aria-label="Stumm und Solo der Spur">
+          <button type="button" class="insp-ms insp-ms-stumm" id="insp-spur-stumm" aria-pressed="false" aria-label="Spur stumm schalten">Stumm</button>
+          <button type="button" class="insp-ms insp-ms-solo" id="insp-spur-solo" aria-pressed="false" aria-label="Spur solo — mit Alt nur diese">Solo</button>
+        </div>
+        <div class="insp-zeile">
+          <label for="insp-spur-pegel">Pegel</label>
+          <input type="range" class="schieber schieber-rast" id="insp-spur-pegel" min="-60" max="6" step="0.1" value="0"
+                 aria-label="Pegel der Spur">
+          <span class="insp-zahlfeld">
+            <input type="number" id="insp-spur-pegel-zahl" min="-60" max="6" step="0.1" aria-label="Pegel der Spur in Dezibel">
+            <span class="insp-einheit" aria-hidden="true">dB</span>
+          </span>
+        </div>
+        <div class="insp-zeile">
+          <label for="insp-spur-pan">Pan</label>
+          <input type="range" class="schieber schieber-mitte" id="insp-spur-pan" min="-1" max="1" step="0.01" value="0"
+                 aria-label="Panorama der Spur">
+          <output class="insp-pan-wert" id="insp-spur-pan-wert" for="insp-spur-pan">M</output>
+        </div>
+        <p class="insp-satz" id="insp-spur-satz" hidden></p>
+        <h3 class="insp-gruppe">Farbe</h3>
+        <div class="insp-farben" id="insp-farben-spur" role="group" aria-label="Farbe der Spur">
+          <button type="button" class="insp-farbfeld" data-farbe="0" aria-label="Farbe 1 von 8" aria-pressed="false"></button>
+          <button type="button" class="insp-farbfeld" data-farbe="1" aria-label="Farbe 2 von 8" aria-pressed="false"></button>
+          <button type="button" class="insp-farbfeld" data-farbe="2" aria-label="Farbe 3 von 8" aria-pressed="false"></button>
+          <button type="button" class="insp-farbfeld" data-farbe="3" aria-label="Farbe 4 von 8" aria-pressed="false"></button>
+          <button type="button" class="insp-farbfeld" data-farbe="4" aria-label="Farbe 5 von 8" aria-pressed="false"></button>
+          <button type="button" class="insp-farbfeld" data-farbe="5" aria-label="Farbe 6 von 8" aria-pressed="false"></button>
+          <button type="button" class="insp-farbfeld" data-farbe="6" aria-label="Farbe 7 von 8" aria-pressed="false"></button>
+          <button type="button" class="insp-farbfeld" data-farbe="7" aria-label="Farbe 8 von 8" aria-pressed="false"></button>
+        </div>
+        <h3 class="insp-gruppe">Höhe&#8288;</h3>
+        <div class="insp-segment" id="insp-spur-hoehe" role="group" aria-label="Höhe der Spur">
+          <button type="button" class="insp-seg" data-hoehe="hoeheKompakt" aria-pressed="false" aria-label="Spur kompakt, eine Zeile">Kompakt</button>
+          <button type="button" class="insp-seg" data-hoehe="hoeheNormal" aria-pressed="false" aria-label="Spur normal hoch">Normal</button>
+          <button type="button" class="insp-seg" data-hoehe="hoeheGross" aria-pressed="false" aria-label="Spur groß">Groß</button>
+        </div>
+        <h3 class="insp-gruppe">Isolator und Filter</h3>
+        <div class="insp-kette" id="insp-spur-kette"></div>
+        <h3 class="insp-gruppe">Automation</h3>
+        <div class="insp-zeile insp-zeile-auto">
+          <label for="insp-spur-auto">Automation</label>
+          <select id="insp-spur-auto" aria-label="Automationsmodus der Spur"></select>
+        </div>
+        <!-- Einfrieren und Auftauen: derselbe Weg wie der Knopf in der Klappe „A“ des Spurkopfes (`schnitt-automation.js`). -->
+        <h3 class="insp-gruppe">Einfrieren</h3>
+        <div class="insp-frost" id="insp-spur-frost-zeile" data-zustand="frei">
+          <button type="button" class="insp-frost-knopf" id="insp-spur-frost" aria-pressed="false"
+                  aria-label="Spur einfrieren — als Stem rendern und durch einen Clip ersetzen">
+            <span data-sym="frost" aria-hidden="true"></span><span id="insp-spur-frost-wort">Einfrieren</span>
+          </button>
+          <span class="insp-frost-stand" id="insp-spur-frost-stand" role="status">klingt aus ihren Clips</span>
+        </div>
+      </section>
+
+      <!-- ── Die fünf Klappen des Bandes als Abschnitte
+
+           Der Zustand ist `open` an der Klappe im Band — wer es von aussen setzt (die Suche, ein Skript, eine Probe), bekommt
+           denselben Abschnitt. -->
+      <div class="insp-abschnitte" id="insp-abschnitte">
+        <section class="insp-abschnitt" id="insp-abschnitt-abschnitte" data-klappe="schnitt-abschnitte">
+          <h3 class="insp-abschnitt-titel">
+            <button type="button" class="insp-abschnitt-kopf" aria-controls="schnitt-abschnitte-feld" aria-expanded="false">
+              <span data-sym="abschnitt" aria-hidden="true"></span>Abschnitte<span class="insp-pfeil" data-sym="ab" data-sym-groesse="12" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="insp-abschnitt-koerper">
+      <div class="insp-feld schnitt-abschnitte-feld" id="schnitt-abschnitte-feld" role="group" aria-label="Abschnitte">
+      <p id="schnitt-abschnitt-ziel" class="schnitt-abschnitt-ziel" role="status">Erst den gewünschten Abschnitt anklicken</p>
+      <button type="button" class="ansicht-knopf schnitt-band-knopf" id="schnitt-gruppieren"
+              aria-label="Gruppieren: die gewählten Clips zu einem Abschnitt machen">
+        <span class="schnitt-band-zeichen" data-sym="abschnitt" aria-hidden="true"></span><span class="insp-wort">Gruppieren</span>
+      </button>
+      <button type="button" class="ansicht-knopf schnitt-band-knopf" id="schnitt-aufloesen"
+              aria-label="Auflösen: den Abschnitt unter der Einfügestelle wieder auflösen">
+        <span class="schnitt-band-zeichen" data-sym="aufloesen" aria-hidden="true"></span><span class="insp-wort">Auflösen</span>
+      </button>
+      <button type="button" class="ansicht-knopf schnitt-band-knopf" id="schnitt-verknuepfen"
+              aria-label="Verknüpft wiederholen: der Abschnitt kommt noch einmal, mit demselben Inhalt">
+        <span class="schnitt-band-zeichen" data-sym="verknuepfen" aria-hidden="true"></span><span class="insp-wort">Verknüpft wiederholen</span>
+      </button>
+      <button type="button" class="ansicht-knopf schnitt-band-knopf" id="schnitt-kopieren-abschnitt"
+              aria-label="Eigenständige Kopie: der Abschnitt kommt noch einmal, mit eigenem Inhalt">
+        <span class="schnitt-band-zeichen" data-sym="abschnittkopie" aria-hidden="true"></span><span class="insp-wort">Eigenständig kopieren</span>
+      </button>
+      <button type="button" class="ansicht-knopf schnitt-band-knopf" id="schnitt-zoom-stueck"
+              aria-label="Das ganze Stück ins Bild holen">
+        <span class="schnitt-band-zeichen" data-sym="stueck" aria-hidden="true"></span><span class="insp-wort">Ganzes Stück</span>
+      </button>
+      </div>
+          </div>
+        </section>
+        <section class="insp-abschnitt" id="insp-abschnitt-slices" data-klappe="schnitt-slices">
+          <h3 class="insp-abschnitt-titel">
+            <button type="button" class="insp-abschnitt-kopf" aria-controls="schnitt-slices-feld" aria-expanded="false">
+              <span data-sym="slices" aria-hidden="true"></span>Slices<span class="insp-pfeil" data-sym="ab" data-sym-groesse="12" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="insp-abschnitt-koerper">
+      <div class="insp-feld schnitt-slices-feld" id="schnitt-slices-feld">
+
+        <!-- Die Vorschlaege. -->
+        <div class="schnitt-slices-gruppe" role="group" aria-label="Transientenvorschläge">
+          <span class="eq-name" aria-hidden="true">Vorschlag</span>
+          <label class="schnitt-slices-zeile">
+            <span>Empfindlich</span>
+            <input type="range" class="schieber" id="schnitt-slice-empf"
+                   min="0" max="100" step="1" value="50"
+                   aria-label="Empfindlichkeit der Transientenvorschläge">
+          </label>
+          <label class="schnitt-slices-zeile">
+            <span>Abstand</span>
+            <input type="number" id="schnitt-slice-abstand"
+                   min="1" max="10000" step="1" value="30"
+                   aria-label="Mindestabstand zweier Einsätze in Millisekunden">
+            <span aria-hidden="true">ms</span>
+          </label>
+          <div class="schnitt-slices-knoepfe">
+            <button type="button" class="ansicht-knopf" id="schnitt-slice-vorschlagen"
+                    aria-label="Einsätze im gewählten Clip suchen und als Marken zeigen">Vorschlagen</button>
+            <button type="button" class="ansicht-knopf" id="schnitt-slice-uebernehmen"
+                    aria-label="Den gewählten Clip an allen Marken darin teilen — ein Schritt">Übernehmen</button>
+          </div>
+        </div>
+
+        <div class="schnitt-slices-gruppe" role="group" aria-label="Pattern aus den Einsätzen">
+          <span class="eq-name" aria-hidden="true">Pattern</span>
+          <label class="schnitt-slices-zeile">
+            <span>Stimme</span>
+            <select id="schnitt-slice-stimme" aria-label="Auf welche Sequenzerstimme das Muster geht"></select>
+          </label>
+          <label class="schnitt-slices-zeile">
+            <span>Platz</span>
+            <input type="number" id="schnitt-slice-slot" min="1" max="8" step="1" value="1"
+                   aria-label="Welcher Muster-Platz des Sequenzers beschrieben wird">
+          </label>
+          <div class="schnitt-slices-knoepfe">
+            <button type="button" class="ansicht-knopf" id="schnitt-slice-pattern"
+                    aria-label="Aus den vorgeschlagenen Einsätzen ein Sequenzermuster machen">Als Pattern</button>
+          </div>
+        </div>
+
+        <!-- Der Ausschnitt des gewaehlten Clips - sample-genau. -->
+        <div class="schnitt-slices-gruppe" role="group" aria-label="Ausschnitt des gewählten Clips">
+          <span class="eq-name" aria-hidden="true">Ausschnitt</span>
+          <!-- „Quelle ab“ steht im Inspektor, bei Anfang, Ende und Länge des Clips: dasselbe Element, dieselbe Kennung
+               `schnitt-ausschnitt-ab`, derselbe Hörer. -->
+          <label class="schnitt-slices-zeile">
+            <span>Dauer</span>
+            <input type="number" id="schnitt-ausschnitt-dauer" min="0" step="0.000001"
+                   aria-label="Wie lang der gewählte Clip klingt, in Sekunden">
+            <span aria-hidden="true">s</span>
+          </label>
+          <label class="schalter schnitt-slices-zeile">
+            <input type="checkbox" id="schnitt-slice-null">
+            <span>Nulldurchgang</span>
+          </label>
+          <div class="schnitt-slices-knoepfe">
+            <button type="button" class="ansicht-knopf" id="schnitt-ausschnitt-vorhoeren"
+                    aria-label="Nur den gewählten Ausschnitt hören">Vorhören</button>
+            <button type="button" class="ansicht-knopf" id="schnitt-ausschnitt-naht"
+                    aria-label="Die Naht an der linken Kante hören — eine halbe Sekunde darum">Naht</button>
+            <button type="button" class="ansicht-knopf" id="schnitt-ausschnitt-crossfade"
+                    aria-label="Den Vorgänger in den gewählten Clip hineinreichen lassen">Crossfade</button>
+          </div>
+        </div>
+
+        <p class="schnitt-slices-stand" id="schnitt-slices-stand" role="status">Kein Clip gewählt</p>
+      </div>
+          </div>
+        </section>
+        <!-- Die Pegel-Klappe baut `schnitt.js` (`bauePegelKlappe`): Messen und Ziel kommen hierher, Tonhöhe und Form in die Clip-Ansicht. -->
+        <section class="insp-abschnitt" id="insp-abschnitt-pegel" data-klappe="schnitt-pegel">
+          <h3 class="insp-abschnitt-titel">
+            <button type="button" class="insp-abschnitt-kopf" aria-controls="schnitt-pegel-feld" aria-expanded="false">
+              <span data-sym="fader" aria-hidden="true"></span>Pegel messen<span class="insp-pfeil" data-sym="ab" data-sym-groesse="12" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="insp-abschnitt-koerper" id="insp-pegel-ort"></div>
+        </section>
+        <section class="insp-abschnitt" id="insp-abschnitt-spektrum" data-klappe="schnitt-spektrum">
+          <h3 class="insp-abschnitt-titel">
+            <button type="button" class="insp-abschnitt-kopf" aria-controls="schnitt-spektrum-feld" aria-expanded="false">
+              <span data-sym="spektrum" aria-hidden="true"></span>Spektrum<span class="insp-pfeil" data-sym="ab" data-sym-groesse="12" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="insp-abschnitt-koerper">
+      <div class="insp-feld schnitt-spektrum-feld" id="schnitt-spektrum-feld">
+
+        <div class="schnitt-spektrum-gruppe" role="group" aria-label="Spektrum zeigen">
+          <span class="eq-name" aria-hidden="true">Bild</span>
+          <label class="schalter schnitt-spektrum-zeile">
+            <input type="checkbox" id="schnitt-spektrum-an">
+            <span>In der Nahansicht</span>
+          </label>
+        </div>
+
+        <div class="schnitt-spektrum-gruppe" role="group" aria-label="Den gewählten Bereich dämpfen">
+          <span class="eq-name" aria-hidden="true">Dämpfen</span>
+          <label class="schnitt-spektrum-zeile">
+            <span>Stärke</span>
+            <input type="number" id="schnitt-spektrum-prozent"
+                   min="0" max="100" step="1" value="100"
+                   aria-label="Um wieviel Prozent der gewählte Bereich leiser wird">
+            <span aria-hidden="true">%</span>
+          </label>
+          <div class="schnitt-spektrum-knoepfe">
+            <button type="button" class="ansicht-knopf" id="schnitt-spektrum-vorhoeren"
+                    aria-label="Den gewählten Bereich in einer Schleife hören">Vorhören</button>
+            <button type="button" class="ansicht-knopf" id="schnitt-spektrum-anwenden"
+                    aria-label="Den gewählten Bereich dämpfen — es entsteht eine neue Datei, das Original bleibt">Anwenden</button>
+            <button type="button" class="ansicht-knopf" id="schnitt-spektrum-vergleich"
+                    aria-label="Zwischen Original und Ergebnis umschalten">Original hören</button>
+          </div>
+        </div>
+
+        <!-- Die Grenze steht da, wo das Werkzeug benutzt wird. -->
+        <p class="schnitt-spektrum-hilfe">
+          Gedämpft wird ein Rechteck aus Zeit und Tonhöhe — keine einzelne
+          Stimme. Was im Rechteck mitklingt, wird mit leiser: ein Beckenschlag
+          über dem Pfeifton ebenso wie der Oberton einer Stimme. Bei einem
+          schmalen, gleichmäßigen Störton trägt es weit; bei einem Klang, der
+          mitten im Nutzsignal liegt, hört man die Lücke.
+        </p>
+
+        <p class="schnitt-spektrum-stand" id="schnitt-spektrum-stand" role="status">Der Schalter zeigt das Spektrum in der Nahansicht.</p>
+      </div>
+          </div>
+        </section>
+        <section class="insp-abschnitt" id="insp-abschnitt-umkehr" data-klappe="schnitt-umkehr">
+          <h3 class="insp-abschnitt-titel">
+            <button type="button" class="insp-abschnitt-kopf" aria-controls="schnitt-umkehr-feld" aria-expanded="false">Umkehren</button>
+          </h3>
+          <div class="insp-abschnitt-koerper"><div class="insp-feld" id="schnitt-umkehr-feld" role="group" aria-label="Umkehren"></div></div>
+        </section>
+        <section class="insp-abschnitt" id="insp-abschnitt-stems" data-klappe="schnitt-stems">
+          <h3 class="insp-abschnitt-titel">
+            <button type="button" class="insp-abschnitt-kopf" aria-controls="schnitt-stems-feld" aria-expanded="false">
+              <span data-sym="stems" aria-hidden="true"></span>Stems<span class="insp-pfeil" data-sym="ab" data-sym-groesse="12" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="insp-abschnitt-koerper">
+      <div class="insp-feld schnitt-stems-feld" id="schnitt-stems-feld">
+
+        <div class="schnitt-stems-gruppe" role="group" aria-label="Die Quellentrennung einschalten">
+          <span class="eq-name" aria-hidden="true">Werkzeug</span>
+          <label class="schalter schnitt-stems-zeile">
+            <input type="checkbox" id="schnitt-stems-an">
+            <span>Eingeschaltet</span>
+          </label>
+          <label class="schnitt-stems-zeile">
+            <span>Verfahren</span>
+            <select id="schnitt-stems-anbieter"
+                    aria-label="Welches Verfahren die Quelle zerlegt"></select>
+          </label>
+          <p class="schnitt-stems-zeile">
+            <span>Belegt</span>
+            <span id="schnitt-stems-groesse">—</span>
+          </p>
+        </div>
+
+        <div class="schnitt-stems-gruppe" role="group" aria-label="Den gewählten Clip zerlegen">
+          <span class="eq-name" aria-hidden="true">Trennen</span>
+          <div class="schnitt-stems-knoepfe">
+            <button type="button" class="ansicht-knopf" id="schnitt-stems-trennen"
+                    aria-label="Den gewählten Clip zerlegen — es entstehen zwei neue Spuren, das Original bleibt">Trennen</button>
+            <button type="button" class="ansicht-knopf" id="schnitt-stems-abbruch"
+                    aria-label="Die laufende Trennung abbrechen">Abbrechen</button>
+          </div>
+        </div>
+
+        <!-- Vier Instrumente. -->
+        <div class="schnitt-stems-gruppe" role="group" aria-label="In vier Instrumente trennen (UMX-HQ)">
+          <span class="eq-name" aria-hidden="true">Instrumente</span>
+          <p class="schnitt-stems-zeile">
+            <span>Modell</span>
+            <span id="schnitt-stems-umx-stand">—</span>
+          </p>
+          <p class="schnitt-stems-zeile">
+            <span>Bereich</span>
+            <span id="schnitt-stems-umx-bereich">—</span>
+          </p>
+          <div class="schnitt-stems-knoepfe">
+            <button type="button" class="ansicht-knopf" id="schnitt-stems-instrumente"
+                    aria-label="Den gewählten Clip in vier Instrumente trennen — Gesang, Schlagzeug, Bass und Rest auf vier neuen Spuren, das Original bleibt">Vier Instrumente</button>
+          </div>
+        </div>
+
+        <div class="schnitt-stems-gruppe" role="group" aria-label="Eine werkzeugeigene Modelldatei entfernen">
+          <span class="eq-name" aria-hidden="true">Modell</span>
+          <label class="schnitt-stems-zeile">
+            <select id="schnitt-stems-modelle"
+                    aria-label="Welche Modelldatei entfernt wird"></select>
+          </label>
+          <div class="schnitt-stems-knoepfe">
+            <button type="button" class="ansicht-knopf" id="schnitt-stems-modell-weg"
+                    aria-label="Die gewählte Modelldatei von der Platte entfernen">Entfernen</button>
+          </div>
+        </div>
+
+        <!-- Die Grenze steht da, wo das Werkzeug benutzt wird - dieselbe Regel wie bei
+             der Spektrum-Klappe darueber. -->
+        <p class="schnitt-stems-hilfe">
+          „Trennen“ teilt zwei <em>Klangarten</em> — Gehaltenes gegen
+          Angeschlagenes —, keine Instrumente. Eine Stimme ist harmonisch,
+          ein Becken perkussiv; „Gesang“ und „Bass“ liegen dagegen beide im
+          harmonischen Anteil. „Vier Instrumente“ braucht ein trainiertes
+          Modell, UMX-HQ (MIT); es liegt dem Programm nicht bei. Gerechnet wird
+          auf einem Kern, höchstens
+          20 s je Lauf, dazu rund 150 MiB Arbeitsspeicher. Beide Wege ergeben
+          zusammengelegt wieder genau das Original; Strg+Z nimmt die neuen
+          Spuren in einem Schritt zurück.
+        </p>
+
+        <p class="schnitt-stems-stand" id="schnitt-stems-stand" role="status">Der Schalter schaltet die Quellentrennung ein. Vorgabe: aus.</p>
+      </div>
+          </div>
+        </section>
+      </div>
+
+    </div>
+  </aside>
+  </div>
+
+  <!-- Der Detail-Editor unten: die Piano-Roll. -->
+  <details class="piano-roll" id="piano-roll">
+    <summary class="piano-roll-titel" id="piano-roll-griff">Piano-Roll</summary>
+    <div class="piano-roll-koerper">
+      <!-- `tabindex` setzt das Modul, nicht das Markup: Ohne Modul gäbe es
+           auch keine Geste, und ein fokussierbares Bild ohne Wirkung wäre
+           eine leere Station in der Tabulatorkette. -->
+      <canvas class="piano-roll-bild" id="piano-roll-bild" width="600" height="306"
+              role="img"
+              aria-label="Piano-Roll: zwei Oktaven C3 bis B4 senkrecht, ein Takt mit sechzehn Sechzehnteln waagerecht. Klick ins Leere setzt eine Note, Klick auf eine Note wählt sie, Strg schaltet einzeln um, Umschalt spannt vom Anker, ein Rahmen im Leeren wählt alles Berührte. Ziehen verschiebt die Auswahl, Pfeiltasten ebenso, Ziehen an der rechten Kante verlängert, Umschalt und Ziehen senkrecht stellt die Anschlagstärke, Entf löscht die Auswahl, Escape leert sie. Strg und Rad zoomen waagerecht, das Rad allein rollt senkrecht über den ganzen Tonumfang, Umschalt und Rad rollen waagerecht; die Klaviatur bleibt dabei stehen."></canvas>
+      <div class="piano-roll-griffe" role="group" aria-label="Piano-Roll">
+        <button type="button" class="knopf knopf-schmal" id="piano-roll-sichern">
+          In das Projekt sichern
+        </button>
+        <button type="button" class="knopf knopf-still knopf-schmal" id="piano-roll-holen">
+          Aus dem Projekt holen
+        </button>
+        <button type="button" class="knopf knopf-still knopf-schmal" id="piano-roll-spielen">
+          Zeitlinie abspielen
+        </button>
+        <button type="button" class="knopf knopf-still knopf-schmal" id="piano-roll-stopp">
+          Zeitlinie anhalten
+        </button>
+        <button type="button" class="knopf knopf-still knopf-schmal" id="piano-roll-leeren">
+          Alle Noten weg
+        </button>
+        <!-- Vorhören. -->
+        <label class="schalter piano-roll-schalter">
+          <input type="checkbox" id="piano-roll-vorhoeren">
+          Vorhören
+        </label>
+      </div>
+      <!-- Verlauf und Zahlen. -->
+      <div class="piano-roll-verlauf" role="group" aria-label="Verlauf und Zahlen der Piano-Roll">
+        <button type="button" class="knopf knopf-still knopf-schmal"
+                id="piano-roll-rueckgaengig" disabled>
+          Rückgängig
+        </button>
+        <button type="button" class="knopf knopf-still knopf-schmal"
+                id="piano-roll-wiederholen" disabled>
+          Wiederholen
+        </button>
+        <label class="piano-roll-wahl piano-roll-zahl">
+          <span>Start (1/16)</span>
+          <input type="number" id="piano-roll-start" min="1" max="16" step="1" disabled>
+        </label>
+        <label class="piano-roll-wahl piano-roll-zahl">
+          <span>Dauer (1/16)</span>
+          <input type="number" id="piano-roll-dauer" min="1" max="16" step="1" disabled>
+        </label>
+        <label class="piano-roll-wahl piano-roll-zahl">
+          <span>Anschlag</span>
+          <input type="number" id="piano-roll-velocity" min="1" max="127" step="1" disabled>
+        </label>
+      </div>
+      <!-- Wessen Muster die Rolle zeigt. -->
+      <div class="piano-roll-adresse" role="group" aria-label="Ziel der Piano-Roll">
+        <label class="piano-roll-wahl">
+          <span>Ziel</span>
+          <select id="piano-roll-ziel">
+            <option value="global">Global</option>
+          </select>
+        </label>
+        <label class="piano-roll-wahl">
+          <span>Muster</span>
+          <select id="piano-roll-platz" disabled>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+          </select>
+        </label>
+      </div>
+      <!-- Die Ghost-Wahl ist ausgeblendet, solange das Projekt kein zweites Muster hat:
+           ein Menü, dessen einziger Eintrag „aus" ist, wäre ein Griff, der nichts tut. -->
+      <div class="piano-roll-ebenen" role="group" aria-label="Ebenen der Piano-Roll">
+        <label class="piano-roll-wahl" id="piano-roll-ghost-feld" hidden>
+          <span>Vergleichsmuster</span>
+          <select id="piano-roll-ghost">
+            <option value="">aus</option>
+          </select>
+        </label>
+        <label class="piano-roll-wahl">
+          <span>Skala</span>
+          <select id="piano-roll-skala-ton">
+            <option value="">aus</option>
+            <option value="0">C</option>
+            <option value="1">Cis</option>
+            <option value="2">D</option>
+            <option value="3">Dis</option>
+            <option value="4">E</option>
+            <option value="5">F</option>
+            <option value="6">Fis</option>
+            <option value="7">G</option>
+            <option value="8">Gis</option>
+            <option value="9">A</option>
+            <option value="10">Ais</option>
+            <option value="11">H</option>
+          </select>
+        </label>
+        <label class="piano-roll-wahl">
+          <span>Geschlecht</span>
+          <select id="piano-roll-skala-art" disabled>
+            <option value="dur">Dur</option>
+            <option value="moll">Moll</option>
+          </select>
+        </label>
+      </div>
+      <p class="piano-roll-stand" id="piano-roll-stand" role="status">Noch keine Note.</p>
+    </div>
+  </details>
+
+  <!-- ── Die Fußzeile
+       ein Satz, der sagt, was gerade geschieht, und die drei Handgriffe, die man sonst nicht findet. -->
+  <footer class="schnitt-fuss" id="schnitt-fuss">
+    <p class="schnitt-stand" id="schnitt-stand" role="status">0 Clips</p>
+    <p class="schnitt-fuss-hinweise" aria-label="Die wichtigsten Handgriffe">
+      <span class="schnitt-fuss-hinweis"><kbd>Strg</kbd>+Rad zoomen</span>
+      <span class="schnitt-fuss-hinweis"><kbd>Umschalt</kbd>+Rad rollen</span>
+      <span class="schnitt-fuss-hinweis"><kbd>?</kbd> alle Tasten</span>
+    </p>
+  </footer>
+
+  <!-- Die Kürzelkarte der Schnittseite: dieselben Klassen wie auf der Hauptseite
+       (css/index.css), die Liste steht in js/schnitt.js. -->
+  <div class="kuerzel-schirm" id="schnitt-kuerzel-schirm" hidden role="dialog"
+       aria-modal="true" aria-labelledby="schnitt-kuerzel-titel">
+    <div class="kuerzel-karte">
+      <div class="kuerzel-kopf">
+        <h2 class="karte-titel" id="schnitt-kuerzel-titel">Tastenkürzel im Schnitt</h2>
+        <button type="button" class="knopf knopf-still knopf-schmal"
+                id="schnitt-kuerzel-schliessen" aria-label="Schliessen, Taste Esc">Schliessen</button>
+      </div>
+      <p class="karte-hinweis">Wirken nicht, während man in ein Textfeld schreibt.</p>
+      <div class="tastenhilfe" id="schnitt-tastenhilfe"></div>
+    </div>
+  </div>
+
+  <!-- Die Projektkarte. -->
+  <div class="kuerzel-schirm" id="schnitt-projekt-schirm" hidden role="dialog"
+       aria-modal="true" aria-labelledby="schnitt-projekt-titel">
+    <div class="kuerzel-karte">
+      <div class="kuerzel-kopf">
+        <h2 class="karte-titel" id="schnitt-projekt-titel">Projekte</h2>
+        <button type="button" class="knopf knopf-still knopf-schmal"
+                id="schnitt-projekt-schliessen" aria-label="Schliessen, Taste Esc">Schliessen</button>
+      </div>
+      <p class="karte-hinweis" id="schnitt-projekt-hinweis">
+        Projekte liegen im Datenordner der Engine, nicht im Browserprofil.
+      </p>
+      <!-- Fehlende Quelldateien. -->
+      <p class="schnitt-projekt-fehlen" id="schnitt-projekt-fehlen"></p>
+
+      <ul class="schnitt-projekt-liste" id="schnitt-projekt-liste"></ul>
+
+      <div class="schnitt-projekt-neu">
+        <label class="visuell-versteckt" for="schnitt-projekt-name">Name des Projekts</label>
+        <input type="text" id="schnitt-projekt-name" class="feld"
+               maxlength="64" autocomplete="off" spellcheck="false"
+               placeholder="Name (Buchstaben, Ziffern, Leerzeichen, - und _)">
+        <button type="button" class="knopf knopf-schmal"
+                id="schnitt-projekt-neu"
+                aria-label="Neues Projekt: das offene sichern, die Fläche leeren und unter diesem Namen neu anfangen">Neues Projekt</button>
+        <button type="button" class="knopf knopf-still knopf-schmal"
+                id="schnitt-projekt-als"
+                aria-label="Sichern als: die Fläche, wie sie jetzt ist, unter diesem Namen bei der Engine ablegen">Sichern als…</button>
+      </div>
+
+      <!-- Export und Import einer einzelnen Datei. -->
+      <div class="schnitt-datei">
+        <span class="eq-name" aria-hidden="true">Einzelne Datei</span>
+        <button type="button" class="knopf knopf-still knopf-schmal"
+                id="schnitt-sichern"
+                aria-label="Exportieren: die Fläche als .projekt.json in den Download-Ordner des Browsers">Exportieren</button>
+        <button type="button" class="knopf knopf-still knopf-schmal"
+                id="schnitt-oeffnen"
+                aria-label="Importieren: eine .projekt.json von der Platte auf die Fläche legen">Importieren</button>
+        <!-- Unsichtbar, aber nicht `display: none`: Ein Feld ohne Kasten lässt sich in
+             manchen Browsern nicht programmatisch öffnen. -->
+        <input type="file" id="schnitt-datei" accept=".json,application/json"
+               class="schnitt-datei-feld" tabindex="-1" aria-hidden="true">
+      </div>
+    </div>
+  </div>
+
+  <!-- Die Exportkarte. -->
+  <div class="kuerzel-schirm" id="schnitt-export-schirm" hidden role="dialog"
+       aria-modal="true" aria-labelledby="schnitt-export-titel">
+    <div class="kuerzel-karte">
+      <div class="kuerzel-kopf">
+        <h2 class="karte-titel" id="schnitt-export-titel">Exportieren</h2>
+        <button type="button" class="knopf knopf-still knopf-schmal"
+                id="schnitt-export-schliessen" aria-label="Schliessen, Taste Esc">Schliessen</button>
+      </div>
+      <p class="karte-hinweis">
+        Die Dateien landen im Datenordner der Engine und danach in der Bibliothek.
+      </p>
+
+      <!-- ── Was bei der Engine läuft und nicht von diesem Fenster kommt
+           Ein Export gehört der Engine, nicht dem Fenster: Er überlebt das Neuladen, und jede offene Oberfläche erfährt von ihm
+           (`status.exporte[]`). -->
+      <section class="export-fremde" id="schnitt-export-fremde"
+               aria-label="Exporte, die bei der Engine laufen" hidden>
+        <p class="export-fremde-titel">Läuft gerade bei der Engine</p>
+        <ul class="export-fremde-liste" id="schnitt-export-fremde-liste" role="status"></ul>
+      </section>
+
+      <!-- ── Bereich ────────────────────────────────────────────────── -->
+      <fieldset class="export-gruppe">
+        <legend>Bereich</legend>
+        <label class="export-zeile">
+          <input type="radio" name="schnitt-export-bereich" value="ganz" checked>
+          <span>Ganze Fläche</span>
+        </label>
+        <label class="export-zeile">
+          <input type="radio" name="schnitt-export-bereich" value="auswahl"
+                 id="schnitt-export-auswahl">
+          <span>Auswahl <span class="export-nebensatz"
+                              id="schnitt-export-auswahl-text"></span></span>
+        </label>
+        <label class="export-zeile">
+          <input type="radio" name="schnitt-export-bereich" value="marken"
+                 id="schnitt-export-marken-radio">
+          <span>Zwischen zwei Marken</span>
+        </label>
+        <div class="export-unterzeile">
+          <label class="visuell-versteckt" for="schnitt-export-marke-von">Von Marke</label>
+          <select id="schnitt-export-marke-von" class="feld"></select>
+          <span aria-hidden="true">bis</span>
+          <label class="visuell-versteckt" for="schnitt-export-marke-bis">Bis Marke</label>
+          <select id="schnitt-export-marke-bis" class="feld"></select>
+        </div>
+        <!-- Die Region als Bereich. -->
+        <label class="export-zeile">
+          <input type="radio" name="schnitt-export-bereich" value="region"
+                 id="schnitt-export-region-radio">
+          <span>Region <span class="export-nebensatz"
+                             id="schnitt-export-region-text"></span></span>
+        </label>
+        <div class="export-unterzeile">
+          <label class="visuell-versteckt" for="schnitt-export-region">Welche Region</label>
+          <select id="schnitt-export-region" class="feld"></select>
+        </div>
+        <label class="export-zeile">
+          <input type="radio" name="schnitt-export-bereich" value="takte"
+                 id="schnitt-export-takte-radio">
+          <span>Von Takt … bis Takt …</span>
+        </label>
+        <div class="export-unterzeile">
+          <label class="visuell-versteckt" for="schnitt-export-von">Von Takt</label>
+          <!-- Ab 1 gezaehlt, wie das Lineal. -->
+          <input type="number" id="schnitt-export-von" class="feld export-zahl"
+                 min="1" max="513" step="0.25" value="1">
+          <span aria-hidden="true">bis</span>
+          <label class="visuell-versteckt" for="schnitt-export-bis">Bis Takt</label>
+          <input type="number" id="schnitt-export-bis" class="feld export-zahl"
+                 min="1" max="513" step="0.25" value="5">
+        </div>
+      </fieldset>
+
+      <!-- ── Klang -->
+      <!-- Wodurch die Datei läuft. -->
+      <fieldset class="export-gruppe export-klang">
+        <legend>Klang</legend>
+        <label class="export-zeile">
+          <input type="radio" name="schnitt-export-ziel" value="schnittmix"
+                 id="schnitt-export-ziel-schnittmix" checked
+                 aria-describedby="schnitt-export-ziel-schnittmix-satz">
+          <span>Schnittmix <span class="export-nebensatz"
+                                 id="schnitt-export-ziel-schnittmix-satz">Schnittspuren ohne Pultmaster. Dateivorhören und Export verwenden dasselbe Klangziel.</span></span>
+        </label>
+        <label class="export-zeile">
+          <input type="radio" name="schnitt-export-ziel" value="mastermix"
+                 id="schnitt-export-ziel-mastermix"
+                 aria-describedby="schnitt-export-ziel-mastermix-satz">
+          <span>Mastermix <span class="export-nebensatz"
+                                id="schnitt-export-ziel-mastermix-satz">Schnittspuren mit dem übernommenen Masterstand. Dateivorhören und Export verwenden genau diesen festen Stand.</span></span>
+        </label>
+        <!-- Leer, bis Mastermix und Stems zugleich gewählt sind (`:empty` nimmt die Zeile
+             weg): Stems werden vor dem gemeinsamen Pult abgegriffen und bleiben Schnittmix. -->
+        <p class="export-nebensatz export-ziel-stems" id="schnitt-export-ziel-stems"
+           role="status"></p>
+      </fieldset>
+
+      <!-- ── Was und wie ────────────────────────────────────────────── -->
+      <fieldset class="export-gruppe">
+        <legend>Umfang</legend>
+        <label class="schalter export-zeile">
+          <input type="checkbox" id="schnitt-export-stems">
+          <span>Stems — eine Datei je klingender Spur
+            <span class="export-nebensatz">(ohne den Summenregler)</span></span>
+        </label>
+        <label class="schalter export-zeile">
+          <input type="checkbox" id="schnitt-export-cue">
+          <span>Cue-Sheet aus den Marken
+            <span class="export-nebensatz" id="schnitt-export-cue-text"></span></span>
+        </label>
+        <div class="export-unterzeile">
+          <label for="schnitt-export-format">Format</label>
+          <select id="schnitt-export-format" class="feld">
+            <option value="wav" selected>WAV — verlustfrei</option>
+            <option value="flac">FLAC — 24 Bit, rund halb so gross</option>
+          </select>
+        </div>
+      </fieldset>
+
+      <!-- ── Der Lauf ───────────────────────────────────────────────── -->
+      <!-- Leer, bis gerendert wird: `:empty` und `hidden` nehmen die Zeile
+           weg, damit sie keinen Platz für nichts belegt. -->
+      <div class="export-lauf" id="schnitt-export-lauf" hidden>
+        <div class="export-balken" role="progressbar" aria-labelledby="schnitt-export-titel"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+             id="schnitt-export-balken">
+          <div class="export-balken-fuellung" id="schnitt-export-fuellung"></div>
+        </div>
+        <p class="export-laufzeile" id="schnitt-export-laufzeile" role="status"></p>
+      </div>
+
+      <!-- Erst nach dem Lauf. -->
+      <ul class="export-liste" id="schnitt-export-liste"></ul>
+      <p class="export-warnung" id="schnitt-export-warnung" role="alert"></p>
+
+      <div class="export-fuss">
+        <button type="button" class="knopf" id="schnitt-export-start">Exportieren</button>
+        <!-- Nur, solange der eigene Export läuft: Abbrechen ist eine ausdrückliche Handlung, Schliessen der Karte und Neuladen
+             brechen nichts ab. -->
+        <button type="button" class="knopf knopf-still" id="schnitt-export-abbrechen" hidden>Abbrechen</button>
+      </div>
+    </div>
+  </div>
+  <!-- Zuerst, was dem Browser fehlen kann, und die Tasten des Macs; Module laufen in dieser Folge. -->
+  <script type="module" src="js/leerlauf-ersatz.js"></script>
+  <script type="module" src="js/tasten-system.js"></script>
+  <script type="module" src="js/ort-ruhe.js"></script>
+  <script type="module" src="js/schnitt.js"></script>
+  <script type="module" src="js/einstellungen-schnitt.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+ "djjohan": {
+  "spotify": "https://open.spotify.com/artist/6u7KEh2HLlQueZFRwxOFOJ",
+  "apple": "https://geo.music.apple.com/artist/djjohan/6830645203",
+  "youtube": "https://music.youtube.com/channel/UCGET9d5etPJ_IdeTqL2Wg9g",
+  "amazon": [
+   "https://music.amazon.de/artists/B0HQD9TB51",
+   "https://music.amazon.com/artists/B0HQCTXHMT"
+  ]
+ },
+ "hades110": {
+  "spotify": "https://open.spotify.com/track/4vL2PMP0PCYuDe0SzutohP",
+  "apple": "https://geo.music.apple.com/album/hades110/6830645743?i=6830645745",
+  "youtube": "https://music.youtube.com/watch?v=C9fHEVfqoyU",
+  "amazon": "/albums/B0HQD57R8V?trackAsin=B0HQD81ZRJ"
+ },
+ "orion137": {
+  "spotify": "https://open.spotify.com/track/0r0TpDlWVNHOfOOIx6kvyZ",
+  "apple": "https://geo.music.apple.com/album/orion137/6835644658?i=6835644659",
+  "youtube": "https://music.youtube.com/watch?v=X3x0zrnUyCc",
+  "amazon": "/albums/B0HRX5KWH9?trackAsin=B0HRXD5NWY"
+ },
+ "galaxy144": {
+  "spotify": "https://open.spotify.com/track/3FeA3TszucooKPjwYjPdjy",
+  "apple": "https://geo.music.apple.com/album/galaxy144/6838841707?i=6838841708",
+  "youtube": "https://music.youtube.com/watch?v=cKFf0MlgtVk",
+  "amazon": "/albums/B0HSSKFN7M?trackAsin=B0HSSSP8MF"
+ }
+}

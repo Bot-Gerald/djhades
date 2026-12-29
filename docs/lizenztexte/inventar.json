@@ -1,0 +1,1430 @@
+{
+  "schema": "hades-license-supplement-1",
+  "sourceCargoLockSha256": "77068c6303ad4d577eef90d6b1113fa144245fd9d39b1bb278d2c0a86f65a45f",
+  "packages": [
+    {
+      "name": "block2",
+      "version": "0.6.2",
+      "declaredLicense": "MIT",
+      "selectedLicense": "MIT",
+      "crateCargoSha256": "e325c51f01145af3e11f2ee5ce7c47f10697d936c1d90b9ee81a0cf4f700f6d7",
+      "crateArchiveSha256": "cdeb9d870516001442e364c5220d3574d2da8dc765554b4a617230d33fa58ef5",
+      "inWindowsBuild": false,
+      "repository": "https://github.com/madsmtm/objc2",
+      "sourceCommit": "b4167b582b2f75f9a1be75495c41b765344fd03c",
+      "pathInVcs": "crates/block2",
+      "authorsMetadata": "authors = [\"Mads Marquart <mads@marquart.dk>\"]",
+      "copyright": [],
+      "copyrightStatus": "NO_DISTINCT_COPYRIGHT_LINE_IN_ORIGINAL_LICENSE_OR_CRATE; AUTHORS_METADATA_PRESERVED_NO_OWNER_INVENTED",
+      "licenseScope": "COMPLETE_NORMATIVE_TEXT_PLUS_ORIGINAL_DECLARATION; UPSTREAM_APPLE_SDK_SCOPE_UNRESOLVED_NOT_WINDOWS_TARGET",
+      "files": [
+        {
+          "name": "LICENSE.md",
+          "path": "pakete/block2-0.6.2/LICENSE.md",
+          "sha256": "7f976f7e9cb2d87df7230606feb932c3f21ac0e664045a775b600046ff850c54",
+          "bytes": 1339,
+          "source": {
+            "type": "official-repository",
+            "url": "https://raw.githubusercontent.com/madsmtm/objc2/b4167b582b2f75f9a1be75495c41b765344fd03c/LICENSE.md",
+            "gitBlob": "540ae4c81adb5f64a9f61e222b688880da24300e"
+          },
+          "kind": "primary-license-declaration"
+        },
+        {
+          "name": "LICENSE-MIT-NORMTEXT.txt",
+          "path": "pakete/block2-0.6.2/LICENSE-MIT-NORMTEXT.txt",
+          "sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5",
+          "bytes": 1078,
+          "source": {
+            "type": "official-license-standard",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/279b7e997a87c09be00dd6bdda189519ade502cf/text/MIT.txt",
+            "normativeLinkInOriginal": "https://opensource.org/license/MIT",
+            "noCopyrightSubstitution": true
+          },
+          "kind": "full-normative-license-unmodified-placeholders"
+        },
+        {
+          "name": "CRATE-Cargo.toml",
+          "path": "pakete/block2-0.6.2/CRATE-Cargo.toml",
+          "sha256": "e325c51f01145af3e11f2ee5ce7c47f10697d936c1d90b9ee81a0cf4f700f6d7",
+          "bytes": 2463,
+          "source": {
+            "type": "original-crate",
+            "file": "Cargo.toml"
+          },
+          "kind": "original-package-and-authors-metadata"
+        }
+      ]
+    },
+    {
+      "name": "dasp_sample",
+      "version": "0.11.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "crateCargoSha256": "887e72a805d35311dc78020a553e2106cb5ab83e4b37a66d3c1d9fab17831cfd",
+      "crateArchiveSha256": "0c87e182de0887fd5361989c677c4e8f5000cd9491d6d563161a8f3a5519fc7f",
+      "inWindowsBuild": true,
+      "repository": "https://github.com/rustaudio/sample.git",
+      "sourceCommit": "97c3bb9b2363c0b46ac1633858bf1054fd02a980",
+      "pathInVcs": null,
+      "authorsMetadata": "authors = [\"mitchmindtree <mitchell.nordine@gmail.com>\"]",
+      "copyright": [
+        {
+          "file": "LICENSE-MIT",
+          "line": 3,
+          "text": "Copyright (c) 2016 RustAudio Developers"
+        }
+      ],
+      "copyrightStatus": "ORIGINAL_LINES_PRESERVED",
+      "licenseScope": "COMPLETE_UPSTREAM_MIT_TEXT",
+      "files": [
+        {
+          "name": "LICENSE-MIT",
+          "path": "pakete/dasp_sample-0.11.0/LICENSE-MIT",
+          "sha256": "b1d6df41ed3aa96806e74c729444d7c121d90e6660a6aed01d298e03fde475a0",
+          "bytes": 1087,
+          "source": {
+            "type": "official-repository",
+            "url": "https://raw.githubusercontent.com/RustAudio/dasp/97c3bb9b2363c0b46ac1633858bf1054fd02a980/LICENSE-MIT",
+            "gitBlob": "b35b54912ac435a64227b09c9347475caefa1cbd"
+          },
+          "kind": "full-primary-license"
+        },
+        {
+          "name": "CRATE-Cargo.toml",
+          "path": "pakete/dasp_sample-0.11.0/CRATE-Cargo.toml",
+          "sha256": "887e72a805d35311dc78020a553e2106cb5ab83e4b37a66d3c1d9fab17831cfd",
+          "bytes": 1055,
+          "source": {
+            "type": "original-crate",
+            "file": "Cargo.toml"
+          },
+          "kind": "original-package-and-authors-metadata"
+        }
+      ]
+    },
+    {
+      "name": "dispatch2",
+      "version": "0.3.1",
+      "declaredLicense": "Zlib OR Apache-2.0 OR MIT",
+      "selectedLicense": "MIT",
+      "crateCargoSha256": "f246cf8997c346fdcabb8925ad5be967f397fd8b92630ef7bcc9bdce5d33f775",
+      "crateArchiveSha256": "1e0e367e4e7da84520dedcac1901e4da967309406d1e51017ae1abfb97adbd38",
+      "inWindowsBuild": false,
+      "repository": "https://github.com/madsmtm/objc2",
+      "sourceCommit": "8852b424193ca41602281b3d7540d7c8ed51e49a",
+      "pathInVcs": "crates/dispatch2",
+      "authorsMetadata": "authors = [\n    \"Mads Marquart <mads@marquart.dk>\",\n    \"Mary <mary@mary.zone>\",\n]",
+      "copyright": [],
+      "copyrightStatus": "NO_DISTINCT_COPYRIGHT_LINE_IN_ORIGINAL_LICENSE_OR_CRATE; AUTHORS_METADATA_PRESERVED_NO_OWNER_INVENTED",
+      "licenseScope": "COMPLETE_NORMATIVE_TEXT_PLUS_ORIGINAL_DECLARATION; UPSTREAM_APPLE_SDK_SCOPE_UNRESOLVED_NOT_WINDOWS_TARGET",
+      "files": [
+        {
+          "name": "LICENSE.md",
+          "path": "pakete/dispatch2-0.3.1/LICENSE.md",
+          "sha256": "7f976f7e9cb2d87df7230606feb932c3f21ac0e664045a775b600046ff850c54",
+          "bytes": 1339,
+          "source": {
+            "type": "official-repository",
+            "url": "https://raw.githubusercontent.com/madsmtm/objc2/8852b424193ca41602281b3d7540d7c8ed51e49a/LICENSE.md",
+            "gitBlob": "540ae4c81adb5f64a9f61e222b688880da24300e"
+          },
+          "kind": "primary-license-declaration"
+        },
+        {
+          "name": "LICENSE-MIT-NORMTEXT.txt",
+          "path": "pakete/dispatch2-0.3.1/LICENSE-MIT-NORMTEXT.txt",
+          "sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5",
+          "bytes": 1078,
+          "source": {
+            "type": "official-license-standard",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/279b7e997a87c09be00dd6bdda189519ade502cf/text/MIT.txt",
+            "normativeLinkInOriginal": "https://opensource.org/license/MIT",
+            "noCopyrightSubstitution": true
+          },
+          "kind": "full-normative-license-unmodified-placeholders"
+        },
+        {
+          "name": "CRATE-Cargo.toml",
+          "path": "pakete/dispatch2-0.3.1/CRATE-Cargo.toml",
+          "sha256": "f246cf8997c346fdcabb8925ad5be967f397fd8b92630ef7bcc9bdce5d33f775",
+          "bytes": 2545,
+          "source": {
+            "type": "original-crate",
+            "file": "Cargo.toml"
+          },
+          "kind": "original-package-and-authors-metadata"
+        }
+      ]
+    },
+    {
+      "name": "jni",
+      "version": "0.22.4",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "crateCargoSha256": "c49920826559d3b55b635c743ca9b2a463db421541782c6896aad28d43599640",
+      "crateArchiveSha256": "5efd9a482cf3a427f00d6b35f14332adc7902ce91efb778580e180ff90fa3498",
+      "inWindowsBuild": false,
+      "repository": "https://github.com/jni-rs/jni-rs",
+      "sourceCommit": "5ae9458a4ec44c5318f37ddc7569c1d4ae8a69e7",
+      "pathInVcs": "crates/jni",
+      "authorsMetadata": "authors = [\"jni team\"]",
+      "copyright": [
+        {
+          "file": "LICENSE-MIT",
+          "line": 3,
+          "text": "Copyright (c) 2016 Prevoty, Inc. and jni-rs contributors"
+        }
+      ],
+      "copyrightStatus": "ORIGINAL_LINES_PRESERVED",
+      "licenseScope": "COMPLETE_UPSTREAM_MIT_TEXT",
+      "files": [
+        {
+          "name": "LICENSE-MIT",
+          "path": "pakete/jni-0.22.4/LICENSE-MIT",
+          "sha256": "fea1d5bf3dd71605ce5d7d2ff695c1837e914c77195e523a86b5391716477960",
+          "bytes": 1104,
+          "source": {
+            "type": "official-repository",
+            "url": "https://raw.githubusercontent.com/jni-rs/jni-rs/5ae9458a4ec44c5318f37ddc7569c1d4ae8a69e7/LICENSE-MIT",
+            "gitBlob": "74323882c4eeb6ce9f75f1f3269d212038f394d2"
+          },
+          "kind": "full-primary-license"
+        },
+        {
+          "name": "CRATE-Cargo.toml",
+          "path": "pakete/jni-0.22.4/CRATE-Cargo.toml",
+          "sha256": "c49920826559d3b55b635c743ca9b2a463db421541782c6896aad28d43599640",
+          "bytes": 2402,
+          "source": {
+            "type": "original-crate",
+            "file": "Cargo.toml"
+          },
+          "kind": "original-package-and-authors-metadata"
+        }
+      ]
+    },
+    {
+      "name": "jni-macros",
+      "version": "0.22.4",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "crateCargoSha256": "c473e169667d41adddd70480939538b814cbd45006f942ba33e2c83558402719",
+      "crateArchiveSha256": "a00109accc170f0bdb141fed3e393c565b6f5e072365c3bd58f5b062591560a3",
+      "inWindowsBuild": false,
+      "repository": "https://github.com/jni-rs/jni-rs",
+      "sourceCommit": "33045a124105c939d1e2cbdcb5a39e5d868ffa03",
+      "pathInVcs": "crates/jni-macros",
+      "authorsMetadata": null,
+      "copyright": [
+        {
+          "file": "LICENSE-MIT",
+          "line": 3,
+          "text": "Copyright (c) 2016 Prevoty, Inc. and jni-rs contributors"
+        }
+      ],
+      "copyrightStatus": "ORIGINAL_LINES_PRESERVED",
+      "licenseScope": "COMPLETE_UPSTREAM_MIT_TEXT",
+      "files": [
+        {
+          "name": "LICENSE-MIT",
+          "path": "pakete/jni-macros-0.22.4/LICENSE-MIT",
+          "sha256": "fea1d5bf3dd71605ce5d7d2ff695c1837e914c77195e523a86b5391716477960",
+          "bytes": 1104,
+          "source": {
+            "type": "official-repository",
+            "url": "https://raw.githubusercontent.com/jni-rs/jni-rs/33045a124105c939d1e2cbdcb5a39e5d868ffa03/LICENSE-MIT",
+            "gitBlob": "74323882c4eeb6ce9f75f1f3269d212038f394d2"
+          },
+          "kind": "full-primary-license"
+        },
+        {
+          "name": "CRATE-Cargo.toml",
+          "path": "pakete/jni-macros-0.22.4/CRATE-Cargo.toml",
+          "sha256": "c473e169667d41adddd70480939538b814cbd45006f942ba33e2c83558402719",
+          "bytes": 1517,
+          "source": {
+            "type": "original-crate",
+            "file": "Cargo.toml"
+          },
+          "kind": "original-package-and-authors-metadata"
+        }
+      ]
+    },
+    {
+      "name": "jni-sys-macros",
+      "version": "0.4.1",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "crateCargoSha256": "b5a9f66e6501e17d0e790fecffa657df060b1bc41ac4d5f8cb5d7388098326a4",
+      "crateArchiveSha256": "38c0b942f458fe50cdac086d2f946512305e5631e720728f2a61aabcd47a6264",
+      "inWindowsBuild": false,
+      "repository": "https://github.com/jni-rs/jni-sys",
+      "sourceCommit": "64d77b7a5f119d7b55b4e2c169a4668067ff59e6",
+      "pathInVcs": "jni-sys-macros",
+      "authorsMetadata": "authors = [\"Robert Bragg <robert@sixbynine.org>\"]",
+      "copyright": [
+        {
+          "file": "LICENSE-MIT",
+          "line": 1,
+          "text": "Copyright (c) 2015 The rust-jni-sys Developers"
+        }
+      ],
+      "copyrightStatus": "ORIGINAL_LINES_PRESERVED",
+      "licenseScope": "COMPLETE_UPSTREAM_MIT_TEXT",
+      "files": [
+        {
+          "name": "LICENSE-MIT",
+          "path": "pakete/jni-sys-macros-0.4.1/LICENSE-MIT",
+          "sha256": "1d85bd754b04ceec93e98e890edd1fa3c6a22e81bcb32135806beeccefa51cd1",
+          "bytes": 1071,
+          "source": {
+            "type": "official-repository",
+            "url": "https://raw.githubusercontent.com/jni-rs/jni-sys/64d77b7a5f119d7b55b4e2c169a4668067ff59e6/LICENSE-MIT",
+            "gitBlob": "2008402b8a1299cf118ea38e02116bfcc72e53c3"
+          },
+          "kind": "full-primary-license"
+        },
+        {
+          "name": "CRATE-Cargo.toml",
+          "path": "pakete/jni-sys-macros-0.4.1/CRATE-Cargo.toml",
+          "sha256": "b5a9f66e6501e17d0e790fecffa657df060b1bc41ac4d5f8cb5d7388098326a4",
+          "bytes": 1118,
+          "source": {
+            "type": "original-crate",
+            "file": "Cargo.toml"
+          },
+          "kind": "original-package-and-authors-metadata"
+        }
+      ]
+    },
+    {
+      "name": "ndk",
+      "version": "0.9.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "crateCargoSha256": "e2fd0c3c8be9826bfc4a52735e948e38588621edb3df9314ca60e819080e9835",
+      "crateArchiveSha256": "c3f42e7bbe13d351b6bead8286a43aac9534b82bd3cc43e47037f012ebfd62d4",
+      "inWindowsBuild": false,
+      "repository": "https://github.com/rust-mobile/ndk",
+      "sourceCommit": "49bbbba16c58ff63cb8a0ad0eca5a9fb7ecaec25",
+      "pathInVcs": "ndk",
+      "authorsMetadata": "authors = [\"The Rust Mobile contributors\"]",
+      "copyright": [],
+      "copyrightStatus": "NO_DISTINCT_COPYRIGHT_LINE_IN_ORIGINAL_LICENSE_OR_CRATE; AUTHORS_METADATA_PRESERVED_NO_OWNER_INVENTED",
+      "licenseScope": "COMPLETE_UPSTREAM_MIT_TEXT",
+      "files": [
+        {
+          "name": "LICENSE-MIT",
+          "path": "pakete/ndk-0.9.0/LICENSE-MIT",
+          "sha256": "508a77d2e7b51d98adeed32648ad124b7b30241a8e70b2e72c99f92d8e5874d1",
+          "bytes": 1036,
+          "source": {
+            "type": "official-repository",
+            "url": "https://raw.githubusercontent.com/rust-mobile/ndk/49bbbba16c58ff63cb8a0ad0eca5a9fb7ecaec25/LICENSE-MIT",
+            "gitBlob": "9cf106272ac3b56b0c4c80218e8fc10a664ca5f4"
+          },
+          "kind": "full-primary-license"
+        },
+        {
+          "name": "CRATE-Cargo.toml",
+          "path": "pakete/ndk-0.9.0/CRATE-Cargo.toml",
+          "sha256": "e2fd0c3c8be9826bfc4a52735e948e38588621edb3df9314ca60e819080e9835",
+          "bytes": 2467,
+          "source": {
+            "type": "original-crate",
+            "file": "Cargo.toml"
+          },
+          "kind": "original-package-and-authors-metadata"
+        }
+      ]
+    },
+    {
+      "name": "ndk-context",
+      "version": "0.1.1",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "crateCargoSha256": "caed75f8ae352e5f07b1cf5b34cfb1e47cc4d76485dbaf12fe6cd033075bc67a",
+      "crateArchiveSha256": "27b02d87554356db9e9a873add8782d4ea6e3e58ea071a9adb9a2e8ddb884a8b",
+      "inWindowsBuild": false,
+      "repository": "https://github.com/rust-windowing/android-ndk-rs",
+      "sourceCommit": "10f2ba388fca20f7349996ebae26ccda7a6fda5c",
+      "pathInVcs": "ndk-context",
+      "authorsMetadata": "authors = [\"The Rust Windowing contributors\"]",
+      "copyright": [],
+      "copyrightStatus": "NO_DISTINCT_COPYRIGHT_LINE_IN_ORIGINAL_LICENSE_OR_CRATE; AUTHORS_METADATA_PRESERVED_NO_OWNER_INVENTED",
+      "licenseScope": "COMPLETE_UPSTREAM_MIT_TEXT",
+      "files": [
+        {
+          "name": "LICENSE-MIT",
+          "path": "pakete/ndk-context-0.1.1/LICENSE-MIT",
+          "sha256": "508a77d2e7b51d98adeed32648ad124b7b30241a8e70b2e72c99f92d8e5874d1",
+          "bytes": 1036,
+          "source": {
+            "type": "official-repository",
+            "url": "https://raw.githubusercontent.com/rust-mobile/ndk/10f2ba388fca20f7349996ebae26ccda7a6fda5c/LICENSE-MIT",
+            "gitBlob": "9cf106272ac3b56b0c4c80218e8fc10a664ca5f4"
+          },
+          "kind": "full-primary-license"
+        },
+        {
+          "name": "CRATE-Cargo.toml",
+          "path": "pakete/ndk-context-0.1.1/CRATE-Cargo.toml",
+          "sha256": "caed75f8ae352e5f07b1cf5b34cfb1e47cc4d76485dbaf12fe6cd033075bc67a",
+          "bytes": 895,
+          "source": {
+            "type": "original-crate",
+            "file": "Cargo.toml"
+          },
+          "kind": "original-package-and-authors-metadata"
+        }
+      ]
+    },
+    {
+      "name": "ndk-sys",
+      "version": "0.6.0+11769913",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "crateCargoSha256": "228e4432b6367f8c8348757f9798732b331b1748c116a0af9d2a1ef02b92eaa8",
+      "crateArchiveSha256": "ee6cda3051665f1fb8d9e08fc35c96d5a244fb1be711a03b71118828afc9a873",
+      "inWindowsBuild": false,
+      "repository": "https://github.com/rust-mobile/ndk",
+      "sourceCommit": "49bbbba16c58ff63cb8a0ad0eca5a9fb7ecaec25",
+      "pathInVcs": "ndk-sys",
+      "authorsMetadata": "authors = [\"The Rust Windowing contributors\"]",
+      "copyright": [],
+      "copyrightStatus": "NO_DISTINCT_COPYRIGHT_LINE_IN_ORIGINAL_LICENSE_OR_CRATE; AUTHORS_METADATA_PRESERVED_NO_OWNER_INVENTED",
+      "licenseScope": "COMPLETE_UPSTREAM_MIT_TEXT",
+      "files": [
+        {
+          "name": "LICENSE-MIT",
+          "path": "pakete/ndk-sys-0.6.0+11769913/LICENSE-MIT",
+          "sha256": "508a77d2e7b51d98adeed32648ad124b7b30241a8e70b2e72c99f92d8e5874d1",
+          "bytes": 1036,
+          "source": {
+            "type": "official-repository",
+            "url": "https://raw.githubusercontent.com/rust-mobile/ndk/49bbbba16c58ff63cb8a0ad0eca5a9fb7ecaec25/LICENSE-MIT",
+            "gitBlob": "9cf106272ac3b56b0c4c80218e8fc10a664ca5f4"
+          },
+          "kind": "full-primary-license"
+        },
+        {
+          "name": "CRATE-Cargo.toml",
+          "path": "pakete/ndk-sys-0.6.0+11769913/CRATE-Cargo.toml",
+          "sha256": "228e4432b6367f8c8348757f9798732b331b1748c116a0af9d2a1ef02b92eaa8",
+          "bytes": 1215,
+          "source": {
+            "type": "original-crate",
+            "file": "Cargo.toml"
+          },
+          "kind": "original-package-and-authors-metadata"
+        }
+      ]
+    },
+    {
+      "name": "objc2",
+      "version": "0.6.4",
+      "declaredLicense": "MIT",
+      "selectedLicense": "MIT",
+      "crateCargoSha256": "74bfa13bee2c7362432f22886f9749743c78d32eed5916e26a06ff56ae84c901",
+      "crateArchiveSha256": "3a12a8ed07aefc768292f076dc3ac8c48f3781c8f2d5851dd3d98950e8c5a89f",
+      "inWindowsBuild": false,
+      "repository": "https://github.com/madsmtm/objc2",
+      "sourceCommit": "8852b424193ca41602281b3d7540d7c8ed51e49a",
+      "pathInVcs": "crates/objc2",
+      "authorsMetadata": "authors = [\"Mads Marquart <mads@marquart.dk>\"]",
+      "copyright": [],
+      "copyrightStatus": "NO_DISTINCT_COPYRIGHT_LINE_IN_ORIGINAL_LICENSE_OR_CRATE; AUTHORS_METADATA_PRESERVED_NO_OWNER_INVENTED",
+      "licenseScope": "COMPLETE_NORMATIVE_TEXT_PLUS_ORIGINAL_DECLARATION; UPSTREAM_APPLE_SDK_SCOPE_UNRESOLVED_NOT_WINDOWS_TARGET",
+      "files": [
+        {
+          "name": "LICENSE.md",
+          "path": "pakete/objc2-0.6.4/LICENSE.md",
+          "sha256": "7f976f7e9cb2d87df7230606feb932c3f21ac0e664045a775b600046ff850c54",
+          "bytes": 1339,
+          "source": {
+            "type": "official-repository",
+            "url": "https://raw.githubusercontent.com/madsmtm/objc2/8852b424193ca41602281b3d7540d7c8ed51e49a/LICENSE.md",
+            "gitBlob": "540ae4c81adb5f64a9f61e222b688880da24300e"
+          },
+          "kind": "primary-license-declaration"
+        },
+        {
+          "name": "LICENSE-MIT-NORMTEXT.txt",
+          "path": "pakete/objc2-0.6.4/LICENSE-MIT-NORMTEXT.txt",
+          "sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5",
+          "bytes": 1078,
+          "source": {
+            "type": "official-license-standard",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/279b7e997a87c09be00dd6bdda189519ade502cf/text/MIT.txt",
+            "normativeLinkInOriginal": "https://opensource.org/license/MIT",
+            "noCopyrightSubstitution": true
+          },
+          "kind": "full-normative-license-unmodified-placeholders"
+        },
+        {
+          "name": "CRATE-Cargo.toml",
+          "path": "pakete/objc2-0.6.4/CRATE-Cargo.toml",
+          "sha256": "74bfa13bee2c7362432f22886f9749743c78d32eed5916e26a06ff56ae84c901",
+          "bytes": 5073,
+          "source": {
+            "type": "original-crate",
+            "file": "Cargo.toml"
+          },
+          "kind": "original-package-and-authors-metadata"
+        }
+      ]
+    },
+    {
+      "name": "objc2-app-kit",
+      "version": "0.3.2",
+      "declaredLicense": "Zlib OR Apache-2.0 OR MIT",
+      "selectedLicense": "MIT",
+      "crateCargoSha256": "11a761a52774ed9738fb854ba3eecb48fa360b6ce43dddc00c338346853717b5",
+      "crateArchiveSha256": "d49e936b501e5c5bf01fda3a9452ff86dc3ea98ad5f283e1455153142d97518c",
+      "inWindowsBuild": false,
+      "repository": "https://github.com/madsmtm/objc2",
+      "sourceCommit": "7b1abfd750a2cacaea71d6a56ecfb83cb7de560b",
+      "pathInVcs": "framework-crates/objc2-app-kit",
+      "authorsMetadata": null,
+      "copyright": [],
+      "copyrightStatus": "NO_DISTINCT_COPYRIGHT_LINE_IN_ORIGINAL_LICENSE_OR_CRATE; AUTHORS_METADATA_PRESERVED_NO_OWNER_INVENTED",
+      "licenseScope": "COMPLETE_NORMATIVE_TEXT_PLUS_ORIGINAL_DECLARATION; UPSTREAM_APPLE_SDK_SCOPE_UNRESOLVED_NOT_WINDOWS_TARGET",
+      "files": [
+        {
+          "name": "LICENSE.md",
+          "path": "pakete/objc2-app-kit-0.3.2/LICENSE.md",
+          "sha256": "7f976f7e9cb2d87df7230606feb932c3f21ac0e664045a775b600046ff850c54",
+          "bytes": 1339,
+          "source": {
+            "type": "official-repository",
+            "url": "https://raw.githubusercontent.com/madsmtm/objc2/7b1abfd750a2cacaea71d6a56ecfb83cb7de560b/LICENSE.md",
+            "gitBlob": "540ae4c81adb5f64a9f61e222b688880da24300e"
+          },
+          "kind": "primary-license-declaration"
+        },
+        {
+          "name": "LICENSE-MIT-NORMTEXT.txt",
+          "path": "pakete/objc2-app-kit-0.3.2/LICENSE-MIT-NORMTEXT.txt",
+          "sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5",
+          "bytes": 1078,
+          "source": {
+            "type": "official-license-standard",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/279b7e997a87c09be00dd6bdda189519ade502cf/text/MIT.txt",
+            "normativeLinkInOriginal": "https://opensource.org/license/MIT",
+            "noCopyrightSubstitution": true
+          },
+          "kind": "full-normative-license-unmodified-placeholders"
+        },
+        {
+          "name": "CRATE-Cargo.toml",
+          "path": "pakete/objc2-app-kit-0.3.2/CRATE-Cargo.toml",
+          "sha256": "11a761a52774ed9738fb854ba3eecb48fa360b6ce43dddc00c338346853717b5",
+          "bytes": 69072,
+          "source": {
+            "type": "original-crate",
+            "file": "Cargo.toml"
+          },
+          "kind": "original-package-and-authors-metadata"
+        }
+      ]
+    },
+    {
+      "name": "objc2-audio-toolbox",
+      "version": "0.3.2",
+      "declaredLicense": "Zlib OR Apache-2.0 OR MIT",
+      "selectedLicense": "MIT",
+      "crateCargoSha256": "1490b8dce5ee70b1b4a953db4109fb5797cefbe9e3973ec9121ee11fc008a012",
+      "crateArchiveSha256": "6948501a91121d6399b79abaa33a8aa4ea7857fe019f341b8c23ad6e81b79b08",
+      "inWindowsBuild": false,
+      "repository": "https://github.com/madsmtm/objc2",
+      "sourceCommit": "7b1abfd750a2cacaea71d6a56ecfb83cb7de560b",
+      "pathInVcs": "framework-crates/objc2-audio-toolbox",
+      "authorsMetadata": null,
+      "copyright": [],
+      "copyrightStatus": "NO_DISTINCT_COPYRIGHT_LINE_IN_ORIGINAL_LICENSE_OR_CRATE; AUTHORS_METADATA_PRESERVED_NO_OWNER_INVENTED",
+      "licenseScope": "COMPLETE_NORMATIVE_TEXT_PLUS_ORIGINAL_DECLARATION; UPSTREAM_APPLE_SDK_SCOPE_UNRESOLVED_NOT_WINDOWS_TARGET",
+      "files": [
+        {
+          "name": "LICENSE.md",
+          "path": "pakete/objc2-audio-toolbox-0.3.2/LICENSE.md",
+          "sha256": "7f976f7e9cb2d87df7230606feb932c3f21ac0e664045a775b600046ff850c54",
+          "bytes": 1339,
+          "source": {
+            "type": "official-repository",
+            "url": "https://raw.githubusercontent.com/madsmtm/objc2/7b1abfd750a2cacaea71d6a56ecfb83cb7de560b/LICENSE.md",
+            "gitBlob": "540ae4c81adb5f64a9f61e222b688880da24300e"
+          },
+          "kind": "primary-license-declaration"
+        },
+        {
+          "name": "LICENSE-MIT-NORMTEXT.txt",
+          "path": "pakete/objc2-audio-toolbox-0.3.2/LICENSE-MIT-NORMTEXT.txt",
+          "sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5",
+          "bytes": 1078,
+          "source": {
+            "type": "official-license-standard",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/279b7e997a87c09be00dd6bdda189519ade502cf/text/MIT.txt",
+            "normativeLinkInOriginal": "https://opensource.org/license/MIT",
+            "noCopyrightSubstitution": true
+          },
+          "kind": "full-normative-license-unmodified-placeholders"
+        },
+        {
+          "name": "CRATE-Cargo.toml",
+          "path": "pakete/objc2-audio-toolbox-0.3.2/CRATE-Cargo.toml",
+          "sha256": "1490b8dce5ee70b1b4a953db4109fb5797cefbe9e3973ec9121ee11fc008a012",
+          "bytes": 5434,
+          "source": {
+            "type": "original-crate",
+            "file": "Cargo.toml"
+          },
+          "kind": "original-package-and-authors-metadata"
+        }
+      ]
+    },
+    {
+      "name": "objc2-avf-audio",
+      "version": "0.3.2",
+      "declaredLicense": "Zlib OR Apache-2.0 OR MIT",
+      "selectedLicense": "MIT",
+      "crateCargoSha256": "34d2f324811ae1be1ec767394fff06f5405a2c72bb0259cf3649fd61b59ac387",
+      "crateArchiveSha256": "13a380031deed8e99db00065c45937da434ca987c034e13b87e4441f9e4090be",
+      "inWindowsBuild": false,
+      "repository": "https://github.com/madsmtm/objc2",
+      "sourceCommit": "7b1abfd750a2cacaea71d6a56ecfb83cb7de560b",
+      "pathInVcs": "framework-crates/objc2-avf-audio",
+      "authorsMetadata": null,
+      "copyright": [],
+      "copyrightStatus": "NO_DISTINCT_COPYRIGHT_LINE_IN_ORIGINAL_LICENSE_OR_CRATE; AUTHORS_METADATA_PRESERVED_NO_OWNER_INVENTED",
+      "licenseScope": "COMPLETE_NORMATIVE_TEXT_PLUS_ORIGINAL_DECLARATION; UPSTREAM_APPLE_SDK_SCOPE_UNRESOLVED_NOT_WINDOWS_TARGET",
+      "files": [
+        {
+          "name": "LICENSE.md",
+          "path": "pakete/objc2-avf-audio-0.3.2/LICENSE.md",
+          "sha256": "7f976f7e9cb2d87df7230606feb932c3f21ac0e664045a775b600046ff850c54",
+          "bytes": 1339,
+          "source": {
+            "type": "official-repository",
+            "url": "https://raw.githubusercontent.com/madsmtm/objc2/7b1abfd750a2cacaea71d6a56ecfb83cb7de560b/LICENSE.md",
+            "gitBlob": "540ae4c81adb5f64a9f61e222b688880da24300e"
+          },
+          "kind": "primary-license-declaration"
+        },
+        {
+          "name": "LICENSE-MIT-NORMTEXT.txt",
+          "path": "pakete/objc2-avf-audio-0.3.2/LICENSE-MIT-NORMTEXT.txt",
+          "sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5",
+          "bytes": 1078,
+          "source": {
+            "type": "official-license-standard",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/279b7e997a87c09be00dd6bdda189519ade502cf/text/MIT.txt",
+            "normativeLinkInOriginal": "https://opensource.org/license/MIT",
+            "noCopyrightSubstitution": true
+          },
+          "kind": "full-normative-license-unmodified-placeholders"
+        },
+        {
+          "name": "CRATE-Cargo.toml",
+          "path": "pakete/objc2-avf-audio-0.3.2/CRATE-Cargo.toml",
+          "sha256": "34d2f324811ae1be1ec767394fff06f5405a2c72bb0259cf3649fd61b59ac387",
+          "bytes": 8541,
+          "source": {
+            "type": "original-crate",
+            "file": "Cargo.toml"
+          },
+          "kind": "original-package-and-authors-metadata"
+        }
+      ]
+    },
+    {
+      "name": "objc2-core-audio",
+      "version": "0.3.2",
+      "declaredLicense": "Zlib OR Apache-2.0 OR MIT",
+      "selectedLicense": "MIT",
+      "crateCargoSha256": "62763a0b5d7e8d78402f464c83c2d31e69138b00ec1e19361f6359d500a4274c",
+      "crateArchiveSha256": "e1eebcea8b0dbff5f7c8504f3107c68fc061a3eb44932051c8cf8a68d969c3b2",
+      "inWindowsBuild": false,
+      "repository": "https://github.com/madsmtm/objc2",
+      "sourceCommit": "7b1abfd750a2cacaea71d6a56ecfb83cb7de560b",
+      "pathInVcs": "framework-crates/objc2-core-audio",
+      "authorsMetadata": null,
+      "copyright": [],
+      "copyrightStatus": "NO_DISTINCT_COPYRIGHT_LINE_IN_ORIGINAL_LICENSE_OR_CRATE; AUTHORS_METADATA_PRESERVED_NO_OWNER_INVENTED",
+      "licenseScope": "COMPLETE_NORMATIVE_TEXT_PLUS_ORIGINAL_DECLARATION; UPSTREAM_APPLE_SDK_SCOPE_UNRESOLVED_NOT_WINDOWS_TARGET",
+      "files": [
+        {
+          "name": "LICENSE.md",
+          "path": "pakete/objc2-core-audio-0.3.2/LICENSE.md",
+          "sha256": "7f976f7e9cb2d87df7230606feb932c3f21ac0e664045a775b600046ff850c54",
+          "bytes": 1339,
+          "source": {
+            "type": "official-repository",
+            "url": "https://raw.githubusercontent.com/madsmtm/objc2/7b1abfd750a2cacaea71d6a56ecfb83cb7de560b/LICENSE.md",
+            "gitBlob": "540ae4c81adb5f64a9f61e222b688880da24300e"
+          },
+          "kind": "primary-license-declaration"
+        },
+        {
+          "name": "LICENSE-MIT-NORMTEXT.txt",
+          "path": "pakete/objc2-core-audio-0.3.2/LICENSE-MIT-NORMTEXT.txt",
+          "sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5",
+          "bytes": 1078,
+          "source": {
+            "type": "official-license-standard",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/279b7e997a87c09be00dd6bdda189519ade502cf/text/MIT.txt",
+            "normativeLinkInOriginal": "https://opensource.org/license/MIT",
+            "noCopyrightSubstitution": true
+          },
+          "kind": "full-normative-license-unmodified-placeholders"
+        },
+        {
+          "name": "CRATE-Cargo.toml",
+          "path": "pakete/objc2-core-audio-0.3.2/CRATE-Cargo.toml",
+          "sha256": "62763a0b5d7e8d78402f464c83c2d31e69138b00ec1e19361f6359d500a4274c",
+          "bytes": 3251,
+          "source": {
+            "type": "original-crate",
+            "file": "Cargo.toml"
+          },
+          "kind": "original-package-and-authors-metadata"
+        }
+      ]
+    },
+    {
+      "name": "objc2-core-audio-types",
+      "version": "0.3.2",
+      "declaredLicense": "Zlib OR Apache-2.0 OR MIT",
+      "selectedLicense": "MIT",
+      "crateCargoSha256": "f26066fe0a9932213e31793ec1b72578746e3ceb07dd667be2595daaf84760e1",
+      "crateArchiveSha256": "5a89f2ec274a0cf4a32642b2991e8b351a404d290da87bb6a9a9d8632490bd1c",
+      "inWindowsBuild": false,
+      "repository": "https://github.com/madsmtm/objc2",
+      "sourceCommit": "7b1abfd750a2cacaea71d6a56ecfb83cb7de560b",
+      "pathInVcs": "framework-crates/objc2-core-audio-types",
+      "authorsMetadata": null,
+      "copyright": [],
+      "copyrightStatus": "NO_DISTINCT_COPYRIGHT_LINE_IN_ORIGINAL_LICENSE_OR_CRATE; AUTHORS_METADATA_PRESERVED_NO_OWNER_INVENTED",
+      "licenseScope": "COMPLETE_NORMATIVE_TEXT_PLUS_ORIGINAL_DECLARATION; UPSTREAM_APPLE_SDK_SCOPE_UNRESOLVED_NOT_WINDOWS_TARGET",
+      "files": [
+        {
+          "name": "LICENSE.md",
+          "path": "pakete/objc2-core-audio-types-0.3.2/LICENSE.md",
+          "sha256": "7f976f7e9cb2d87df7230606feb932c3f21ac0e664045a775b600046ff850c54",
+          "bytes": 1339,
+          "source": {
+            "type": "official-repository",
+            "url": "https://raw.githubusercontent.com/madsmtm/objc2/7b1abfd750a2cacaea71d6a56ecfb83cb7de560b/LICENSE.md",
+            "gitBlob": "540ae4c81adb5f64a9f61e222b688880da24300e"
+          },
+          "kind": "primary-license-declaration"
+        },
+        {
+          "name": "LICENSE-MIT-NORMTEXT.txt",
+          "path": "pakete/objc2-core-audio-types-0.3.2/LICENSE-MIT-NORMTEXT.txt",
+          "sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5",
+          "bytes": 1078,
+          "source": {
+            "type": "official-license-standard",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/279b7e997a87c09be00dd6bdda189519ade502cf/text/MIT.txt",
+            "normativeLinkInOriginal": "https://opensource.org/license/MIT",
+            "noCopyrightSubstitution": true
+          },
+          "kind": "full-normative-license-unmodified-placeholders"
+        },
+        {
+          "name": "CRATE-Cargo.toml",
+          "path": "pakete/objc2-core-audio-types-0.3.2/CRATE-Cargo.toml",
+          "sha256": "f26066fe0a9932213e31793ec1b72578746e3ceb07dd667be2595daaf84760e1",
+          "bytes": 2199,
+          "source": {
+            "type": "original-crate",
+            "file": "Cargo.toml"
+          },
+          "kind": "original-package-and-authors-metadata"
+        }
+      ]
+    },
+    {
+      "name": "objc2-core-foundation",
+      "version": "0.3.2",
+      "declaredLicense": "Zlib OR Apache-2.0 OR MIT",
+      "selectedLicense": "MIT",
+      "crateCargoSha256": "c0f54260fa1396923f2db4edf1e2d54e8ab09dea214af4b8ce37aaefa7185e60",
+      "crateArchiveSha256": "2a180dd8642fa45cdb7dd721cd4c11b1cadd4929ce112ebd8b9f5803cc79d536",
+      "inWindowsBuild": false,
+      "repository": "https://github.com/madsmtm/objc2",
+      "sourceCommit": "7b1abfd750a2cacaea71d6a56ecfb83cb7de560b",
+      "pathInVcs": "framework-crates/objc2-core-foundation",
+      "authorsMetadata": null,
+      "copyright": [],
+      "copyrightStatus": "NO_DISTINCT_COPYRIGHT_LINE_IN_ORIGINAL_LICENSE_OR_CRATE; AUTHORS_METADATA_PRESERVED_NO_OWNER_INVENTED",
+      "licenseScope": "COMPLETE_NORMATIVE_TEXT_PLUS_ORIGINAL_DECLARATION; UPSTREAM_APPLE_SDK_SCOPE_UNRESOLVED_NOT_WINDOWS_TARGET",
+      "files": [
+        {
+          "name": "LICENSE.md",
+          "path": "pakete/objc2-core-foundation-0.3.2/LICENSE.md",
+          "sha256": "7f976f7e9cb2d87df7230606feb932c3f21ac0e664045a775b600046ff850c54",
+          "bytes": 1339,
+          "source": {
+            "type": "official-repository",
+            "url": "https://raw.githubusercontent.com/madsmtm/objc2/7b1abfd750a2cacaea71d6a56ecfb83cb7de560b/LICENSE.md",
+            "gitBlob": "540ae4c81adb5f64a9f61e222b688880da24300e"
+          },
+          "kind": "primary-license-declaration"
+        },
+        {
+          "name": "LICENSE-MIT-NORMTEXT.txt",
+          "path": "pakete/objc2-core-foundation-0.3.2/LICENSE-MIT-NORMTEXT.txt",
+          "sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5",
+          "bytes": 1078,
+          "source": {
+            "type": "official-license-standard",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/279b7e997a87c09be00dd6bdda189519ade502cf/text/MIT.txt",
+            "normativeLinkInOriginal": "https://opensource.org/license/MIT",
+            "noCopyrightSubstitution": true
+          },
+          "kind": "full-normative-license-unmodified-placeholders"
+        },
+        {
+          "name": "CRATE-Cargo.toml",
+          "path": "pakete/objc2-core-foundation-0.3.2/CRATE-Cargo.toml",
+          "sha256": "c0f54260fa1396923f2db4edf1e2d54e8ab09dea214af4b8ce37aaefa7185e60",
+          "bytes": 4472,
+          "source": {
+            "type": "original-crate",
+            "file": "Cargo.toml"
+          },
+          "kind": "original-package-and-authors-metadata"
+        }
+      ]
+    },
+    {
+      "name": "objc2-encode",
+      "version": "4.1.0",
+      "declaredLicense": "MIT",
+      "selectedLicense": "MIT",
+      "crateCargoSha256": "cf9a8cc812710344d7fe618a5e615530baeeceae5c2826b9d5bb557dc419f159",
+      "crateArchiveSha256": "ef25abbcd74fb2609453eb695bd2f860d389e457f67dc17cafc8b8cbc89d0c33",
+      "inWindowsBuild": false,
+      "repository": "https://github.com/madsmtm/objc2",
+      "sourceCommit": "8d214f5477365ffcbcbb7de058c86ed9a518efb7",
+      "pathInVcs": "crates/objc2-encode",
+      "authorsMetadata": "authors = [\"Mads Marquart <mads@marquart.dk>\"]",
+      "copyright": [],
+      "copyrightStatus": "NO_DISTINCT_COPYRIGHT_LINE_IN_ORIGINAL_LICENSE_OR_CRATE; AUTHORS_METADATA_PRESERVED_NO_OWNER_INVENTED",
+      "licenseScope": "COMPLETE_NORMATIVE_TEXT_PLUS_ORIGINAL_DECLARATION; UPSTREAM_APPLE_SDK_SCOPE_UNRESOLVED_NOT_WINDOWS_TARGET",
+      "files": [
+        {
+          "name": "LICENSE.md",
+          "path": "pakete/objc2-encode-4.1.0/LICENSE.md",
+          "sha256": "7f976f7e9cb2d87df7230606feb932c3f21ac0e664045a775b600046ff850c54",
+          "bytes": 1339,
+          "source": {
+            "type": "official-repository",
+            "url": "https://raw.githubusercontent.com/madsmtm/objc2/8d214f5477365ffcbcbb7de058c86ed9a518efb7/LICENSE.md",
+            "gitBlob": "540ae4c81adb5f64a9f61e222b688880da24300e"
+          },
+          "kind": "primary-license-declaration"
+        },
+        {
+          "name": "LICENSE-MIT-NORMTEXT.txt",
+          "path": "pakete/objc2-encode-4.1.0/LICENSE-MIT-NORMTEXT.txt",
+          "sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5",
+          "bytes": 1078,
+          "source": {
+            "type": "official-license-standard",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/279b7e997a87c09be00dd6bdda189519ade502cf/text/MIT.txt",
+            "normativeLinkInOriginal": "https://opensource.org/license/MIT",
+            "noCopyrightSubstitution": true
+          },
+          "kind": "full-normative-license-unmodified-placeholders"
+        },
+        {
+          "name": "CRATE-Cargo.toml",
+          "path": "pakete/objc2-encode-4.1.0/CRATE-Cargo.toml",
+          "sha256": "cf9a8cc812710344d7fe618a5e615530baeeceae5c2826b9d5bb557dc419f159",
+          "bytes": 1850,
+          "source": {
+            "type": "original-crate",
+            "file": "Cargo.toml"
+          },
+          "kind": "original-package-and-authors-metadata"
+        }
+      ]
+    },
+    {
+      "name": "objc2-foundation",
+      "version": "0.3.2",
+      "declaredLicense": "MIT",
+      "selectedLicense": "MIT",
+      "crateCargoSha256": "eabbe24e325c7b474c6f5de2e955f4f942ecd385608e4b6609b89a1f68ef39cc",
+      "crateArchiveSha256": "e3e0adef53c21f888deb4fa59fc59f7eb17404926ee8a6f59f5df0fd7f9f3272",
+      "inWindowsBuild": false,
+      "repository": "https://github.com/madsmtm/objc2",
+      "sourceCommit": "7b1abfd750a2cacaea71d6a56ecfb83cb7de560b",
+      "pathInVcs": "framework-crates/objc2-foundation",
+      "authorsMetadata": null,
+      "copyright": [],
+      "copyrightStatus": "NO_DISTINCT_COPYRIGHT_LINE_IN_ORIGINAL_LICENSE_OR_CRATE; AUTHORS_METADATA_PRESERVED_NO_OWNER_INVENTED",
+      "licenseScope": "COMPLETE_NORMATIVE_TEXT_PLUS_ORIGINAL_DECLARATION; UPSTREAM_APPLE_SDK_SCOPE_UNRESOLVED_NOT_WINDOWS_TARGET",
+      "files": [
+        {
+          "name": "LICENSE.md",
+          "path": "pakete/objc2-foundation-0.3.2/LICENSE.md",
+          "sha256": "7f976f7e9cb2d87df7230606feb932c3f21ac0e664045a775b600046ff850c54",
+          "bytes": 1339,
+          "source": {
+            "type": "official-repository",
+            "url": "https://raw.githubusercontent.com/madsmtm/objc2/7b1abfd750a2cacaea71d6a56ecfb83cb7de560b/LICENSE.md",
+            "gitBlob": "540ae4c81adb5f64a9f61e222b688880da24300e"
+          },
+          "kind": "primary-license-declaration"
+        },
+        {
+          "name": "LICENSE-MIT-NORMTEXT.txt",
+          "path": "pakete/objc2-foundation-0.3.2/LICENSE-MIT-NORMTEXT.txt",
+          "sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5",
+          "bytes": 1078,
+          "source": {
+            "type": "official-license-standard",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/279b7e997a87c09be00dd6bdda189519ade502cf/text/MIT.txt",
+            "normativeLinkInOriginal": "https://opensource.org/license/MIT",
+            "noCopyrightSubstitution": true
+          },
+          "kind": "full-normative-license-unmodified-placeholders"
+        },
+        {
+          "name": "CRATE-Cargo.toml",
+          "path": "pakete/objc2-foundation-0.3.2/CRATE-Cargo.toml",
+          "sha256": "eabbe24e325c7b474c6f5de2e955f4f942ecd385608e4b6609b89a1f68ef39cc",
+          "bytes": 11621,
+          "source": {
+            "type": "original-crate",
+            "file": "Cargo.toml"
+          },
+          "kind": "original-package-and-authors-metadata"
+        }
+      ]
+    },
+    {
+      "name": "objc2-web-kit",
+      "version": "0.3.2",
+      "declaredLicense": "Zlib OR Apache-2.0 OR MIT",
+      "selectedLicense": "MIT",
+      "crateCargoSha256": "ea592b63600b5ccb95b557ac0b648d922b6da8a5d00992baa1e9e0c634cb3ab3",
+      "crateArchiveSha256": "b2e5aaab980c433cf470df9d7af96a7b46a9d892d521a2cbbb2f8a4c16751e7f",
+      "inWindowsBuild": false,
+      "repository": "https://github.com/madsmtm/objc2",
+      "sourceCommit": "7b1abfd750a2cacaea71d6a56ecfb83cb7de560b",
+      "pathInVcs": "framework-crates/objc2-web-kit",
+      "authorsMetadata": null,
+      "copyright": [],
+      "copyrightStatus": "NO_DISTINCT_COPYRIGHT_LINE_IN_ORIGINAL_LICENSE_OR_CRATE; AUTHORS_METADATA_PRESERVED_NO_OWNER_INVENTED",
+      "licenseScope": "COMPLETE_NORMATIVE_TEXT_PLUS_ORIGINAL_DECLARATION; UPSTREAM_APPLE_SDK_SCOPE_UNRESOLVED_NOT_WINDOWS_TARGET",
+      "files": [
+        {
+          "name": "LICENSE.md",
+          "path": "pakete/objc2-web-kit-0.3.2/LICENSE.md",
+          "sha256": "7f976f7e9cb2d87df7230606feb932c3f21ac0e664045a775b600046ff850c54",
+          "bytes": 1339,
+          "source": {
+            "type": "official-repository",
+            "url": "https://raw.githubusercontent.com/madsmtm/objc2/7b1abfd750a2cacaea71d6a56ecfb83cb7de560b/LICENSE.md",
+            "gitBlob": "540ae4c81adb5f64a9f61e222b688880da24300e"
+          },
+          "kind": "primary-license-declaration"
+        },
+        {
+          "name": "LICENSE-MIT-NORMTEXT.txt",
+          "path": "pakete/objc2-web-kit-0.3.2/LICENSE-MIT-NORMTEXT.txt",
+          "sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5",
+          "bytes": 1078,
+          "source": {
+            "type": "official-license-standard",
+            "url": "https://raw.githubusercontent.com/spdx/license-list-data/279b7e997a87c09be00dd6bdda189519ade502cf/text/MIT.txt",
+            "normativeLinkInOriginal": "https://opensource.org/license/MIT",
+            "noCopyrightSubstitution": true
+          },
+          "kind": "full-normative-license-unmodified-placeholders"
+        },
+        {
+          "name": "CRATE-Cargo.toml",
+          "path": "pakete/objc2-web-kit-0.3.2/CRATE-Cargo.toml",
+          "sha256": "ea592b63600b5ccb95b557ac0b648d922b6da8a5d00992baa1e9e0c634cb3ab3",
+          "bytes": 28140,
+          "source": {
+            "type": "original-crate",
+            "file": "Cargo.toml"
+          },
+          "kind": "original-package-and-authors-metadata"
+        }
+      ]
+    },
+    {
+      "name": "r-efi",
+      "version": "5.3.0",
+      "declaredLicense": "MIT OR Apache-2.0 OR LGPL-2.1-or-later",
+      "selectedLicense": "MIT",
+      "crateCargoSha256": "dba000c0173b09b1e3b69afa42a715b5ab64355e6502ce6d9d1767c7845cf402",
+      "crateArchiveSha256": "69cdb34c158ceb288df11e18b4bd39de994f6657d83847bdffdbd7f346754b0f",
+      "inWindowsBuild": false,
+      "repository": "https://github.com/r-efi/r-efi",
+      "sourceCommit": "97b55bed1c2c91dcbf787674849f05337ff80b33",
+      "pathInVcs": "",
+      "authorsMetadata": null,
+      "copyright": [
+        {
+          "file": "AUTHORS",
+          "line": 54,
+          "text": "        Copyright (C) 2017-2023 Red Hat, Inc."
+        },
+        {
+          "file": "AUTHORS",
+          "line": 55,
+          "text": "        Copyright (C) 2019-2023 Microsoft Corporation"
+        },
+        {
+          "file": "AUTHORS",
+          "line": 56,
+          "text": "        Copyright (C) 2022-2023 David Rheinsberg"
+        }
+      ],
+      "copyrightStatus": "ORIGINAL_LINES_PRESERVED",
+      "licenseScope": "COMPLETE_UPSTREAM_MIT_TEXT",
+      "files": [
+        {
+          "name": "AUTHORS",
+          "path": "pakete/r-efi-5.3.0/AUTHORS",
+          "sha256": "ff92bed461f50338dd703a9ba9aee496a425957873df1d91192776e4bdf5dda7",
+          "bytes": 3693,
+          "source": {
+            "type": "original-crate",
+            "url": "https://raw.githubusercontent.com/r-efi/r-efi/97b55bed1c2c91dcbf787674849f05337ff80b33/AUTHORS",
+            "gitBlob": "7397b2bd6a8580d51fe7b23783f8f1a05fa70291"
+          },
+          "kind": "full-primary-license-and-copyright"
+        },
+        {
+          "name": "CRATE-Cargo.toml",
+          "path": "pakete/r-efi-5.3.0/CRATE-Cargo.toml",
+          "sha256": "dba000c0173b09b1e3b69afa42a715b5ab64355e6502ce6d9d1767c7845cf402",
+          "bytes": 1582,
+          "source": {
+            "type": "original-crate",
+            "file": "Cargo.toml"
+          },
+          "kind": "original-package-and-authors-metadata"
+        }
+      ]
+    },
+    {
+      "name": "r-efi",
+      "version": "6.0.0",
+      "declaredLicense": "MIT OR Apache-2.0 OR LGPL-2.1-or-later",
+      "selectedLicense": "MIT",
+      "crateCargoSha256": "a021f9fb0645cc5de5770cf7f41594c1deff4b388eca933b289752aa52666829",
+      "crateArchiveSha256": "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf",
+      "inWindowsBuild": false,
+      "repository": "https://github.com/r-efi/r-efi",
+      "sourceCommit": "7e1b0322d31d625f81a5656096330934f9cd835d",
+      "pathInVcs": "",
+      "authorsMetadata": null,
+      "copyright": [
+        {
+          "file": "AUTHORS",
+          "line": 54,
+          "text": "        Copyright (C) 2017-2023 Red Hat, Inc."
+        },
+        {
+          "file": "AUTHORS",
+          "line": 55,
+          "text": "        Copyright (C) 2019-2023 Microsoft Corporation"
+        },
+        {
+          "file": "AUTHORS",
+          "line": 56,
+          "text": "        Copyright (C) 2022-2023 David Rheinsberg"
+        }
+      ],
+      "copyrightStatus": "ORIGINAL_LINES_PRESERVED",
+      "licenseScope": "COMPLETE_UPSTREAM_MIT_TEXT",
+      "files": [
+        {
+          "name": "AUTHORS",
+          "path": "pakete/r-efi-6.0.0/AUTHORS",
+          "sha256": "d027e91dbc9cdbb2f1190068e498bd6b61cff022b6a032b191021ba658d96111",
+          "bytes": 3733,
+          "source": {
+            "type": "original-crate",
+            "url": "https://raw.githubusercontent.com/r-efi/r-efi/7e1b0322d31d625f81a5656096330934f9cd835d/AUTHORS",
+            "gitBlob": "79c8b7c4a1dabcfbc718b7fe6d43b1892f9850cd"
+          },
+          "kind": "full-primary-license-and-copyright"
+        },
+        {
+          "name": "CRATE-Cargo.toml",
+          "path": "pakete/r-efi-6.0.0/CRATE-Cargo.toml",
+          "sha256": "a021f9fb0645cc5de5770cf7f41594c1deff4b388eca933b289752aa52666829",
+          "bytes": 1548,
+          "source": {
+            "type": "original-crate",
+            "file": "Cargo.toml"
+          },
+          "kind": "original-package-and-authors-metadata"
+        }
+      ]
+    },
+    {
+      "name": "valuable",
+      "version": "0.1.1",
+      "declaredLicense": "MIT",
+      "selectedLicense": "MIT",
+      "crateCargoSha256": "c53c978c9d732571df8431fa37ad9820563b5fb8aeb7d62ada311b1f09a7080b",
+      "crateArchiveSha256": "ba73ea9cf16a25df0c8caa16c51acb937d5712a8429db78a3ee29d5dcacd3a65",
+      "inWindowsBuild": false,
+      "repository": "https://github.com/tokio-rs/valuable",
+      "sourceCommit": "9efc29b6e58cef28f6566a47aa7e142a55fead77",
+      "pathInVcs": "valuable",
+      "authorsMetadata": null,
+      "copyright": [
+        {
+          "file": "LICENSE",
+          "line": 1,
+          "text": "Copyright (c) 2021 Valuable Contributors"
+        }
+      ],
+      "copyrightStatus": "ORIGINAL_LINES_PRESERVED",
+      "licenseScope": "COMPLETE_UPSTREAM_MIT_TEXT",
+      "files": [
+        {
+          "name": "LICENSE",
+          "path": "pakete/valuable-0.1.1/LICENSE",
+          "sha256": "ed60d479b8fd1f64e9cbc3de449a16a53ac1b3d1b6aeb9bf9d190a8e93061b44",
+          "bytes": 1065,
+          "source": {
+            "type": "official-repository",
+            "url": "https://raw.githubusercontent.com/tokio-rs/valuable/9efc29b6e58cef28f6566a47aa7e142a55fead77/LICENSE",
+            "gitBlob": "4ca822a5cb54142a14070f5be388e60497781615"
+          },
+          "kind": "full-primary-license"
+        },
+        {
+          "name": "CRATE-Cargo.toml",
+          "path": "pakete/valuable-0.1.1/CRATE-Cargo.toml",
+          "sha256": "c53c978c9d732571df8431fa37ad9820563b5fb8aeb7d62ada311b1f09a7080b",
+          "bytes": 1621,
+          "source": {
+            "type": "original-crate",
+            "file": "Cargo.toml"
+          },
+          "kind": "original-package-and-authors-metadata"
+        }
+      ]
+    },
+    {
+      "name": "webview2-com",
+      "version": "0.39.1",
+      "declaredLicense": "MIT",
+      "selectedLicense": "MIT",
+      "crateCargoSha256": "4ba1c8935a5f535d18115242abbef3c73e9b2dd329a52b87f6f37b7adeae2421",
+      "crateArchiveSha256": "3f89fca7a704cee10dcb3654c1dbb8941d1783132f1917358af75bec37a7d7e6",
+      "inWindowsBuild": true,
+      "repository": "https://github.com/wravery/webview2-rs",
+      "sourceCommit": "edc2caf886175ccaebe86078c9cfe1ae2a187328",
+      "pathInVcs": "crates/webview2-com",
+      "authorsMetadata": null,
+      "copyright": [
+        {
+          "file": "LICENSE",
+          "line": 3,
+          "text": "Copyright (c) 2021 Bill Avery"
+        }
+      ],
+      "copyrightStatus": "ORIGINAL_LINES_PRESERVED",
+      "licenseScope": "COMPLETE_UPSTREAM_MIT_TEXT",
+      "files": [
+        {
+          "name": "LICENSE",
+          "path": "pakete/webview2-com-0.39.1/LICENSE",
+          "sha256": "0dcf41516e608bbcb6cdc5229feb7b86fe4a643b85e7df251133c93408fdac73",
+          "bytes": 1067,
+          "source": {
+            "type": "official-repository",
+            "url": "https://raw.githubusercontent.com/wravery/webview2-rs/edc2caf886175ccaebe86078c9cfe1ae2a187328/LICENSE",
+            "gitBlob": "de9a7e660e173136b351982a34f715af424ff812"
+          },
+          "kind": "full-primary-license"
+        },
+        {
+          "name": "CRATE-Cargo.toml",
+          "path": "pakete/webview2-com-0.39.1/CRATE-Cargo.toml",
+          "sha256": "4ba1c8935a5f535d18115242abbef3c73e9b2dd329a52b87f6f37b7adeae2421",
+          "bytes": 2139,
+          "source": {
+            "type": "original-crate",
+            "file": "Cargo.toml"
+          },
+          "kind": "original-package-and-authors-metadata"
+        }
+      ]
+    },
+    {
+      "name": "webview2-com-macros",
+      "version": "0.8.1",
+      "declaredLicense": "MIT",
+      "selectedLicense": "MIT",
+      "crateCargoSha256": "b006cef88171ef3675df724a900cb31eb1f74158f77a20680915f1dbe95d457e",
+      "crateArchiveSha256": "67a921c1b6914c367b2b823cd4cde6f96beec77d30a939c8199bb377cf9b9b54",
+      "inWindowsBuild": true,
+      "repository": "https://github.com/wravery/webview2-rs",
+      "sourceCommit": "dffa41a8a46d3f5565eefbff2de57d38d399f158",
+      "pathInVcs": "crates/callback-macros",
+      "authorsMetadata": null,
+      "copyright": [
+        {
+          "file": "LICENSE",
+          "line": 3,
+          "text": "Copyright (c) 2021 Bill Avery"
+        }
+      ],
+      "copyrightStatus": "ORIGINAL_LINES_PRESERVED",
+      "licenseScope": "COMPLETE_UPSTREAM_MIT_TEXT",
+      "files": [
+        {
+          "name": "LICENSE",
+          "path": "pakete/webview2-com-macros-0.8.1/LICENSE",
+          "sha256": "0dcf41516e608bbcb6cdc5229feb7b86fe4a643b85e7df251133c93408fdac73",
+          "bytes": 1067,
+          "source": {
+            "type": "official-repository",
+            "url": "https://raw.githubusercontent.com/wravery/webview2-rs/dffa41a8a46d3f5565eefbff2de57d38d399f158/LICENSE",
+            "gitBlob": "de9a7e660e173136b351982a34f715af424ff812"
+          },
+          "kind": "full-primary-license"
+        },
+        {
+          "name": "CRATE-Cargo.toml",
+          "path": "pakete/webview2-com-macros-0.8.1/CRATE-Cargo.toml",
+          "sha256": "b006cef88171ef3675df724a900cb31eb1f74158f77a20680915f1dbe95d457e",
+          "bytes": 1131,
+          "source": {
+            "type": "original-crate",
+            "file": "Cargo.toml"
+          },
+          "kind": "original-package-and-authors-metadata"
+        }
+      ]
+    },
+    {
+      "name": "webview2-com-sys",
+      "version": "0.39.1",
+      "declaredLicense": "MIT",
+      "selectedLicense": "MIT",
+      "crateCargoSha256": "1a3e5684710cb1d2e7e7afdd32af011a4a8038c259f6592ade3f871ca31cad7d",
+      "crateArchiveSha256": "b3a07132775117d6065853d9d1178157b8c90e228de47129d6bce2c7edebedfb",
+      "inWindowsBuild": true,
+      "repository": "https://github.com/wravery/webview2-rs",
+      "sourceCommit": "edc2caf886175ccaebe86078c9cfe1ae2a187328",
+      "pathInVcs": "crates/bindings",
+      "authorsMetadata": null,
+      "copyright": [
+        {
+          "file": "LICENSE",
+          "line": 3,
+          "text": "Copyright (c) 2021 Bill Avery"
+        }
+      ],
+      "copyrightStatus": "ORIGINAL_LINES_PRESERVED",
+      "licenseScope": "COMPLETE_UPSTREAM_MIT_TEXT",
+      "files": [
+        {
+          "name": "LICENSE",
+          "path": "pakete/webview2-com-sys-0.39.1/LICENSE",
+          "sha256": "0dcf41516e608bbcb6cdc5229feb7b86fe4a643b85e7df251133c93408fdac73",
+          "bytes": 1067,
+          "source": {
+            "type": "official-repository",
+            "url": "https://raw.githubusercontent.com/wravery/webview2-rs/edc2caf886175ccaebe86078c9cfe1ae2a187328/LICENSE",
+            "gitBlob": "de9a7e660e173136b351982a34f715af424ff812"
+          },
+          "kind": "full-primary-license"
+        },
+        {
+          "name": "CRATE-Cargo.toml",
+          "path": "pakete/webview2-com-sys-0.39.1/CRATE-Cargo.toml",
+          "sha256": "1a3e5684710cb1d2e7e7afdd32af011a4a8038c259f6592ade3f871ca31cad7d",
+          "bytes": 1514,
+          "source": {
+            "type": "original-crate",
+            "file": "Cargo.toml"
+          },
+          "kind": "original-package-and-authors-metadata"
+        }
+      ]
+    }
+  ],
+  "linked": [
+    {
+      "name": "Microsoft.Web.WebView2",
+      "version": "1.0.3800.47",
+      "license": "BSD-artig, drei Bedingungen (Microsoft Corporation)",
+      "usedIn": "WebView2LoaderStatic.lib, fest in hades-engine.exe",
+      "via": {
+        "crate": "webview2-com-sys",
+        "version": "0.39.1",
+        "library": "x64/WebView2LoaderStatic.lib",
+        "librarySha256": "89c6b872783b8f6c3cedbff618adb42082d455c615453ae10cfc753f1e8f25d8",
+        "versionFile": "x64/WebView2Loader.dll"
+      },
+      "files": [
+        {
+          "name": "LICENSE.txt",
+          "path": "fremdteile/webview2-sdk-1.0.3800.47/LICENSE.txt",
+          "sha256": "0af8f1b807512aae39c2ac1aa4d0cae65cabecb6fd554b8439a5162a0d6eca55",
+          "bytes": 1487,
+          "source": {
+            "type": "official-package",
+            "url": "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.3800.47/microsoft.web.webview2.1.0.3800.47.nupkg",
+            "packageSha256": "56c9f26bdd07916a2d1949fb58a5c7e434dfa1173577dca879206050c4e718db"
+          },
+          "kind": "full-primary-license-and-copyright"
+        },
+        {
+          "name": "NOTICE.txt",
+          "path": "fremdteile/webview2-sdk-1.0.3800.47/NOTICE.txt",
+          "sha256": "106423785c5b7eba0a8e61d1837f2132e9c828e20ad530f565d981c1df60dd90",
+          "bytes": 3894,
+          "source": {
+            "type": "official-package",
+            "url": "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.3800.47/microsoft.web.webview2.1.0.3800.47.nupkg",
+            "packageSha256": "56c9f26bdd07916a2d1949fb58a5c7e434dfa1173577dca879206050c4e718db"
+          },
+          "kind": "primary-third-party-notices"
+        }
+      ]
+    },
+    {
+      "name": "open-unmix-pytorch",
+      "version": "fb672c95",
+      "license": "MIT",
+      "usedIn": "nicht im Paket: Aufbau des Trennnetzes nachgeschlagen, Gewichte nur auf Wunsch lokal",
+      "files": [
+        {
+          "name": "open-unmix-MIT.txt",
+          "path": "open-unmix-MIT.txt",
+          "sha256": "4f7b047ffafb9fbb39a40d605bab961b9b030711addce6e9d23886c2ae3b105e",
+          "bytes": 1103,
+          "source": {
+            "type": "official-repository",
+            "url": "https://github.com/sigsep/open-unmix-pytorch/blob/fb672c9584997c2b05e148eeaa65b4c23ed4693b/LICENSE"
+          },
+          "kind": "full-primary-license-and-copyright"
+        }
+      ]
+    },
+    {
+      "name": "Warteschlange von Dmitry Vyukov",
+      "version": "2010-2011",
+      "license": "BSD, zwei Bedingungen (Dmitry Vyukov)",
+      "usedIn": "Quelltext in futures-channel, das ueber hyper hereinkommt, fest in hades-engine.exe",
+      "via": {
+        "crate": "futures-channel",
+        "version": "0.3.34",
+        "library": "src/mpsc/queue.rs",
+        "librarySha256": "22034085dc22050b708a37854e215fc7cbb16d65edc60370cb5d8f4b7faca18e"
+      },
+      "files": [
+        {
+          "name": "LICENSE.txt",
+          "path": "fremdteile/vyukov-mpsc/LICENSE.txt",
+          "sha256": "bed825ccbe62b2a32c4091d70d57c1de215381d037011fb67d4fbfa5c26acc4d",
+          "bytes": 1496,
+          "source": {
+            "type": "original-crate",
+            "file": "src/mpsc/queue.rs",
+            "note": "Kommentar am Dateianfang, ohne die Kommentarzeichen"
+          },
+          "kind": "full-primary-license-and-copyright"
+        }
+      ]
+    },
+    {
+      "name": "Open303",
+      "version": "52f86149",
+      "license": "MIT",
+      "usedIn": "nicht im Paket: nur Zahlen nachgeschlagen, Diodenleiter von Charon",
+      "files": [
+        {
+          "name": "open303-MIT.txt",
+          "path": "wissen/open303-MIT.txt",
+          "sha256": "b9454c2fd4965688c5bd981152cd6827d8bce471823ff87e9f8047fe7921332f",
+          "bytes": 1164,
+          "source": {
+            "type": "official-repository",
+            "url": "https://github.com/maddanio/open303/blob/52f8614966cde2c1fd9d76369cf9d07e766262ed/License.txt"
+          },
+          "kind": "full-primary-license-and-copyright"
+        }
+      ]
+    },
+    {
+      "name": "libebur128",
+      "version": "1f3fc73c",
+      "license": "MIT",
+      "usedIn": "nicht im Paket: nur Zahlen nachgeschlagen, Kennlinie der Lautheitsmessung",
+      "files": [
+        {
+          "name": "libebur128-MIT.txt",
+          "path": "wissen/libebur128-MIT.txt",
+          "sha256": "d6b4754bb67bdd08b97d5d11b2d7434997a371585a78fe77007149df3af8d09c",
+          "bytes": 1059,
+          "source": {
+            "type": "official-repository",
+            "url": "https://github.com/jiixyj/libebur128/blob/1f3fc73c9526c462405613e4fedca5d0f9fad9fc/COPYING"
+          },
+          "kind": "full-primary-license-and-copyright"
+        }
+      ]
+    },
+    {
+      "name": "Juno60",
+      "version": "beab8655",
+      "license": "MIT",
+      "usedIn": "nicht im Paket: nur Zahlen nachgeschlagen, Raten und Laufzeiten des Chorus",
+      "files": [
+        {
+          "name": "juno60-MIT.txt",
+          "path": "wissen/juno60-MIT.txt",
+          "sha256": "48a1221e551ff5d001009cbee812a893c383d537a43d854a8812427f2bdf629a",
+          "bytes": 1087,
+          "source": {
+            "type": "official-repository",
+            "url": "https://github.com/pendragon-andyh/Juno60/blob/beab8655781db7dadf2bf9fa6e3d4b6514de3132/MIT-LICENSE.md"
+          },
+          "kind": "full-primary-license-and-copyright"
+        }
+      ]
+    },
+    {
+      "name": "Plaits",
+      "version": "f4cfa769",
+      "license": "MIT",
+      "usedIn": "nicht im Paket: nur Zahlen nachgeschlagen, Raten des Ensembles",
+      "files": [
+        {
+          "name": "plaits-MIT.txt",
+          "path": "wissen/plaits-MIT.txt",
+          "sha256": "88fa4e79a414f0843f0d37f4aa85a959a8d9b0853079f87febe729dcebaa35f9",
+          "bytes": 1173,
+          "source": {
+            "type": "official-repository",
+            "url": "https://github.com/pichenettes/eurorack/blob/f4cfa7697095a28d292bff758beb51deb49b5a86/plaits/dsp/fx/ensemble.h",
+            "note": "Kommentar am Dateianfang, ohne die Kommentarzeichen"
+          },
+          "kind": "full-primary-license-and-copyright"
+        }
+      ]
+    }
+  ]
+}

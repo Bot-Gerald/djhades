@@ -1,0 +1,27 @@
+/* Charon und Lethe (`ui/js/geraet-front-acid.js`): was nur ihre Front hat, Schrittaufnahme, Vorlagen und Schrittfeld.
+   Aufbau und Farbe der Reglerwand stehen in `geraet-wand.css`. */
+.gf-acid { --gf-bild-h: 56px; }
+@media (max-height: 799.98px) {
+  .gf-acid { --gf-bild-h: 40px; }
+}
+
+/* Das Bild: Display, in beiden Themen dunkel; die Leinwand absolut, damit ihre Pixelbreite nichts verbreitert. */
+.gf-acid .gf-feld-bild {
+  position: relative;
+  height: var(--gf-bild-h);
+  min-width: 0;
+  background: var(--display);
+  border-radius: var(--radius-s);
+  overflow: hidden;
+}
+.gf-acid .gf-feld-bild > canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+
+/* Werkzeugzeile: Schrittaufnahme an = Aufnahme (Rot), Vorlagen als Tonbild in der Gerätefarbe. */
+.gf-acid .gf-aufnahme[aria-pressed="true"] {
+  color: var(--schlecht);
+  border-color: var(--schlecht);
+  box-shadow: inset 0 0 0 1px var(--schlecht);
+}
+.gf-acid .gf-vorlage-ton .gf-vorlage-gehalten { opacity: 0.5; }
+
+.gf-acid .schrittfeld { min-width: calc(9ch + 16 * 30px + 12px); }

@@ -1,0 +1,82 @@
+/* Die Effektkette im Dock (`ui/js/seq-effektkette.js`): eine Reihe von Modulen auf derselben Platte, getrennt von Fugen.
+   Schirme, Knöpfe und kleine Tasten sind die des Mixers (`seq-mixer.css`); hier steht nur, was dazukommt. */
+.fk { display: flex; min-width: 0; min-height: 0; }
+.fk[data-leer="true"] > * { visibility: hidden; }
+.fk-reihe { flex: 0 1000 auto; display: flex; min-width: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--bahn) transparent; overscroll-behavior: contain; }
+.fk h3 { margin: 0; font-size: var(--t-s); font-weight: 600; color: var(--gedaempft); white-space: nowrap; }
+
+/* Der Name der Spur bleibt stehen, die Module laufen darunter durch: Ab drei Effekten wüsste sonst niemand, wen er formt. */
+.fk-spur { position: sticky; left: 0; z-index: 4; background: var(--platte); flex: none; width: 146px; padding: 6px 10px 8px 14px; display: grid; grid-template: 24px auto minmax(0, 1fr) / 100%; row-gap: 2px; align-content: start; overflow: hidden; }
+.fk-spurbild { color: var(--spur, var(--signal)); }
+.fk .fk-spur h3 { color: var(--schrift); font-size: var(--t-m); white-space: normal; line-height: 1.15; overflow-wrap: anywhere; }
+.fk-andere { display: grid; align-content: start; gap: 1px; min-height: 0; margin-top: 8px; overflow: hidden auto; scrollbar-width: none; }
+.fk-andere button { display: flex; align-items: center; gap: 2px; min-width: 0; height: 20px; padding: 0; border: 0; background: none; color: var(--gedaempft); font-size: var(--t-xs); text-align: left; }
+.fk-andere button:hover { color: var(--schrift); }
+.fk-andere span { flex: 1 1 auto; min-width: 0; overflow: hidden; font-stretch: 80%; text-overflow: ellipsis; white-space: nowrap; }
+.fk-andere .sym { flex: none; width: 11px; height: 11px; }
+
+/* Der gemessene Pegel an jeder Stelle der Kette: ein Strich in der Fuge, überall gleich hoch, also von links nach rechts lesbar. */
+.fk-pegel { position: absolute; top: 6px; right: 2px; width: 4px; height: calc(100% - 12px); max-height: 448px; border-radius: 1px; }
+.fk[data-ohne="true"] > .fk-reihe .fk-pegel { display: none; }
+
+/* Ein Modul ist breit, solange Platz ist, und rückt zusammen, bevor die Kette rollt. Die Wahl bleibt immer gleich groß, den
+   Rest nimmt der Ausgang: Es bleibt keine leere Fläche, bei keinem Effekt so wenig wie bei acht. */
+.fk-kette { flex: 1 1 auto; display: flex; min-width: 0; }
+.fk-modul { position: relative; flex: 0 1 auto; width: calc(var(--breite) * 1.6); min-width: var(--breite); padding: 0 7px 10px 8px; display: grid; grid-template-rows: 28px minmax(56px, 1fr) auto; box-shadow: inset 1px 0 0 var(--fuge), inset 2px 0 0 var(--fuge-licht); background: var(--platte); }
+.fk-kopf { display: flex; align-items: center; gap: 2px; min-width: 0; cursor: grab; touch-action: none; }
+.fk-kopf > .mx-taste { margin-left: -3px; }
+.fk .mx-an[aria-pressed="true"] { color: var(--signal); }
+.fk-modul[data-an="true"] h3 { color: var(--schrift); }
+.fk-modul[data-an="false"] .mx-bild { opacity: 0.32; }
+.fk-modul[data-an="true"] .mx-klang { cursor: pointer; touch-action: none; }
+/* Der Kopfhörer im Streifen. Der Druck geht an den Streifen. */
+.fk-ohr { position: absolute; left: 3px; top: calc(var(--weg) - 19px); display: grid; padding: 2px; border-radius: 2px; background: var(--mx-glas); color: var(--mx-achse); pointer-events: none; }
+.mx-klang:hover ~ .fk-ohr { color: var(--mx-mess); }
+.fk-modul[data-vorher] .fk-ohr { color: var(--mx-jetzt); }
+.fk-modul[data-an="false"] .fk-ohr { display: none; }
+@container mixer (max-height: 339.9px) { .fk-ohr { display: none; } }
+.fk-modul[data-an="false"] .mx-knopf { opacity: 0.5; }
+.fk-modul[data-wandert] { z-index: 3; box-shadow: 0 0 0 1px var(--fuge), 0 6px 18px rgba(0, 0, 0, 0.4); cursor: grabbing; }
+.fk-modul[data-luecke="links"]::before, .fk-modul[data-luecke="rechts"]::after { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; background: var(--live); }
+.fk-modul[data-luecke="links"]::before { left: 0; }
+.fk-modul[data-luecke="rechts"]::after { right: 0; }
+.fk .fk-weg { width: 16px; opacity: 0.55; }
+.fk .fk-weg:is(:hover, :focus-visible) { opacity: 1; }
+.fk-griff { cursor: move; touch-action: none; }
+.fk-schritte { cursor: pointer; touch-action: none; }
+.fk-modul[data-an="false"] .vokal-folge { opacity: 0.45; }
+/* Passen alle Knöpfe nebeneinander (je 42 px), stehen sie in einer Reihe, sonst in `--spalten`. */
+.fk-regler { --band: 31px; --sitz: 39px; grid-template-columns: repeat(auto-fit, minmax(clamp(100% / var(--anzahl) - 0.5px, (var(--anzahl) * 42px - 100%) * 999, 100% / var(--spalten) - 0.5px), 1fr)); }
+.fk .mx-knopf .dreh { --groesse: 32px; }
+.fk .mx-knopf-name { font-size: var(--t-s); line-height: 13px; }
+.fk .mx-knopf .dreh ~ .dreh-wert, .fk .mx-knopf .dreh ~ input.dreh-wert { font-size: var(--t-m); font-stretch: 85%; }
+/* Ab vier Effekten rücken die Module zusammen: Die Schrift gibt nach, keine Zahl wird abgeschnitten. */
+.fk-kette:has(> .fk-modul:nth-child(4)) .mx-knopf-name { font-size: var(--t-xs); }
+.fk-kette:has(> .fk-modul:nth-child(4)) .mx-knopf .dreh ~ :is(.dreh-wert, input.dreh-wert) { font-size: var(--t-s); font-stretch: 80%; }
+.fk-kette:has(> .fk-modul:nth-child(4)) .mx-knopf .dreh { --groesse: 30px; }
+.fk-rezept { display: flex; align-items: center; min-width: 0; }
+.fk-rezept .mx-taste { width: 14px; }
+.fk-rezept output { min-width: 0; max-width: 104px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-xs); font-stretch: 85%; color: var(--schrift); }
+.fk .fk-wahl { height: 18px; padding: 0 5px; border: 0; border-radius: 2px; background: none; color: var(--schrift); font-size: var(--t-xs); font-variant-numeric: tabular-nums; }
+.fk-wahl:hover { background: var(--taste); }
+.mx-knopf[data-faehrt] .zeiger { color: var(--live); }
+.fk .mx-knopf[data-faehrt] .dreh ~ .dreh-wert { color: var(--mx-jetzt); }
+.fk-kopf select.fk-quelle { width: auto; max-width: 92px; min-width: 0; height: 18px; min-height: 0; margin-left: 4px; padding: 0 14px 0 5px; border: 0; border-radius: 2px; background: linear-gradient(45deg, transparent 50%, var(--gedaempft) 50%) right 7px center / 4px 4px no-repeat, linear-gradient(135deg, var(--gedaempft) 50%, transparent 50%) right 3px center / 4px 4px no-repeat, var(--taste); box-shadow: none; color: var(--schrift); font-size: var(--t-xs); font-stretch: 85%; }
+.fk-ton { display: flex; align-items: center; min-width: 0; }
+.fk-ton .mx-taste { width: 18px; }
+.fk-fremd { margin: 0; font-size: var(--t-s); color: var(--gedaempft); }
+
+/* Die Wahl steht am rechten Rand und rührt sich nicht: Der Signalweg wächst links von ihr, und die Kachel unter dem Zeiger
+   bleibt dieselbe, auch beim dritten Effekt hintereinander. */
+.fk-rein { flex: none; width: 372px; margin-left: auto; padding: 6px 10px 10px; box-shadow: inset 1px 0 0 var(--fuge), inset 2px 0 0 var(--fuge-licht); }
+
+/* Der Ausgang: schmal stehen Spektrum und Stereobild übereinander, breit nebeneinander. */
+.fk-aus { flex: 1 1 240px; min-width: 240px; padding: 8px 12px 10px 8px; display: flex; flex-wrap: wrap; gap: 7px; box-shadow: inset 1px 0 0 var(--fuge), inset 2px 0 0 var(--fuge-licht); }
+/* Das Spektrum sagt mehr als die Raute, also bekommt es den Platz; schmal stehen sie übereinander. */
+.fk-aus > :first-child { flex: 999 1 280px; min-width: 0; }
+.fk-aus > :last-child { flex: 1 1 160px; min-width: 0; }
+/* Bis das erste Bild kommt, hält der Ausgang seinen Platz: Sonst spränge die Kette. */
+.fk-aus[hidden] { display: flex; visibility: hidden; }
+/* Ist es eng, weicht der Ausgang den Effekten; ohne Effekt füllt er den Platz. */
+@container mixer (max-width: 1200px) { .fk:not([data-ohne="true"]) > .fk-aus { display: none; } }
+@container mixer (min-height: 520px) { .fk-modul { max-height: 460px; } }

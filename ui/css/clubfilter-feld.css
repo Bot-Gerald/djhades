@@ -1,0 +1,75 @@
+/* Der Clubfilter über alles außer der Kick: ein Modul der Gerätewand, ganz links in den Griffen des Studios. Maße, Glas
+   und Knöpfe kommen aus `geraet-wand.css`; hier steht nur, was dieses Feld allein hat. */
+.griffbrett[data-ort="studio"]:has(> .clubfilter) { display: grid; grid-template: minmax(0, 1fr) / clamp(288px, 20.4vw, 400px) minmax(0, 1fr); }
+.clubfilter {
+  --geraet-farbe: var(--familie-effekt);
+  --geraet-farbe-display: var(--familie-effekt-display);
+  --geraet-farbe-bogen: var(--familie-effekt-bogen);
+}
+.clubfilter.gi[data-form] { position: relative; grid-template: minmax(0, 1fr) / minmax(0, 1fr); height: 100%; border-radius: 0; box-shadow: inset -1px 0 0 var(--fuge); }
+.clubfilter .gi-modul > .gi-glas { border-radius: 0 !important; }
+
+/* Wer stehen bleibt: rechts im Kopf die Wahl, dahinter die Karte mit den Rezepten und allen Spuren. Voll heißt: bleibt. */
+.clubfilter-ohne { gap: 5px; max-width: 190px; }
+.clubfilter-ohne > .sym { flex: none; color: var(--gedaempft); }
+.clubfilter-ohne > b { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; color: var(--schrift); }
+.clubfilter-karte { position: fixed; inset: auto; box-sizing: border-box; max-width: calc(100vw - 8px); max-height: calc(100vh - 8px); margin: 0; padding: 0; overflow: auto; border: 1px solid var(--fuge); border-radius: var(--radius); background: var(--platte); box-shadow: 0 6px 18px rgb(0 0 0 / 0.3); font: var(--t-s)/16px var(--schrift-platte); color: var(--schrift); }
+.clubfilter-karte button { display: flex; align-items: center; min-width: 0; min-height: 0; border: 0; border-radius: var(--radius-xs); background: none; font: inherit; white-space: nowrap; color: inherit; cursor: pointer; }
+.clubfilter-karte :focus-visible { outline: var(--fokus); outline-offset: -2px; }
+.clubfilter-rezepte { display: flex; align-items: center; gap: 4px; padding: 6px; border-bottom: 1px solid var(--fuge); }
+.clubfilter-rezepte > span { padding: 0 8px 0 4px; color: var(--gedaempft); }
+.clubfilter-rezepte > button { height: 26px; padding: 0 12px; background: var(--taste); box-shadow: 0 0 0 1px var(--fuge); }
+.clubfilter-rezepte > button:hover { background: var(--taste-hell); }
+.clubfilter-rezepte > button[aria-pressed="true"] { background: var(--taste-an); color: var(--taste-schrift); }
+.clubfilter-spuren { padding: 5px 0; column-gap: 0; column-rule: 1px solid var(--fuge); }
+.clubfilter-gruppe { break-inside: avoid; padding: 0 4px 7px; }
+.clubfilter-gruppe > button { gap: 7px; width: 100%; height: 22px; padding: 0 12px 0 6px; }
+.clubfilter-gruppe > button:hover { background: var(--taste); }
+.clubfilter-gruppe > button:first-child { font-weight: 600; }
+.clubfilter-gruppe i { flex: none; box-sizing: border-box; width: 10px; height: 10px; border: 1.5px solid var(--gruppe); border-radius: 2px; }
+.clubfilter-gruppe > [aria-pressed="true"] i { background: var(--gruppe); }
+.clubfilter-gruppe > [aria-pressed="mixed"] i { background: linear-gradient(var(--gruppe) 50%, transparent 50%); }
+
+/* „Mitte auf 1“: Auf dem Glas über der Taste schrumpft der Strich bis zur Eins. */
+.clubfilter-rueck { grid-row: 3 / span 3; display: grid; grid-template: subgrid / minmax(min-content, 1fr); min-width: 70px; }
+.clubfilter-strich { grid-row: 2; align-self: center; height: 2px; margin: 0 8px; background: var(--gi-jetzt); transform-origin: left; }
+.clubfilter-mitte {
+  grid-row: 3;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  margin: 8px 6px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: var(--taste);
+  box-shadow: 0 0 0 1px var(--fuge);
+  font: inherit;
+  font-size: var(--t-s);
+  line-height: 14px;
+  white-space: nowrap;
+  color: var(--schrift);
+  cursor: pointer;
+}
+.clubfilter-mitte > .sym { color: var(--gi-bogen); }
+.clubfilter-mitte:hover:not(:disabled) { background: var(--taste-hell); }
+.clubfilter-mitte:disabled { opacity: var(--gesperrt); cursor: default; }
+.clubfilter-mitte[aria-pressed="true"] { background: var(--taste-an); color: var(--taste-schrift); }
+.clubfilter-mitte[aria-pressed="true"] > .sym { color: var(--gi-jetzt); }
+.clubfilter-meldung { position: absolute; right: 6px; bottom: 6px; left: 6px; margin: 0; padding: 4px 8px; border-radius: var(--radius-xs); background: var(--blase); box-shadow: 0 0 0 1px var(--fuge); font-size: var(--t-s); color: var(--schrift); }
+
+/* Ein niedriges Dock: Das Bild gibt zuerst nach, dann die Knöpfe. */
+@container griffbrett (max-height: 205px) {
+  .clubfilter .gi-modul[data-gross] { --knopf: 32px; --haupt: 42px; grid-template-rows: 22px minmax(24px, 1fr) 14px 18px 48px; }
+  .clubfilter-mitte { margin-block: 5px; gap: 1px; }
+}
+/* Ein schmales Fenster: Das Feld nimmt die ganze Breite, die Griffe stehen darunter; das Band der Summe tritt ab. */
+@media (max-width: 1239px) and (min-height: 700px) {
+  .griffbrett[data-ort="studio"]:has(> .clubfilter) { grid-template: minmax(134px, 44%) minmax(0, 1fr) / minmax(0, 1fr); }
+  .clubfilter .gi-modul[data-gross] { --knopf: 32px; --haupt: 42px; grid-template-rows: 22px minmax(24px, 1fr) 14px 18px 48px; }
+  .clubfilter-mitte { margin-block: 5px; gap: 1px; }
+  .clubfilter.gi[data-form] { box-shadow: none; }
+  .clubfilter + .griff-platte { grid-template-rows: 0 48px minmax(0, 1fr); }
+  .clubfilter + .griff-platte > .laufband { display: none; }
+}

@@ -1,0 +1,28 @@
+/* Die Bühne: das laufende Stück als Galaxie über dem ganzen Fenster oder dem ganzen Schirm. Sie ist ein Display. */
+.buehne { position:fixed; inset:0; box-sizing:border-box; width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:0; border:0; border-radius:0; box-shadow:none;
+  overflow:hidden; background:var(--display); color:var(--wf-schrift); }
+.buehne[open] { animation:none; }
+.buehne::backdrop { display:none; }
+:root[data-thema="hell"] .buehne { --display:#ededeb; --wf-schrift:#2f2b21; --wf-gedaempft:#737067; }
+.buehne-flaeche { position:relative; width:100%; height:100%; background:var(--display); outline:none; cursor:grab; touch-action:none; -webkit-user-select:none; user-select:none; }
+.buehne[data-zieht] .buehne-flaeche { cursor:grabbing; }
+/* Bis das erste Bild steht, ist nur der Grund zu sehen; dann geht die Galaxie auf. */
+.buehne-bild { display:block; width:100%; height:100%; opacity:0; transition:opacity .28s ease-out; }
+.buehne[data-da] .buehne-bild { opacity:1; }
+.buehne-wo { position:absolute; left:16px; top:14px; display:flex; gap:10px; margin:0; font:500 var(--t-m)/20px var(--schrift-platte); pointer-events:none; }
+.buehne-muster { color:var(--wf-gedaempft); }
+.buehne-satz { position:absolute; inset:auto 0 50%; margin:0; padding:0 24px; font:500 var(--t-m)/20px var(--schrift-platte); text-align:center; pointer-events:none; }
+.buehne-satz[hidden] { display:none; }
+.buehne-taten { position:absolute; right:12px; top:8px; display:flex; gap:4px; }
+.buehne-taste { display:grid; place-items:center; width:36px; height:36px; margin:0; padding:0; border:0; border-radius:var(--radius-s); background:transparent; color:var(--wf-gedaempft); cursor:pointer; }
+.buehne-taste:hover { background:color-mix(in srgb,var(--wf-schrift) 12%,transparent); color:var(--wf-schrift); }
+.buehne-taste:focus-visible { outline:2px solid var(--wf-schrift); outline-offset:-2px; }
+/* Ruht die Hand, gehört der Schirm der Musik; auch der Hinweis zu einer Taste geht dann mit ihr. */
+.buehne-wo, .buehne-taten { transition:opacity .2s linear; }
+.buehne[data-still] :is(.buehne-wo,.buehne-taten,.hinweisblase) { opacity:0; }
+.buehne[data-still] :is(.buehne-flaeche,.buehne-taste) { cursor:none; }
+@media (prefers-reduced-motion:reduce) { .buehne-bild, .buehne-wo, .buehne-taten { transition:none; } }
+
+/* Darunter ruht das Studio: Es malt nicht, und seine Ansichten gelten als nicht zu sehen (IntersectionObserver), geben also ihre
+   Messplätze frei. Die Fläche ist fest, ihr Maß bleibt; `main` nicht, sonst verlöre das Pult seinen Rollstand. */
+body[data-buehne] #tafel-sequenzer { content-visibility:hidden; }
