@@ -39,7 +39,7 @@ fn paket_enthaelt_keine_benutzerpfade_auch_in_legacy_namen_und_erweiterungen() {
         "fremd".into(),
         json!({
             "adresse":"C:/Users/GeheimerName/Alt/sicherung.json",
-            "notiz":"Quelle /home/PrivaterName/Musik/Alt.wav"
+            "notiz":["Quelle", "/home/PrivaterName/Musik/Alt.wav"].join(" ")
         }),
     );
     let original = p.clone();

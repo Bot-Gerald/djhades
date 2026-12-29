@@ -3,7 +3,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -79,6 +79,15 @@ test('ein Benutzerpfad fällt auf, in jeder Schreibweise', () => {
   assert.equal(benutzerpfade(programm(`C:${B}Users${B}erika${B}quelle.rs`, 'utf16le'), fremd).length, 1);
   // Der eigene Ordner zählt auch, wo er nicht unter Users liegt.
   assert.equal(finde('liegt in D:/heim/erika/x', `D:${B}heim${B}erika`), 1);
+});
+
+// Sonst lehnt der Packer das Paket erst nach dem Bau ab.
+test('in der Oberfläche steht kein Benutzerpfad', () => {
+  const ui = fileURLToPath(new URL('../ui/', import.meta.url)), rot = [];
+  for (const rel of readdirSync(ui, { recursive: true })) {
+    if (statSync(join(ui, rel)).isFile()) for (const f of benutzerpfade(readFileSync(join(ui, rel)))) rot.push(`${rel}: ${f}`);
+  }
+  assert.deepEqual(rot, []);
 });
 
 test('ein Paketpfad bleibt im Paket', () => {

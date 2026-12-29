@@ -390,10 +390,10 @@ const ohneBesitzer = () => (/bsdtar/.test(ruf(TAR, ['--version'])) ? ['--uid', '
 /** Packt mit dem Programm aus, das der Empfänger auch hat, nie mit eigenem Code: Was nur wir lesen könnten, fiele sonst nicht auf. */
 export const auspacken = (archiv, wohin) => (process.platform === 'linux' && archiv.endsWith('.zip') ? still('unzip', ['-q', archiv], wohin, { LC_ALL: 'C.UTF-8' }) : still(TAR, ['-xf', archiv], wohin));
 
-/** Jede Datei mit ihrer Prüfsumme, auf Wunsch auch mit dem Ausführungsrecht. */
+/** Jede Datei mit ihrer Prüfsumme, auf Wunsch auch mit dem Ausführungsrecht. Der Mac legt „ö“ beim Auspacken in zwei Zeichen ab; verglichen wird eine Schreibweise. */
 async function abdruck(wurzel, rechte) {
   const d = new Map();
-  for await (const rel of dateien(wurzel)) d.set(rel, `${await summe(join(wurzel, rel))} ${rechte ? (await stat(join(wurzel, rel))).mode & 0o111 : ''}`);
+  for await (const rel of dateien(wurzel)) d.set(rel.normalize('NFC'), `${await summe(join(wurzel, rel))} ${rechte ? (await stat(join(wurzel, rel))).mode & 0o111 : ''}`);
   return d;
 }
 
